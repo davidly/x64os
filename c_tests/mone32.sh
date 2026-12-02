@@ -1,4 +1,8 @@
 #!/bin/bash
+# macOS builds static Linux tests with the native-hosted cross toolchains.
+if [ "$(uname -s)" = Darwin ]; then
+    exec bash "$(dirname -- "$0")/build-macos.sh" 32 "$@"
+fi
 #set -x
 
 if [ "$1" == "" ]; then

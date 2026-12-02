@@ -51,3 +51,28 @@ These emulators were built and tested on AMD64, Arm64, Arm32, x86, and RISC-V 64
 Windows/Linux AMD64 machines, Arm64 Windows/Linux, Raspberry PI 5, 32-bit Raspberry PI 4, an M3 macBook, and a RISC-V 64 SBC.
 
 This emulator is about 2x slower than other 64- and 32-bit emulators in sister repos because AMD/Intel instruction decoding is complex.
+
+## Building C/C++ tests on Apple Silicon macOS
+
+Install Xcode Command Line Tools and Homebrew prerequisites, then build the native macOS GCC 14.3 / binutils 2.43.1 toolchains:
+
+```sh
+xcode-select --install # If developer tools are not already installed.
+brew install gmp mpfr libmpc isl llvm
+cd ~/github/x64os
+bash tools/build-macos-x86-64-toolchain.sh
+bash tools/build-macos-x86-i686-toolchain.sh
+cd c_tests
+bash mall.sh                    # x64: GCC and Clang at all five optimization levels + assembly
+bash mall32.sh                  # x32: GCC and Clang at all five optimization levels + assembly
+bash mone.sh tatomic            # x64: one test at all levels
+bash mone32.sh tatomic          # x32: one test at all levels
+bash build-macos.sh 64 tatomic 2 # x64: one test at -O2
+bash build-macos.sh 32 tatomic 2 # x32: one test at -O2
+```
+
+The toolchains produce static Linux/glibc ELF executables: x86-64 for x64os and i686 (32-bit x86, not the x86-64 x32 ABI) for x32os. Outputs use the existing `bin*`, `clangbin*`, `x32bin*`, and `x32clangbin*` folders. GCC uses SSE2 for 32-bit floating point; Clang uses the existing i386/x87 configuration (except `tatomic`). `nantst` keeps IEEE floating-point behavior even at `-Ofast`.
+
+The builders reuse checksum-verified Bootlin 2025.08 target headers/libraries and build native macOS compiler tools from checksum-verified GNU sources. They do not run Linux compiler executables. Work defaults to temporary directories; pass `[work-directory [install-prefix]]` to override it and set `JOBS` to control build parallelism. Installs default to `toolchains/x86-64-gcc-14.3.0-macos` and `toolchains/x86-i686-gcc-14.3.0-macos`. `X64OS_TOOLCHAIN` and `X32OS_TOOLCHAIN` override test builds; `CLANGXX` overrides `/opt/homebrew/opt/llvm/bin/clang++`. These builders install C/C++ support; Fortran and Rust are separate.
+
+Build the emulators with `bash mrmac.sh` and `bash m32rmac.sh`. Run tests from the repository root, e.g. `./x64os c_tests/bin2/tatomic` and `./x32os c_tests/x32clangbin2/tatomic`. The existing `runall.sh` and `runall32.sh` also run Rust/Fortran tests and compare with historical baselines; compiler, libc, timing, and filesystem differences may require reviewing those comparisons.

@@ -1,4 +1,8 @@
 #!/bin/bash
+# macOS builds static Linux tests with the native-hosted cross toolchains.
+if [ "$(uname -s)" = Darwin ]; then
+    exec bash "$(dirname -- "$0")/build-macos.sh" 32
+fi
 
 apps=(tcmp t e printint sieve simple tmuldiv tpi ts tarray tbits trw trw2 tmmap tstr \
       tdir fileops ttime tm glob tap tsimplef tphi tf ttt td terrno t_setjmp tex \
