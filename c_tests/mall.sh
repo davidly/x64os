@@ -26,6 +26,12 @@ do
         _gnubuild="g++ "$arg".c -o bin"$optflag"/"$arg" -O"$optflag" -ffunction-sections -fdata-sections \
                    -static -mpopcnt -fsigned-char -Wno-format -Wno-format-security  -Wl,--gc-sections"
 
+        # NaN, infinity, and signed-zero checks require IEEE semantics.
+        if [ "$arg" = nantst ] && [ "$optflag" = fast ]; then
+            _clangbuild="$_clangbuild -fno-fast-math"
+            _gnubuild="$_gnubuild -fno-fast-math"
+        fi
+
         if [ "$optflag" != "fast" ]; then
             $_clangbuild &
             $_gnubuild &

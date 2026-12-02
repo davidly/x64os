@@ -28,6 +28,12 @@ do
     _clangbuild="clang-18 -x c++ "$1".c -o clangbin"$optflag"/"$1" -O"$optflag"  -ffunction-sections -fdata-sections -static -mpopcnt -Wno-implicit-const-int-float-conversion -fsigned-char -Wno-format -Wno-format-security -std=c++14 -lm -lstdc++ -Wl,--gc-sections"
     _gnubuild="g++ "$1".c -o bin"$optflag"/"$1" -O"$optflag" -ffunction-sections -fdata-sections -static -mpopcnt -fsigned-char -Wno-format -Wno-format-security -Wl,--gc-sections"
 
+    # NaN, infinity, and signed-zero checks require IEEE semantics.
+    if [ "$1" = nantst ] && [ "$optflag" = fast ]; then
+        _clangbuild="$_clangbuild -fno-fast-math"
+        _gnubuild="$_gnubuild -fno-fast-math"
+    fi
+
     if [ "$optflag" != "fast" ]; then
         $_clangbuild &
         $_gnubuild &

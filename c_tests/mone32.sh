@@ -34,6 +34,12 @@ do
         fi
     _gnubuild="g++ "$1".c -m32 -mpopcnt -msse2 -mfpmath=sse -U_FORTIFY_SOURCE -o x32bin"$optflag"/"$1" -O"$optflag" -ffunction-sections -fdata-sections -static -fsigned-char -Wno-format -Wno-format-security -Wl,--gc-sections"
 
+    # NaN, infinity, and signed-zero checks require IEEE semantics.
+    if [ "$1" = nantst ] && [ "$optflag" = fast ]; then
+        _clangbuild="$_clangbuild -fno-fast-math"
+        _gnubuild="$_gnubuild -fno-fast-math"
+    fi
+
     if [ "$optflag" != "fast" ]; then
         $_clangbuild &
         $_gnubuild &

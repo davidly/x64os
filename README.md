@@ -71,7 +71,7 @@ bash build-macos.sh 64 tatomic 2 # x64: one test at -O2
 bash build-macos.sh 32 tatomic 2 # x32: one test at -O2
 ```
 
-The toolchains produce static Linux/glibc ELF executables: x86-64 for x64os and i686 (32-bit x86, not the x86-64 x32 ABI) for x32os. Outputs use the existing `bin*`, `clangbin*`, `x32bin*`, and `x32clangbin*` folders. GCC uses SSE2 for 32-bit floating point; Clang uses the existing i386/x87 configuration (except `tatomic`). `nantst` keeps IEEE floating-point behavior even at `-Ofast`.
+The toolchains produce static Linux/glibc ELF executables: x86-64 for x64os and i686 (32-bit x86, not the x86-64 x32 ABI) for x32os. Outputs use the existing `bin*`, `clangbin*`, `x32bin*`, and `x32clangbin*` folders. GCC uses SSE2 for 32-bit floating point; Clang uses the existing i386/x87 configuration (except `tatomic`). `nantst` keeps IEEE floating-point behavior even at `-Ofast`. Both Linux and macOS test builders append `-fno-fast-math` for this test, including the single-test build scripts. Its four fast-mode baseline sections use the strict IEEE expectations from the corresponding `-O3` builds.
 
 The builders reuse checksum-verified Bootlin 2025.08 target headers/libraries and build native macOS compiler tools from checksum-verified GNU sources. They do not run Linux compiler executables. Work defaults to temporary directories; pass `[work-directory [install-prefix]]` to override it and set `JOBS` to control build parallelism. Installs default to `toolchains/x86-64-gcc-14.3.0-macos` and `toolchains/x86-i686-gcc-14.3.0-macos`. `X64OS_TOOLCHAIN` and `X32OS_TOOLCHAIN` override test builds; `CLANGXX` overrides `/opt/homebrew/opt/llvm/bin/clang++`. These builders install C/C++ support; Fortran and Rust are separate.
 
