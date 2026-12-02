@@ -80,7 +80,7 @@ Build the emulators with `bash mrmac.sh` and `bash m32rmac.sh`. Run tests from t
 
 ## Parallel regression tests
 
-Python 3.9 or newer runs the regression tests on macOS, Linux, and Windows.
+Python 3.7 or newer runs the regression tests on macOS, Linux, and Windows.
 Build the emulator and guest test binaries first using the instructions above.
 From the repository root:
 
@@ -135,3 +135,38 @@ python3 -m unittest discover -s tests -p test_runall.py
 For 32-bit tests use `python3 runall.py --variant x32os -j 4`, or the
 `runall32.sh` / `runall32.bat` launchers. Both variants share the same engine and
 checkout lock; they run separately to protect shared scratch files.
+
+
+### Cross-built nested emulators
+
+With all sibling emulator checkouts and their cross-compilers installed, build
+all six emulators for all six ISAs from the rvos checkout:
+
+```sh
+python3 tools/build-nested-emulators.py -j 4
+```
+
+The builder writes `<target-repository>/bin/<inner-emulator>`; 32-bit x86 uses
+`x64os/x32bin/<inner-emulator>` alongside the x64 `bin` directory. m68's startup
+and newlib BSP objects are built privately, without replacing test objects.
+`--target m68` or `--inner rvos` restricts the matrix (both are repeatable).
+`--build-dir PATH` retains objects and logs at a chosen location; the default is
+a fresh temporary directory. `NESTED_<TARGET>_CXX` overrides a target compiler,
+for example `NESTED_RVOS_CXX=/usr/bin/riscv64-linux-gnu-g++`.
+
+In the repository whose test suite you want to run, choose the outer emulator:
+
+```sh
+python3 runall.py --outer rvos -j 4
+python3 runall.py rvos --only tcmp --opt 2 --no-compare
+python3 runall.py nested --only tcmp --opt 2 --no-compare
+```
+
+`--outer rvos` and positional `rvos` select the sibling RISC-V host executable
+and its `bin/<this-emulator>` binary, even when this emulator is rvos itself.
+`nested` selects this emulator as the outer host. Omitting an outer/mode retains
+normal execution through the host executable. `--emulator PATH` overrides the
+outer executable while retaining automatic inner-binary selection. Legacy
+suffixed binary locations are fallback options; canonical `bin` builds win.
+For x32 tests use `--variant x32os`; as an outer host, `--outer x32os` selects
+`x64os/x32bin/<inner-emulator>`.
