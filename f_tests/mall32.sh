@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "$(uname -s)" = Darwin ]; then
 #set -x
 
 mkdir x32bin 2> /dev/null
@@ -22,3 +23,8 @@ do
     m32f90.sh $arg $optflags
 done
 
+
+    exit $?
+fi
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)" || exit 1
+exec "${PYTHON:-python3}" "$script_dir/../tools/build-tests.py" fortran --bits 32 "$@"
