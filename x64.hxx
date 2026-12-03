@@ -249,31 +249,32 @@ struct x64
         return ( ( r < beyond ) && ( r >= mem ) );
     } //is_address_valid
 
+    // Guest x86 memory can be unaligned, even on hosts requiring alignment.
     #ifdef TARGET_BIG_ENDIAN
-        uint64_t getui64( uint64_t o ) { return flip_endian64( * (uint64_t *) getmem( o ) ); }
-        uint32_t getui32( uint64_t o ) { return flip_endian32( * (uint32_t *) getmem( o ) ); }
-        uint16_t getui16( uint64_t o ) { return flip_endian16( * (uint16_t *) getmem( o ) ); }
-        float getfloat( uint64_t o ) { uint32_t x = getui32( o ); return * (float *) & x; }
-        double getdouble( uint64_t o ) { uint64_t x = getui64( o ); return * (double *) & x; }
+        uint64_t getui64( uint64_t o ) { uint64_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return flip_endian64( x ); }
+        uint32_t getui32( uint64_t o ) { uint32_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return flip_endian32( x ); }
+        uint16_t getui16( uint64_t o ) { uint16_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return flip_endian16( x ); }
+        float getfloat( uint64_t o ) { uint32_t x = getui32( o ); float f; memcpy( &f, &x, sizeof( f ) ); return f; }
+        double getdouble( uint64_t o ) { uint64_t x = getui64( o ); double d; memcpy( &d, &x, sizeof( d ) ); return d; }
 
-        void setui64( uint64_t o, uint64_t val ) { * (uint64_t *) getmem( o ) = flip_endian64( val ); }
-        void setui32( uint64_t o, uint32_t val ) { * (uint32_t *) getmem( o ) = flip_endian32( val ); }
-        void setui16( uint64_t o, uint16_t val ) { * (uint16_t *) getmem( o ) = flip_endian16( val ); }
-        void setfloat( uint64_t o, float val ) { setui32( o, * (uint32_t *) & val ); }
-        void setdouble( uint64_t o, double val ) { setui64( o, * (uint64_t *) & val ); }
+        void setui64( uint64_t o, uint64_t val ) { val = flip_endian64( val ); memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setui32( uint64_t o, uint32_t val ) { val = flip_endian32( val ); memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setui16( uint64_t o, uint16_t val ) { val = flip_endian16( val ); memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setfloat( uint64_t o, float val ) { uint32_t x; memcpy( &x, &val, sizeof( x ) ); setui32( o, x ); }
+        void setdouble( uint64_t o, double val ) { uint64_t x; memcpy( &x, &val, sizeof( x ) ); setui64( o, x ); }
     #else
-        uint64_t getui64( uint64_t o ) { return * (uint64_t *) getmem( o ); }
-        uint32_t getui32( uint64_t o ) { return * (uint32_t *) getmem( o ); }
-        uint16_t getui16( uint64_t o ) { return * (uint16_t *) getmem( o ); }
-        float getfloat( uint64_t o ) { return * (float *) getmem( o ); }
-        double getdouble( uint64_t o ) { return * (double *) getmem( o ); }
+        uint64_t getui64( uint64_t o ) { uint64_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return x; }
+        uint32_t getui32( uint64_t o ) { uint32_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return x; }
+        uint16_t getui16( uint64_t o ) { uint16_t x; memcpy( &x, getmem( o ), sizeof( x ) ); return x; }
+        float getfloat( uint64_t o ) { float x; memcpy( &x, getmem( o ), sizeof( x ) ); return x; }
+        double getdouble( uint64_t o ) { double x; memcpy( &x, getmem( o ), sizeof( x ) ); return x; }
 
-        void setui64( uint64_t o, uint64_t val ) { * (uint64_t *) getmem( o ) = val; }
-        void setui32( uint64_t o, uint32_t val ) { * (uint32_t *) getmem( o ) = val; }
-        void setui16( uint64_t o, uint16_t val ) { * (uint16_t *) getmem( o ) = val; }
-        void setfloat( uint64_t o, float val ) { * (float *) getmem( o ) = val; }
-        void setdouble( uint64_t o, double val ) { * (double *) getmem( o ) = val; }
-    #endif //TARGET_BIG_ENDIAN
+        void setui64( uint64_t o, uint64_t val ) { memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setui32( uint64_t o, uint32_t val ) { memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setui16( uint64_t o, uint16_t val ) { memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setfloat( uint64_t o, float val ) { memcpy( getmem( o ), &val, sizeof( val ) ); }
+        void setdouble( uint64_t o, double val ) { memcpy( getmem( o ), &val, sizeof( val ) ); }
+    #endif
 
     inline uint8_t getui8( uint64_t o ) { return * (uint8_t *) getmem( o ); }
     inline void setui8( uint64_t o, uint8_t val ) { * (uint8_t *) getmem( o ) = val; }
