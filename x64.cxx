@@ -3791,11 +3791,12 @@ uint64_t x64::effective_address()
 
 const char * x64::rm_displacement_string()
 {
-    static char disp[ 80 ] = {0};
+    // A 64-bit hex displacement needs at most 0x plus 16 digits and a terminator.
+    static char disp[ sizeof( "0xffffffffffffffff" ) ] = {0};
     if ( mode32 )
-        snprintf( disp, _countof( disp ), "%#x", (int32_t) _displacement );
+        snprintf( disp, _countof( disp ), "%#x", (unsigned int) _displacement );
     else
-        snprintf( disp, _countof( disp ), "%#llx", _displacement );
+        snprintf( disp, _countof( disp ), "%#llx", (unsigned long long) _displacement );
     return disp;
 } //rm_displacement_string
 
