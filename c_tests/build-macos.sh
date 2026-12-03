@@ -61,6 +61,7 @@ if [ "${#apps[@]}" -gt 1 ]; then
     fi
     for app in "${asm_apps[@]}"; do
         "$gcc" "$app.s" -o "$app.elf" -static -nostdlib
-        "$objdump" -d "$app.elf" > "$app.txt"
+        # Assembly listings (.txt) are off by default; set BUILD_LISTINGS=1 to write them.
+        if [ "${BUILD_LISTINGS:-0}" = 1 ]; then "$objdump" -d "$app.elf" > "$app.txt"; fi
     done
 fi

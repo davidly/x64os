@@ -46,7 +46,8 @@ done
 echo "Waiting for compilation to complete..."
 wait
 
-if false; then
+# Assembly listings (.txt) are off by default; set BUILD_LISTINGS=1 to write them.
+if [ "${BUILD_LISTINGS:-0}" = 1 ]; then
     for optflag in 0 1 2 3 fast;
     do
         objdump -d bin"$optflag"/"$1" > bin"$optflag"/"$1".txt &

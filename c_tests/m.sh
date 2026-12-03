@@ -36,7 +36,8 @@ gcc -x c++ -ffunction-sections -fdata-sections -fcf-protection=none -U_FORTIFY_S
 #gcc -x c++ -fcf-protection=none -U_FORTIFY_SOURCE -O$optlevel -S -fverbose-asm $1.c -o bin$optlevel/$1.s -fsigned-char -Wno-format -Wno-format-security
 
 # generate disassembly
-objdump -d bin$optlevel/$1.elf >bin$optlevel/$1.txt
+# Assembly listings (.txt) are off by default; set BUILD_LISTINGS=1 to write them.
+if [ "${BUILD_LISTINGS:-0}" = 1 ]; then objdump -d bin$optlevel/$1.elf >bin$optlevel/$1.txt; fi
 cp $1.c /mnt/c/users/david/onedrive/x64os/c_tests
 cp bin$optlevel/$1.* /mnt/c/users/david/onedrive/x64os/c_tests/bin$optlevel
 

@@ -14,8 +14,9 @@ else
 fi
 
 gfortran -O$optlevel $1.f90 -o bin/$1.elf -static
-objdump -d bin/$1.elf >bin/$1.txt
+# Assembly listings (.txt) are off by default; set BUILD_LISTINGS=1 to write them.
+if [ "${BUILD_LISTINGS:-0}" = 1 ]; then objdump -d bin/$1.elf >bin/$1.txt; fi
 
 cp $1.f90 /mnt/c/users/david/onedrive/x64os/f_tests
 cp bin/$1.elf /mnt/c/users/david/onedrive/x64os/f_tests/bin
-cp bin/$1.txt /mnt/c/users/david/onedrive/x64os/f_tests/bin
+if [ "${BUILD_LISTINGS:-0}" = 1 ]; then cp bin/$1.txt /mnt/c/users/david/onedrive/x64os/f_tests/bin; fi
