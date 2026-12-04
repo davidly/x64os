@@ -458,6 +458,46 @@
             "-h:100"
           ]
         }
+      },
+      "scheduling": {
+        "filesystem_readers": [
+          "ff"
+        ],
+        "filesystem_writers": {
+          "trw": [
+            "trw.dat"
+          ],
+          "trw2": [
+            "trw2.dat"
+          ],
+          "tdir": [
+            "tdir_testfolder"
+          ],
+          "fileops": [
+            "fileops.dat"
+          ],
+          "fopentst": [
+            "fopentst.txt"
+          ],
+          "trename": [
+            "trenameA.txt",
+            "trenameB.txt"
+          ],
+          "ba": [
+            "basic-codegen"
+          ],
+          "mysort": [
+            "sorted.txt"
+          ]
+        },
+        "parallel_apps": [
+          "glob",
+          "tmmap",
+          "ttime",
+          "lenum",
+          "tgets",
+          "sleeptm"
+        ]
       }
     },
     "x32os": {
@@ -1329,7 +1369,7 @@
               "name": "watcom/ff",
               "binary": "bin/ff.elf",
               "label": "ff",
-              "serial": true,
+              "serial": false,
               "args": [
                 "../c_tests",
                 "ff.c"
@@ -1356,7 +1396,7 @@
               "name": "watcom/tgets",
               "binary": "bin/tgets.elf",
               "label": "tgets",
-              "serial": true,
+              "serial": false,
               "stdin": "../c_tests/tgets.txt"
             }
           ],
@@ -1410,6 +1450,46 @@
             "-h:100"
           ]
         }
+      },
+      "scheduling": {
+        "filesystem_readers": [
+          "ff"
+        ],
+        "filesystem_writers": {
+          "trw": [
+            "trw.dat"
+          ],
+          "trw2": [
+            "trw2.dat"
+          ],
+          "tdir": [
+            "tdir_testfolder"
+          ],
+          "fileops": [
+            "fileops.dat"
+          ],
+          "fopentst": [
+            "fopentst.txt"
+          ],
+          "trename": [
+            "trenameA.txt",
+            "trenameB.txt"
+          ],
+          "ba": [
+            "basic-codegen"
+          ],
+          "mysort": [
+            "sorted.txt"
+          ]
+        },
+        "parallel_apps": [
+          "glob",
+          "tmmap",
+          "ttime",
+          "lenum",
+          "tgets",
+          "sleeptm"
+        ]
       }
     }
   }

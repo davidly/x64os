@@ -29,8 +29,8 @@ from dataclasses import dataclass, field
 
 OPTS = ['0', '1', '2', '3', 'fast']
 CODEGENS = ['6', '8', 'a', 'd', '3', 'i', 'I', 'm', 'o', 'r', 'x']
-# These programs mutate/read shared fixtures, enumerate directories, change the
-# terminal, or measure elapsed time. Drain the worker pool before running them.
+# Conservative fallback for profiles without an audited scheduling policy.
+# Such programs still drain the worker pool before running.
 SERIAL_APPS = set('mysort trw trw2 tmmap tdir fileops ff fopentst trename ba glob lenum tfo tenv sleeptm ttime termiosf unformatted arrays complexmath recursion characters'.split())
 HOST_FOLDERS = {'armos': 'armos', 'rvos': 'rvos', 'm68': 'm68',
                 'sparcos': 'sparcos', 'x64os': 'x64os', 'x32os': 'x64os'}
@@ -63,6 +63,9 @@ class Case:
     phase: int = 0
     optional: bool = False
     build_hint: str = ''
+    reads: tuple = ()
+    writes: tuple = ()
+    timing: bool = False
 
 
 def words(value):
@@ -83,28 +86,54 @@ def expected_exit(profile, app, suite):
 def make_cases(profile, root):
     """Expand the declarative ordered segments without OS-specific test lists."""
     result = []
+    policy = profile.get('scheduling', {})
+    writers = policy.get('filesystem_writers', {})
+    # Lists retain the conservative single-filesystem resource. Audited mappings
+    # name independent fixture groups; directory scanners read every such group.
+    if not isinstance(writers, dict):
+        writers = {app: ('filesystem',) for app in writers}
+    filesystem_resources = tuple(sorted({resource for resources in writers.values() for resource in words(resources)})) or ('filesystem',)
+
+    def add(case, segment):
+        # Explicit barriers and scripts stay exclusive. Audited app policies
+        # replace only the conservative, inferred SERIAL_APPS barriers.
+        if not segment.get('serial', False) and not any(step.script for step in case.steps):
+            app = case.app.rsplit('/', 1)[-1]
+            if app in policy.get('timing_apps', []):
+                case.serial = True
+                case.timing = True
+            elif app in writers:
+                case.serial = False
+                case.writes = tuple(words(writers[app]))
+            elif app in policy.get('filesystem_readers', []):
+                case.serial = False
+                case.reads = filesystem_resources
+            elif app in policy.get('parallel_apps', []):
+                case.serial = False
+        result.append(case)
+
     for suite in profile['suites']:
         first_case = len(result)
         sid = suite['id']
         for segment in suite['segments']:
             kind = segment['kind']
             if kind == 'script':
-                result.append(Case(sid + '/runall', sid, suite.get('cwd', '.'),
+                add(Case(sid + '/runall', sid, suite.get('cwd', '.'),
                     [Step(script=segment.get('script', 'runall'), transcript=segment['transcript'])],
-                    serial=True, app=sid, phase=segment.get('phase', 0)))
+                    serial=True, app=sid, phase=segment.get('phase', 0)), segment)
                 continue
             if kind == 'legacy':
                 for folder in words(segment['folders']):
-                    result.append(Case('legacy/' + folder, sid, folder,
+                    add(Case('legacy/' + folder, sid, folder,
                         [Step(script='mall', label='compiler test ' + folder), Step(script='runall')],
-                        serial=True, app=folder, phase=segment.get('phase', 0)))
+                        serial=True, app=folder, phase=segment.get('phase', 0)), segment)
                 continue
             if kind == 'once':
-                result.append(Case(segment['name'], sid, segment.get('cwd', suite.get('cwd', '.')),
+                add(Case(segment['name'], sid, segment.get('cwd', suite.get('cwd', '.')),
                     [Step(binary=segment['binary'], args=segment.get('args', []),
                           label=segment.get('label', ''), stdin=segment.get('stdin', ''),
                           emulator_args=segment.get('emulator_args', []), expected=segment.get('expected', 0))],
-                    serial=segment.get('serial', True), app=segment['name'], phase=segment.get('phase', 0)))
+                    serial=segment.get('serial', True), app=segment['name'], phase=segment.get('phase', 0)), segment)
                 continue
             apps = words(segment['apps'])
             for app in apps:
@@ -141,15 +170,15 @@ def make_cases(profile, root):
                     # Ordinary cases can run independently, including optimizations
                     # of one app. BASIC/compiler groups remain an exclusive barrier.
                     if special and app == 'ba':
-                        result.append(Case(sid + '/' + app + '/' + opt, sid, suite.get('cwd', '.'), steps,
-                                           serial=True, app=app, opt=opt, phase=segment.get('phase', 0)))
+                        add(Case(sid + '/' + app + '/' + opt, sid, suite.get('cwd', '.'), steps,
+                                           serial=True, app=app, opt=opt, phase=segment.get('phase', 0)), segment)
                     else:
                         for index, step in enumerate(steps):
                             compiler = compilers[index]
                             name = '/'.join(x for x in [sid, compiler + opt, app] if x)
-                            result.append(Case(name, sid, suite.get('cwd', '.'), [step],
+                            add(Case(name, sid, suite.get('cwd', '.'), [step],
                                 serial=app in SERIAL_APPS or segment.get('serial', False),
-                                terminal=app == 'termiosf', app=app, opt=opt, phase=segment.get('phase', 0)))
+                                terminal=app == 'termiosf', app=app, opt=opt, phase=segment.get('phase', 0)), segment)
         for case in result[first_case:]:
             case.optional = suite.get('optional', False)
             case.build_hint = suite.get('build_hint', '')
@@ -534,39 +563,82 @@ class Runner:
         return result
 
 
+def resource_conflict(left, right):
+    """Readers may overlap; a writer excludes readers and other writers."""
+    return bool(set(left.writes).intersection(right.reads + right.writes) or
+                set(right.writes).intersection(left.reads))
+
+
 def execute(cases, runner, jobs, progress_offset=0, progress_total=None):
-    """Parallel batches separated by exclusive barriers, with ordered results."""
-    results = []
+    """Fill workers with independent cases, preserving conflict and output order."""
+    results = [None] * len(cases)
+    finished = 0
     total = len(cases) if progress_total is None else progress_total
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=jobs)
-    pending = []
-    def completed(result):
-        count = progress_offset + len(results)
-        if count % 25 == 0 or len(results) == len(cases):
+    active = {}
+
+    def completed(index, result):
+        nonlocal finished
+        results[index] = result
+        finished += 1
+        count = progress_offset + finished
+        if count % 25 == 0 or finished == len(cases):
             print('%d/%d finished' % (count, total), flush=True)
-    def drain():
-        for future in pending:
-            result = future.result()
-            results.append(result)
-            completed(result)
-            if result['status'] != 'passed': print(result['status'].upper() + ' ' + result['name'] + ': ' + result.get('reason', ''), flush=True)
-        pending.clear()
+        if result['status'] != 'passed':
+            print(result['status'].upper() + ' ' + result['name'] + ': ' + result.get('reason', ''), flush=True)
+
+    def drain(batch):
+        waiting = list(batch)
+        while waiting or active:
+            blocked = []
+            for index, case in list(waiting):
+                if len(active) >= jobs:
+                    break
+                running = [entry[1] for entry in active.values()]
+                # Do not let a later reader overtake a queued writer (or let
+                # writers change the original order of shared-fixture tests).
+                if any(resource_conflict(case, other) for other in running + blocked):
+                    blocked.append(case)
+                    continue
+                active[pool.submit(runner.run, case)] = (index, case)
+                waiting.remove((index, case))
+            done, _ = concurrent.futures.wait(active, return_when=concurrent.futures.FIRST_COMPLETED)
+            for future in done:
+                index, _ = active.pop(future)
+                completed(index, future.result())
+
+    def timing_tests(deferred):
+        for index, case in deferred:
+            completed(index, runner.run(case))
+        deferred.clear()
+
     try:
-        for case in cases:
-            if case.serial or case.terminal:
-                drain()
+        batch, deferred = [], []
+        for index, case in enumerate(cases):
+            if case.timing:
+                # These tests need quiet CPUs, but do not change shared state.
+                # Defer them so they do not fragment the parallel work queue.
+                deferred.append((index, case))
+            elif (case.serial or case.terminal) and not (case.terminal and not sys.stdin.isatty()):
+                drain(batch)
+                batch = []
+                timing_tests(deferred)
                 manager = preserve_terminal() if case.terminal and sys.stdin.isatty() else contextlib.nullcontext()
-                with manager: result = runner.run(case)
-                results.append(result)
-                completed(result)
-                if result['status'] != 'passed': print(result['status'].upper() + ' ' + result['name'] + ': ' + result.get('reason', ''), flush=True)
-            else: pending.append(pool.submit(runner.run, case))
-        drain()
+                with manager:
+                    completed(index, runner.run(case))
+            else:
+                # Runner skips noninteractive terminal cases without starting a
+                # child, so they do not need to drain the worker pool.
+                batch.append((index, case))
+        drain(batch)
+        timing_tests(deferred)
     except BaseException:
         runner.stop()
-        for future in pending: future.cancel()
+        for future in active:
+            future.cancel()
         raise
-    finally: pool.shutdown(wait=True)
+    finally:
+        pool.shutdown(wait=True)
     return results
 
 
@@ -611,7 +683,12 @@ def main(argv=None, root=None):
              and (not args.opt or c.opt in args.opt)]
     if not cases: parser.error('No tests selected')
     if args.list:
-        for c in cases: print(c.name + (' [exclusive]' if c.serial else '') + (' [terminal]' if c.terminal else ''))
+        for c in cases:
+            tags = (' [exclusive]' if c.serial else '') + (' [terminal]' if c.terminal else '')
+            if c.timing: tags += ' [deferred timing]'
+            if c.reads: tags += ' [reads ' + ', '.join(c.reads) + ']'
+            if c.writes: tags += ' [writes ' + ', '.join(c.writes) + ']'
+            print(c.name + tags)
         return 0
     filtered = bool(args.only or args.opt)
     compare = not args.no_compare and not filtered
