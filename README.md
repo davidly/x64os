@@ -26,8 +26,7 @@ Files:
   * x87.hxx and f80_double.h: x87 emulation helpers written by ChatGPT 5.2.
   * m.bat, mr.bat, m32.bat m32r.bat: builds x64os and x32os for release and debug using msvc on Windows
   * mg.bat, mgr.bat, m32g.bat m32gr.bat: builds x64os and x32os for release and debug using gcc on Windows
-  * m.sh, mr.sh, m32.sh m32r.sh: builds x64os and x32os for release and debug using gcc on Linux
-  * mrmac.sh and m32rmac.sh build on macOS
+  * m.sh, mr.sh: builds debug/release x64os on Linux or macOS; pass `x32os` to build x32os
   
 Test folders:
 
@@ -75,7 +74,7 @@ The toolchains produce static Linux/glibc ELF executables: x86-64 for x64os and 
 
 The builders reuse checksum-verified Bootlin 2025.08 target headers/libraries and build native macOS compiler tools from checksum-verified GNU sources. They do not run Linux compiler executables. Work defaults to temporary directories; pass `[work-directory [install-prefix]]` to override it and set `JOBS` to control build parallelism. Installs default to `toolchains/x86-64-gcc-14.3.0-macos` and `toolchains/x86-i686-gcc-14.3.0-macos`. `X64OS_TOOLCHAIN` and `X32OS_TOOLCHAIN` override test builds; `CLANGXX` overrides `/opt/homebrew/opt/llvm/bin/clang++`. These builders install C/C++ support; Fortran and Rust are separate.
 
-Build the emulators with `bash mrmac.sh` and `bash m32rmac.sh`. Run tests from the repository root, e.g. `./x64os c_tests/bin2/tatomic` and `./x32os c_tests/x32clangbin2/tatomic`. The existing `runall.sh` and `runall32.sh` also run Rust/Fortran tests and compare with historical baselines; compiler, libc, timing, and filesystem differences may require reviewing those comparisons.
+Build the emulators with `./mr.sh` and `./mr.sh x32os`. Run tests from the repository root, e.g. `./x64os c_tests/bin2/tatomic` and `./x32os c_tests/x32clangbin2/tatomic`. The existing `runall.sh` and `runall32.sh` also run Rust/Fortran tests and compare with historical baselines; compiler, libc, timing, and filesystem differences may require reviewing those comparisons.
 
 
 ## Parallel regression tests
@@ -320,3 +319,32 @@ retained in `.stderr`. Environment, compiler version, and filesystem differences
 can still cause baseline differences, which the runner reports separately from
 execution failures. Watcom's terminal test is skipped outside an interactive
 terminal.
+
+## Host builds on Linux and macOS
+
+```sh
+./m.sh     # Debug: -O0 -g3, DEBUG defined, assertions enabled
+./mr.sh    # Release: -O3, NDEBUG defined
+```
+
+x32os shares this checkout and source files. Select it with:
+
+```sh
+./m.sh x32os
+./mr.sh x32os
+```
+The default variant is x64os; x32os is an emulated ISA, not a request for a
+32-bit host executable.
+
+Both launchers work from any current directory and write the named emulator in
+the checkout. Linux links statically by default; use `STATIC=0` for dynamic
+linking. macOS uses the selected SDK and normal system linking. The shared
+`tools/build-host.sh` contains the platform and compiler selection.
+
+Set `CXX` to a compiler executable (for example `CXX=clang++ ./mr.sh`).
+`CPPFLAGS`, `CXXFLAGS`, `LDFLAGS`, and `LDLIBS` accept whitespace-separated
+flags; additional quoted compiler arguments may be passed to either launcher.
+Use `OUTPUT=/path/to/emulator` to choose another output, or
+`CXXFLAGS=-flto ./mr.sh` to enable link-time optimization. `--help` lists the
+interface. Old platform/compiler-specific host launchers have been removed;
+Windows batch files and guest cross-compilation scripts retain their own roles.
