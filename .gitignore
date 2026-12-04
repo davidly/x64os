@@ -1,0 +1,6 @@
+# Locally installed cross-compilers and generated tests.
+/toolchains/
+/pascal_tests/bin[123]/
+/pascal_tests/x32bin[123]/
+/ow/bin/
+/ow/build-logs/

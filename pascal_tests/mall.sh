@@ -1,11 +1,6 @@
 #!/bin/bash
-
-apps=(sieve e ttt mm chk tap tphi nqueens nq1d trw mandle tf tdir tcmp tstr \
-      trename sleeptm tmuldiv lenum tpi pis tshift ff)
-
-for arg in ${apps[@]}
-do
-    echo $arg
-    mnf.sh $arg
-    mnf32.sh $arg
+set -e
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+for bits in 64 32; do
+    "${PYTHON:-python3}" "$script_dir/../tools/build-pascal-tests.py" --bits "$bits" "$@"
 done

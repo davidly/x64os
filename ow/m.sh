@@ -1,11 +1,7 @@
 #!/bin/bash
-
-export WATCOM=/snap/open-watcom/2
-export PATH=$WATCOM/binl64:$WATCOM/binl:$PATH
-export EDPATH=$WATCOM/eddat
-export INCLUDE=$WATCOM/lh:$WATCOM/h
-
-# -oe=160 generates faulty code including i64 -3 * -14 = 0
-
-wcl386 -q -oh -oi -ol+ -ei -ot -ombr -fp3 -3r -cc++ -xs -xr $1.c -bcl=LINUX -k8192 -fe=$1.elf -DWATCOM -DNDEBUG
-
+set -e
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+[ "$#" -gt 0 ] || { echo "Usage: $0 program" >&2; exit 2; }
+app=$1
+shift
+exec "${PYTHON:-python3}" "$script_dir/../tools/build-watcom-tests.py" --app "$app" "$@"

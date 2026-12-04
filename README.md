@@ -205,3 +205,104 @@ X32OS uses the separate `i686-buildroot-linux-gnu-linux` and
 Use `mall32.sh` / `mall32.bat` from either test directory, then
 `runall32.sh` / `runall32.bat` from the root. Fortran outputs use
 `f_tests/bin` for x64 and `f_tests/x32bin` for x32, matching the runners.
+
+
+### Free Pascal and Open Watcom tests on macOS
+
+The optional Pascal and Watcom suites build Linux ELF executables for x64os and
+x32os. Run the following commands from the x64os checkout. They require Xcode
+Command Line Tools, Homebrew, and Python 3.7 or newer. The installers keep their
+compilers under `toolchains/`; no permanent PATH changes are required.
+
+#### Install Free Pascal for the Linux test targets
+
+Complete the macOS C/C++ toolchain setup above first: the Pascal builder reuses
+its x86-64 and i686 cross-binutils. Custom installations can be selected with
+`X64OS_TOOLCHAIN` and `X32OS_TOOLCHAIN`.
+
+On Apple Silicon, install Rosetta 2 if it is not already available:
+
+```sh
+softwareupdate --install-rosetta
+```
+
+The cross-builder uses the official Intel macOS Free Pascal 3.2.2 bootstrap,
+running through Rosetta on Apple Silicon. Intel Macs run it directly.
+ARM64-hosted FPC cannot emit the x86 Extended constants required by these RTLs.
+The script downloads the bootstrap and sources, verifies their SHA256 checksums,
+and builds both the Linux/x86-64 and Linux/i386 compilers and runtime units:
+
+```sh
+brew install make
+bash tools/build-macos-pascal-toolchain.sh /tmp/x64os-fpc-build
+```
+
+The installed cross-compilers are in `toolchains/fpc-linux`; their Intel macOS
+bootstrap is in `toolchains/fpc-macos-x86_64`. `BUILD_JOBS` controls build
+parallelism. Build logs are `/tmp/x64os-fpc-build/x86_64.log` and `i386.log`.
+Set `FPC_TOOLCHAIN` to choose another cross-compiler installation, or
+`FPC64`/`FPC32` to select compiler executables when building tests.
+
+For native macOS Pascal development, Free Pascal is also available through
+`brew install fpc`. The script above provides the Linux cross-compilers needed
+by this repository. See the [official Free Pascal downloads](https://www.freepascal.org/download.html).
+
+#### Install Open Watcom
+
+The [official portable snapshot](https://github.com/open-watcom/open-watcom-v2/releases/tag/Current-build)
+includes experimental native macOS tools for Apple Silicon (`armo64`) and Intel
+(`bino64`). They cross-compile the Linux/i386 tests directly. This installer
+verifies the archive against the release's published SHA256 digest:
+
+```sh
+bash tools/install-macos-watcom.sh /tmp/x64os-watcom-download
+```
+
+The installation is `toolchains/openwatcom-macos`. Set `WATCOM` to select another
+installation. The build helper configures PATH, INCLUDE, and the other Watcom
+variables for each compiler process. The separate `ow/mn.sh` scripts retain the
+Linux compiler-under-emulation workflow with `watcom_linux`.
+
+#### Build and run the tests
+
+```sh
+# Build both Pascal targets at -O1, -O2, and -O3: 69 programs per target.
+bash pascal_tests/mall.sh
+# Build 43 Open Watcom programs for x32os.
+python3 tools/build-watcom-tests.py
+
+python3 runall.py --suite pascal
+python3 runall.py --variant x32os --suite pascal --suite watcom
+```
+
+The default `runall.sh`/`runall.bat` suites include Pascal for their selected
+variant and Open Watcom for x32os. Per-folder launchers use the same Python
+runner: `pascal_tests/runall.sh` runs both Pascal variants, while `ow/runall.sh`
+selects Watcom.
+
+Pascal and Watcom are optional. Unbuilt tests are reported as skipped with a
+build hint, and incomplete transcripts are not compared to baselines. Existing
+binaries run even when their compilers are absent. Execution errors from built
+tests, missing emulators, and missing input fixtures still fail the run. Other
+suites retain their normal missing-binary behavior.
+
+The builders accept `--app`, `--opt` (Pascal), and `-j`; for example:
+
+```sh
+python3 tools/build-pascal-tests.py --bits 32 --app sieve --opt 3
+python3 tools/build-watcom-tests.py --app sieve
+```
+
+Pascal executables go to `pascal_tests/bin1` through `bin3` and `x32bin1` through
+`x32bin3`. Watcom executables go to `ow/bin`; compiler logs go to `ow/build-logs`.
+The compiler installations and generated binaries are ignored by Git. The
+`/tmp` download/build directories may be removed after installation; keep the
+installed `toolchains` directories for subsequent test builds.
+
+The Pascal references were split from the existing mixed-width reference;
+expected stdout was not regenerated. The intentional range-check failure in
+`chk` is checked through exit code 201; its compiler-dependent backtrace is
+retained in `.stderr`. Environment, compiler version, and filesystem differences
+can still cause baseline differences, which the runner reports separately from
+execution failures. Watcom's terminal test is skipped outside an interactive
+terminal.

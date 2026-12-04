@@ -81,6 +81,342 @@
               "label": "{binary}"
             }
           ]
+        },
+        {
+          "id": "pascal",
+          "cwd": "pascal_tests",
+          "segments": [
+            {
+              "kind": "matrix",
+              "apps": "sieve",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "e",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ttt",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mm",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "chk",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}",
+              "expected": 201
+            },
+            {
+              "kind": "matrix",
+              "apps": "tap",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tphi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "nqueens",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "nq1d",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trw",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mandle",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tf",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tdir",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tcmp",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tstr",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trename",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "sleeptm",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tmuldiv",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "lenum",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tpi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "pis",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tshift",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ff",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "bin{opt}/{app}",
+              "label": "test bin{opt}/{app} -i . ff.pas",
+              "args": [
+                "-i",
+                ".",
+                "ff.pas"
+              ]
+            }
+          ],
+          "optional": true,
+          "build_hint": "Build with: bash pascal_tests/mall.sh (requires Linux Free Pascal cross-compilers)."
         }
       ],
       "outputs": [
@@ -93,6 +429,14 @@
             "assembly",
             "rust",
             "fortran"
+          ],
+          "whitespace": "collapse"
+        },
+        {
+          "path": "pascal_tests/runall64_test.txt",
+          "baseline": "pascal_tests/baseline_runall64_test.txt",
+          "suites": [
+            "pascal"
           ],
           "whitespace": "collapse"
         }
@@ -175,6 +519,849 @@
               "label": "{binary}"
             }
           ]
+        },
+        {
+          "id": "pascal",
+          "cwd": "pascal_tests",
+          "segments": [
+            {
+              "kind": "matrix",
+              "apps": "sieve",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "e",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ttt",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mm",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "chk",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}",
+              "expected": 201
+            },
+            {
+              "kind": "matrix",
+              "apps": "tap",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tphi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "nqueens",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "nq1d",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trw",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mandle",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tf",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tdir",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tcmp",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tstr",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trename",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "sleeptm",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tmuldiv",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "lenum",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tpi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "pis",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tshift",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ff",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                "1",
+                "2",
+                "3"
+              ],
+              "binary": "x32bin{opt}/{app}",
+              "label": "test x32bin{opt}/{app} -i . ff.pas",
+              "args": [
+                "-i",
+                ".",
+                "ff.pas"
+              ]
+            }
+          ],
+          "optional": true,
+          "build_hint": "Build with: bash pascal_tests/mall.sh (requires Linux Free Pascal cross-compilers)."
+        },
+        {
+          "id": "watcom",
+          "cwd": "ow",
+          "segments": [
+            {
+              "kind": "matrix",
+              "apps": "tcmp",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "t",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "e",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "printint",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "sieve",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "once",
+              "name": "watcom/simple",
+              "binary": "bin/simple.elf",
+              "label": "simple",
+              "serial": false,
+              "expected": 1
+            },
+            {
+              "kind": "matrix",
+              "apps": "tmuldiv",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tpi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ts",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tarray",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tbits",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trw",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trw2",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tstr",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "fileops",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ttime",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tm",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "glob",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "once",
+              "name": "watcom/tap",
+              "binary": "bin/tap.elf",
+              "label": "tap",
+              "serial": false,
+              "expected": 1202
+            },
+            {
+              "kind": "matrix",
+              "apps": "tsimplef",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tphi",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tf",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "ttt",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "td",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "terrno",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "once",
+              "name": "watcom/t_setjmp",
+              "binary": "bin/t_setjmp.elf",
+              "label": "t_setjmp",
+              "serial": false,
+              "expected": 642
+            },
+            {
+              "kind": "matrix",
+              "apps": "tex",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "pis",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "lenum",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tdir",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "trename",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "nqueens",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "fopentst",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "fact",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "triangle",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mm_old",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "once",
+              "name": "watcom/hidave",
+              "binary": "bin/hidave.elf",
+              "label": "hidave",
+              "serial": false,
+              "expected": 37
+            },
+            {
+              "kind": "matrix",
+              "apps": "termiosf",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "mandle",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "matrix",
+              "apps": "tmmap",
+              "compilers": [
+                ""
+              ],
+              "opts": [
+                ""
+              ],
+              "binary": "bin/{app}.elf",
+              "label": "{app}"
+            },
+            {
+              "kind": "once",
+              "name": "watcom/ff",
+              "binary": "bin/ff.elf",
+              "label": "ff",
+              "serial": true,
+              "args": [
+                "../c_tests",
+                "ff.c"
+              ]
+            },
+            {
+              "kind": "once",
+              "name": "watcom/targs",
+              "binary": "bin/targs.elf",
+              "label": "targs",
+              "serial": false,
+              "args": [
+                "a",
+                "bb",
+                "ccc",
+                "dddd"
+              ],
+              "emulator_args": [
+                "-e:solo=iu;group=i-dle"
+              ]
+            },
+            {
+              "kind": "once",
+              "name": "watcom/tgets",
+              "binary": "bin/tgets.elf",
+              "label": "tgets",
+              "serial": true,
+              "stdin": "../c_tests/tgets.txt"
+            }
+          ],
+          "optional": true,
+          "build_hint": "Build with: python3 tools/build-watcom-tests.py (requires Open Watcom)."
         }
       ],
       "outputs": [
@@ -186,6 +1373,22 @@
             "c",
             "assembly",
             "fortran"
+          ],
+          "whitespace": "collapse"
+        },
+        {
+          "path": "pascal_tests/runall32_test.txt",
+          "baseline": "pascal_tests/baseline_runall32_test.txt",
+          "suites": [
+            "pascal"
+          ],
+          "whitespace": "collapse"
+        },
+        {
+          "path": "ow/runall_test.txt",
+          "baseline": "ow/baseline_runall_test.txt",
+          "suites": [
+            "watcom"
           ],
           "whitespace": "collapse"
         }

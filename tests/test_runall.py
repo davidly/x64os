@@ -42,6 +42,65 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(m.expected_exit('sparcos', 'tf128', 'assembly'), 0)
         self.assertIn('mysort', m.SERIAL_APPS)
 
+    def test_matrix_declared_expected_failure(self):
+        self.script('chk.py', 'raise SystemExit(201)\n')
+        config = {'name': 'x64os', 'outputs': [{'suites': ['pascal']}], 'suites': [
+            {'id': 'pascal', 'segments': [{'kind': 'matrix', 'apps': 'chk',
+                'binary': 'chk.py', 'label': '{app}', 'expected': 201}]}]}
+        case = m.make_cases(config, self.root)[0]
+        self.assertEqual(case.steps[0].expected, 201)
+        self.assertEqual(self.runner.run(case)['status'], 'passed')
+        # Removing the range check must fail, rather than count as success.
+        (self.root / 'chk.py').write_text('raise SystemExit(0)\n')
+        self.assertEqual(self.runner.run(case)['status'], 'failed')
+
+    def optional_config(self):
+        return {'name': 'x64os', 'outputs': [{'suites': ['optional'],
+                'path': 'optional.txt', 'baseline': 'reference.txt'}], 'suites': [
+            {'id': 'optional', 'optional': True, 'build_hint': 'Build with: install-tools',
+             'segments': [{'kind': 'matrix', 'apps': 'available absent',
+                           'binary': '{app}.py', 'label': '{app}'}]}]}
+
+    def test_optional_suite_runs_available_binaries_without_compilers(self):
+        self.script('available.py', 'print("answer 42")\n')
+        cases = m.make_cases(self.optional_config(), self.root)
+        present, absent = [self.runner.run(c) for c in cases]
+        self.assertEqual(present['status'], 'passed', present)
+        self.assertIn('answer 42', present['stdout'])
+        self.assertEqual(absent['status'], 'skipped')
+        self.assertTrue(absent['prerequisite'])
+        self.assertIn('Build with: install-tools', absent['reason'])
+
+    def test_optional_missing_suite_does_not_fail_baseline_comparison(self):
+        config = self.optional_config()
+        (self.root / 'test_suites.json').write_text(json.dumps({
+            'default': 'x64os', 'profiles': {'x64os': config}}))
+        # There is intentionally no baseline: unavailable suites must not compare.
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = m.main(['--emulator', sys.executable], root=self.root)
+        self.assertEqual(status, 0, output.getvalue())
+        self.assertIn('SKIPPED', output.getvalue())
+        report = json.loads((self.root / 'runall_results.json').read_text())
+        self.assertEqual(report['counts']['skipped'], 2)
+        self.assertEqual(report['counts']['failed'], 0)
+        self.assertEqual(report['comparisons'], [])
+
+    def test_optional_suite_keeps_execution_and_fixture_errors_as_failures(self):
+        self.script('available.py', 'raise SystemExit(9)\n')
+        case = m.make_cases(self.optional_config(), self.root)[0]
+        result = self.runner.run(case)
+        self.assertEqual(result['status'], 'failed', result)
+        self.assertNotIn('prerequisite', result)
+        case.steps[0].stdin = 'missing-input.txt'
+        result = self.runner.run(case)
+        self.assertEqual(result['status'], 'failed', result)
+        self.assertNotIn('prerequisite', result)
+        # An unavailable emulator is also a failure when a test binary exists.
+        case.steps[0].stdin = ''
+        runner = m.Runner(self.root, [str(self.root / 'missing-emulator')], self.args)
+        self.assertEqual(runner.run(case)['status'], 'failed')
+
     def test_child_script_transcript_and_stale_output(self):
         config = {'name': 'm68', 'outputs': [{'suites': ['compiler']}], 'suites': [
             {'id': 'compiler', 'cwd': '.', 'segments': [

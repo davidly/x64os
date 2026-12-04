@@ -61,6 +61,8 @@ class Case:
     opt: str = ''
     app: str = ''
     phase: int = 0
+    optional: bool = False
+    build_hint: str = ''
 
 
 def words(value):
@@ -82,6 +84,7 @@ def make_cases(profile, root):
     """Expand the declarative ordered segments without OS-specific test lists."""
     result = []
     for suite in profile['suites']:
+        first_case = len(result)
         sid = suite['id']
         for segment in suite['segments']:
             kind = segment['kind']
@@ -129,7 +132,7 @@ def make_cases(profile, root):
                                 if profile.get('args_environment'):
                                     extra = ['-e:solo=iu;group=i-dle']
                         steps.append(Step(binary, args, label, stdin, extra,
-                                          expected_exit(profile['name'], app, sid)))
+                                          segment.get('expected', expected_exit(profile['name'], app, sid))))
                     if special and app == 'ba':
                         for codegen in CODEGENS:
                             for compiler in segment.get('codegen_compilers', compilers):
@@ -147,6 +150,9 @@ def make_cases(profile, root):
                             result.append(Case(name, sid, suite.get('cwd', '.'), [step],
                                 serial=app in SERIAL_APPS or segment.get('serial', False),
                                 terminal=app == 'termiosf', app=app, opt=opt, phase=segment.get('phase', 0)))
+        for case in result[first_case:]:
+            case.optional = suite.get('optional', False)
+            case.build_hint = suite.get('build_hint', '')
     output_order = {suite: i for i, output in enumerate(profile['outputs']) for suite in output['suites']}
     result.sort(key=lambda c: (output_order[c.suite], c.phase))
     names = [c.name for c in result]
@@ -408,10 +414,14 @@ class Runner:
                 if 'hard termination!!!' in (result['stdout'] + result['stderr']).lower():
                     result.update(status='failed', reason='Emulator hard termination')
             except (OSError, ValueError) as e:
-                # Missing tests are errors unless explicitly requested otherwise;
-                # missing emulators, scripts, and fixtures always remain errors.
+                # Optional suites may be unbuilt on this host. Still fail missing
+                # emulators, scripts, fixtures, and errors from existing binaries.
                 missing_binary = isinstance(e, FileNotFoundError) and str(e).startswith('Missing test binary:')
-                result.update(status='skipped' if missing_binary and self.args.skip_missing else 'failed', reason=str(e))
+                optional_missing = missing_binary and case.optional
+                result.update(status='skipped' if missing_binary and (self.args.skip_missing or case.optional) else 'failed', reason=str(e))
+                if optional_missing:
+                    result.update(prerequisite=True, reason=('Optional %s test is not built: %s. %s' %
+                                  (case.suite, step.binary, case.build_hint)).rstrip())
                 break
         result['seconds'] = round(time.monotonic() - start, 6)
         return result
