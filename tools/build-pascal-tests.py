@@ -21,8 +21,13 @@ def main():
     if args.jobs < 1: parser.error('jobs must be positive')
     name, cpu, stem = ('x64os', 'x86_64', 'ppcrossx64') if args.bits == '64' else ('x32os', 'i386', 'ppcross386')
     prefix = Path(os.environ.get('FPC_TOOLCHAIN', str(ROOT / 'toolchains/fpc-linux'))).expanduser().resolve()
-    candidates = sorted(prefix.glob('lib/fpc/*/' + stem))
-    compiler = os.environ.get('FPC' + args.bits) or (str(candidates[-1]) if candidates else shutil.which(stem))
+    exe = '.exe' if os.name == 'nt' else ''
+    candidates = sorted(prefix.glob('lib/fpc/*/' + stem + exe))
+    if os.name == 'nt' and not candidates:
+        filename = 'ppcrossx64.exe' if args.bits == '64' else 'ppc386.exe'
+        installed = ROOT / 'toolchains/fpc-windows/bin/i386-win32' / filename
+        if installed.is_file(): candidates.append(installed)
+    compiler = os.environ.get('FPC' + args.bits) or (str(candidates[-1]) if candidates else shutil.which(stem + exe))
     if not compiler and os.name != 'nt' and os.uname().sysname == 'Linux': compiler = shutil.which('fpc')
     if not compiler:
         parser.exit(77, 'Missing Linux Pascal cross-compiler; run tools/build-macos-pascal-toolchain.sh, or set FPC' + args.bits + '.\n')
@@ -34,7 +39,12 @@ def main():
         if not (ROOT / 'pascal_tests' / (args.app + '.pas')).is_file(): parser.error('Missing Pascal source: ' + args.app)
         apps = [args.app]
     target = 'x86_64-buildroot-linux-gnu' if args.bits == '64' else 'i686-buildroot-linux-gnu'
-    folder = 'x86-64-gcc-14.3.0-macos' if args.bits == '64' else 'x86-i686-gcc-14.3.0-macos'
+    if os.name == 'nt':
+        folder = target + '-windows-x64'
+    elif os.uname().sysname == 'Darwin':
+        folder = 'x86-64-gcc-14.3.0-macos' if args.bits == '64' else 'x86-i686-gcc-14.3.0-macos'
+    else:
+        folder = target + '-linux'
     tc = Path(os.environ.get(('X64OS' if args.bits == '64' else 'X32OS') + '_TOOLCHAIN', str(ROOT / 'toolchains' / folder)))
     version = subprocess.check_output([compiler, '-iV'], universal_newlines=True).strip()
     units = prefix / 'lib/fpc' / version / 'units' / (cpu + '-linux')

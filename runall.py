@@ -274,7 +274,7 @@ RUNTIME_FIELDS = tuple((re.compile(pattern), replacement) for pattern, replaceme
 
 # Only deployment-specific prefixes are removed; guest-relative filenames remain
 # significant (including the executable named in AT_EXECFN).
-CHECKOUT_PREFIX = re.compile(r'/(?:Users|home)/[^/\s"\']+/(?:OneDrive|github)/(?:armos|rvos|sparcos|m68|x64os)/')
+CHECKOUT_PREFIX = re.compile(r'/(?:github/x64os|(?:Users|home)/[^/\s"\']+/(?:OneDrive|github)/(?:armos|rvos|sparcos|m68|x64os))/')
 TYPE_NAME = r'(?:u?int(?:8|16|32|64|128)|float|double|ldouble)'
 TYPE_SUMS = re.compile(r'(cast|overflow):types(' + TYPE_NAME + r')\+(' + TYPE_NAME +
                        r'),size(\d+),sumA([^,]+),sumB([^,]+),sumC([^,]+)')
