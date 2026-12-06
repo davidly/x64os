@@ -10,7 +10,7 @@
   ✅ Basic ops: +, -, *, /, sqrt
 
   Non-goals / limitations:
-    - No x87 exception flags, precision-control, signaling NaN traps, or alternate rounding modes.
+    - No x87 exception flags or signaling NaN traps.
     - Some “unsupported” ext80 encodings are canonicalized.
 */
 
@@ -59,11 +59,14 @@ static X87_EXT80_FORCEINLINE void store_u64_le(uint8_t* p, uint64_t v) {
 //   - Native __uint128_t on GCC/Clang
 //   - Portable {hi,lo} on MSVC (and any compiler lacking __int128)
 // ------------------------
-#if !defined( __ARM_32BIT_STATE ) && !defined(_MSC_VER) && !defined( __mc68000__ ) && !defined( sparc ) && (defined(__GNUC__) || defined(__clang__))
+#if !defined(X87_FORCE_PORTABLE_U128) && defined(__SIZEOF_INT128__) && !defined(_MSC_VER)
   #define X87_HAS_NATIVE_U128 1
   using u128 = __uint128_t;
 
   static X87_EXT80_FORCEINLINE u128 u128_from64(uint64_t x) { return (u128)x; }
+  static X87_EXT80_FORCEINLINE bool ge(u128 a, u128 b) { return a >= b; }
+  static X87_EXT80_FORCEINLINE u128 add(u128 a, u128 b) { return a + b; }
+  static X87_EXT80_FORCEINLINE u128 sub(u128 a, u128 b) { return a - b; }
   static X87_EXT80_FORCEINLINE uint64_t u128_lo(u128 x) { return (uint64_t)x; }
   static X87_EXT80_FORCEINLINE uint64_t u128_hi(u128 x) { return (uint64_t)(x >> 64); }
   static X87_EXT80_FORCEINLINE bool u128_is_zero(u128 x) { return x == 0; }
@@ -1429,28 +1432,75 @@ struct ext80 {
   } //atan2
 
   public:
-  // ---- sqrt via Newton–Raphson refinement in ext80 arithmetic ----
+  // ---- correctly rounded sqrt at the requested x87 PC/RC ----
   static X87_EXT80_FORCEINLINE ext80 sqrt(const ext80& x) {
     ext80 a = x; a.canonicalize();
-
     if (a.is_nan()) return quiet_nan(a);
     if (a.is_inf()) return a.sign ? make_qnan(1) : a;
-    if (a.is_zero()) return a;       // keep signed zero
-    if (a.sign) return make_qnan(1); // sqrt(negative) = NaN
+    if (a.is_zero()) return a; // preserve -0
+    if (a.sign) return make_qnan(1);
 
-    // Initial guess from double
-    double ad = a.to_double();
-    ext80 y = ext80::from_double(std::sqrt(ad));
+    // Normalize even the smallest extended subnormal without converting to double.
+    int e = (a.exp ? int(a.exp) : 1) - EXP_BIAS;
+    int shift = clz64(a.sig);
+    uint64_t sig = a.sig << shift;
+    e -= shift;
+    int odd = (e % 2) != 0;
+    int result_exp = (e - odd) / 2;
 
-    // Newton iterations: y = 0.5*(y + a/y)
-    const ext80 half = ext80::from_double(0.5);
-    y = half * (y + (a / y));
-    y = half * (y + (a / y));
+    // sqrt(sig * 2^(63 + odd)) supplies 64 significand bits plus an exact
+    // remainder. Restoring integer sqrt works with native or portable u128.
+    u128 remainder = shl(u128_from64(sig), 63 + odd);
+    u128 root = u128_from64(0);
+    u128 bit = shl(u128_from64(1), 126);
+    while (!u128_is_zero(bit)) {
+      u128 trial = add(root, bit);
+      if (ge(remainder, trial)) {
+        remainder = sub(remainder, trial);
+        root = add(shr(root, 1), bit);
+      } else {
+        root = shr(root, 1);
+      }
+      bit = shr(bit, 2);
+    }
 
-    y.canonicalize();
-    y.normalize();
-    apply_fp_control(y);
-    return y;
+    uint64_t floor_sig = u128_lo(root);
+    int P = pc_to_Pbits(get_pc_bits());
+    int drop = 64 - P;
+    uint64_t lost = drop ? floor_sig & ((1ull << drop) - 1) : 0;
+    uint64_t rounded = floor_sig >> drop;
+    bool fraction = !u128_is_zero(remainder);
+    bool inexact = lost != 0 || fraction;
+    bool increment = false;
+    switch (get_rc_bits()) {
+      case CW_RC_UP: increment = inexact; break;
+      case CW_RC_DOWN:
+      case CW_RC_TRUNC: break; // positive square roots: both round down
+      default:
+        if (drop) {
+          uint64_t half = 1ull << (drop - 1);
+          increment = lost > half || (lost == half && (fraction || (rounded & 1)));
+        } else {
+          // For integer radicands, sqrt(N) > floor(sqrt(N)) + 1/2 iff
+          // remainder > floor(sqrt(N)); an exact half-integer cannot occur.
+          increment = ge(remainder, add(root, u128_from64(1)));
+        }
+        break;
+    }
+    if (increment) {
+      ++rounded;
+      if (P == 64 && rounded == 0) {
+        rounded = SIG_INT_BIT;
+        ++result_exp;
+      } else if (P < 64 && rounded == (1ull << P)) {
+        rounded >>= 1;
+        ++result_exp;
+      }
+    }
+    ext80 result;
+    result.exp = (uint16_t)(result_exp + EXP_BIAS);
+    result.sig = rounded << drop;
+    return result; // already rounded once; never round an intermediate
   } //sqrt
 
 private:

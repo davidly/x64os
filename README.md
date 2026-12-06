@@ -358,3 +358,11 @@ Use `OUTPUT=/path/to/emulator` to choose another output, or
 `CXXFLAGS=-flto ./mr.sh` to enable link-time optimization. `--help` lists the
 interface. Old platform/compiler-specific host launchers have been removed;
 Windows batch files and guest cross-compilation scripts retain their own roles.
+
+The x87 square-root regression runs with `python3 -m unittest discover -s tests`.
+Install `libmpfr-dev` and `pkg-config` on Ubuntu to enable the independent MPFR
+oracle: 8,144 inputs at all three precision settings and all four rounding modes,
+for both native and portable 128-bit arithmetic. `c_tests/tx87sqrt.c` executes real
+FLDT/FSQRT/FSTPT instructions against checked-in MPFR vectors in the normal x32
+and x64 test matrices. Regenerate those vectors by building
+`tests/generate_x87_sqrt_vectors.cxx` with `-DX87_SQRT_MPFR -lmpfr -lgmp`.

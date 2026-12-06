@@ -62199,6 +62199,26 @@ ID  NAME               DATATYPE         VALUE
 31  AT_EXECFN          string address   0xe511240  "/Users/david/OneDrive/x64os/c_tests/x32clangbinfast/taux"
 15  AT_PLATFORM        string address   0xe511279  "i686"
 0   AT_NULL            terminator       0x0
+c_tests/x32bin0/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32clangbin0/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32bin1/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32clangbin1/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32bin2/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32clangbin2/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32bin3/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32clangbin3/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32binfast/tx87sqrt
+tx87sqrt completed with great success
+c_tests/x32clangbinfast/tx87sqrt
+tx87sqrt completed with great success
 c_tests/e_x32
 271828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813232862794349076323382988075319
 done
