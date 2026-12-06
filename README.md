@@ -366,3 +366,13 @@ for both native and portable 128-bit arithmetic. `c_tests/tx87sqrt.c` executes r
 FLDT/FSQRT/FSTPT instructions against checked-in MPFR vectors in the normal x32
 and x64 test matrices. Regenerate those vectors by building
 `tests/generate_x87_sqrt_vectors.cxx` with `-DX87_SQRT_MPFR -lmpfr -lgmp`.
+
+The Linux `ttypes`, fast-math `td`, and Rust `real` references were audited by
+running the same static binaries in QEMU and the emulator and requiring identical
+full output. The validated C fixtures record GCC 14.3.0 / Clang 17.0.3 in their
+ELF comments; the Rust fixtures record rustc 1.75.0. `ttypes` intentionally causes
+signed overflow (including negating INT32_MIN), so totals depend on the compiler
+and optimization level; `td` also varies slightly under `-Ofast`. These references
+are for the validated fixtures, not a promise of identical results across compiler
+versions. Raw outputs remain intact. The existing, narrowly scoped Rust f32 `acos`
+comparison also works after whitespace removal; other numeric checks are unchanged.
