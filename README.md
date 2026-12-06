@@ -367,12 +367,18 @@ FLDT/FSQRT/FSTPT instructions against checked-in MPFR vectors in the normal x32
 and x64 test matrices. Regenerate those vectors by building
 `tests/generate_x87_sqrt_vectors.cxx` with `-DX87_SQRT_MPFR -lmpfr -lgmp`.
 
-The Linux `ttypes`, fast-math `td`, and Rust `real` references were audited by
-running the same static binaries in QEMU and the emulator and requiring identical
-full output. The validated C fixtures record GCC 14.3.0 / Clang 17.0.3 in their
-ELF comments; the Rust fixtures record rustc 1.75.0. `ttypes` intentionally causes
-signed overflow (including negating INT32_MIN), so totals depend on the compiler
-and optimization level; `td` also varies slightly under `-Ofast`. These references
-are for the validated fixtures, not a promise of identical results across compiler
-versions. Raw outputs remain intact. The existing, narrowly scoped Rust f32 `acos`
-comparison also works after whitespace removal; other numeric checks are unchanged.
+The Linux compiler-sensitive `ttypes` and fast-math `td` references use fresh
+builds with GCC 14.3.0 and Ubuntu Clang 21.1.8. Every updated static binary must
+produce identical full output in QEMU and the emulator before its reference is
+accepted. Generate these references with the Linux builder and verify compiler
+versions in the ELF `.comment` section. The Rust fixtures record rustc 1.75.0.
+`ttypes` intentionally causes signed overflow (including negating INT32_MIN),
+so totals depend on the compiler and optimization level; `td` varies slightly
+under `-Ofast`. These references are specific to those builds. Raw outputs remain
+intact; rebuilding with another compiler can require an independently validated
+reference. The narrow Rust f32 `acos` comparison survives whitespace removal.
+
+`tests/test_double_shifts.py` checks SHLD/SHRD data and defined flags in both
+x86 modes: 16/32/64-bit operands, immediate/CL counts, zero and masked counts,
+register aliases, and memory destinations. QEMU provides an independent execution
+check. Undefined flags and oversized 16-bit shift results are excluded.

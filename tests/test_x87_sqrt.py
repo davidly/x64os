@@ -20,7 +20,7 @@ class SqrtTests(unittest.TestCase):
         cls.addClassCleanup(cls.temp.cleanup)
         cls.mpfr_flags = None
         if shutil.which('pkg-config'):
-            p = subprocess.run(['pkg-config', '--cflags', '--libs', 'mpfr'], capture_output=True, text=True)
+            p = subprocess.run(['pkg-config', '--cflags', '--libs', 'mpfr', 'gmp'], capture_output=True, text=True)
             if p.returncode == 0:
                 cls.mpfr_flags = shlex.split(p.stdout)
 

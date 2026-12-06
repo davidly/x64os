@@ -6189,98 +6189,43 @@ _prefix_is_set:
                         break;
                     }
                     case 0xa4: // shld r/m, r, imm
-                    case 0xa5: // shld r/m, r, cl   double precision left shift and fill with bits from the top of r
+                    case 0xa5: // shld r/m, r, cl
+                    case 0xac: // shrd r/m, r, imm
+                    case 0xad: // shrd r/m, r, cl
                     {
                         decode_rm();
-                        uint8_t count;
-                        if ( 0xa5 == op1 )
-                            count = regs[ rcx ].b;
-                        else
-                            count = get_rip8();
-
+                        uint8_t count = ( op1 & 1 ) ? regs[ rcx ].b : get_rip8();
+                        count &= _rex.W ? 0x3f : 0x1f;
+                        if ( 0 == count )
+                            break; // a masked zero count preserves every flag and the destination
+                        bool right = ( 0 != ( op1 & 8 ) );
+                        auto shift = [&]( auto original, auto source )
+                        {
+                            using T = decltype( original );
+                            const uint8_t width = sizeof( T ) * 8;
+                            // A count beyond the operand width has architecturally undefined results.
+                            if ( count > width )
+                                return original;
+                            T result = ( count == width ) ? source : right ?
+                                (T) ( ( original >> count ) | ( source << ( width - count ) ) ) :
+                                (T) ( ( original << count ) | ( source >> ( width - count ) ) );
+                            setflag_c( get_bit( original, right ? count - 1 : width - count ) );
+                            set_PSZ( result );
+                            if ( 1 == count )
+                                setflag_o( highest_bit( original ) != highest_bit( result ) );
+                            return result;
+                        };
                         if ( _rex.W )
-                        {
-                            count &= 0x3f;
-                            if ( 0 == count )
-                                break;
-                            uint64_t destination = get_rm64();
-                            setflag_c( get_bit( destination, 64 - count ) );
-                            destination <<= count;
-                            destination |= ( regs[ _reg ].q >> ( 64 - count ) );
-                            set_rm64( destination );
-                        }
+                            set_rm64( shift( get_rm64(), regs[ _reg ].q ) );
                         else if ( 0x66 == _prefix.size )
-                        {
-                            count &= 0xf;
-                            if ( 0 == count )
-                                break;
-                            uint16_t destination = get_rm16();
-                            setflag_c( get_bit( destination, 16 - count ) );
-                            destination <<= count;
-                            destination |= ( regs[ _reg ].w >> ( 16 - count ) );
-                            set_rm16( destination );
-                        }
+                            set_rm16( shift( get_rm16(), regs[ _reg ].w ) );
                         else
-                        {
-                            count &= 0x1f;
-                            if ( 0 == count )
-                                break;
-                            uint32_t destination = get_rm32();
-                            setflag_c( get_bit( destination, 32 - count ) );
-                            destination <<= count;
-                            destination |= ( regs[ _reg ].d >> ( 32 - count ) );
-                            set_rm32( destination );
-                        }
+                            set_rm32( shift( get_rm32(), regs[ _reg ].d ) );
                         break;
                     }
                     case 0xab: // bts r/m, r 16/32/64 bit test and set
                     {
                         op_btX( op1 );
-                        break;
-                    }
-                    case 0xac: // shrd r/m, r, imm8   double precision right shift and fill with bits from the top of r
-                    case 0xad: // shrd r/m, r, cl   double precision right shift and fill with bits from the top of r
-                    {
-                        decode_rm();
-                        uint8_t count;
-                        if ( 0xad == op1 )
-                            count = regs[ rcx ].b;
-                        else
-                            count = get_rip8();
-
-                        if ( _rex.W )
-                        {
-                            count &= 0x3f;
-                            if ( 0 == count )
-                                break;
-                            uint64_t destination = get_rm64();
-                            setflag_c( get_bit( destination, count - 1 ) );
-                            destination >>= count;
-                            destination |= ( regs[ _reg ].q << ( 64 - count ) );
-                            set_rm64( destination );
-                        }
-                        else if ( 0x66 == _prefix.size )
-                        {
-                            count &= 0xf;
-                            if ( 0 == count )
-                                break;
-                            uint16_t destination = get_rm16();
-                            setflag_c( get_bit( destination, count - 1 ) );
-                            destination >>= count;
-                            destination |= ( regs[ _reg ].w << ( 16 - count ) );
-                            set_rm16( destination );
-                        }
-                        else
-                        {
-                            count &= 0x1f;
-                            if ( 0 == count )
-                                break;
-                            uint32_t destination = get_rm32();
-                            setflag_c( get_bit( destination, count - 1 ) );
-                            destination >>= count;
-                            destination |= ( regs[ _reg ].d << ( 32 - count ) );
-                            set_rm32( destination );
-                        }
                         break;
                     }
                     case 0xae: // stmxcsr / ldmxcsr
