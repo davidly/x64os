@@ -5287,7 +5287,7 @@ _prefix_is_set:
                     case 0x52:
                     {
                         decode_rm();
-                        if ( 0 != _prefix.size || 0 != _prefix.sse2_repeat )
+                        if ( 0 != _prefix.size )
                             unhandled();
                         if ( 0xf3 == _prefix.sse2_repeat ) // rcpss xmm1, xmm2/m32  compute reciprocal of square root of the float in xmm2/m32 and store result in xmm1
                             xregs[ _reg ].setf( 0, 1.0f / sqrtf( get_rmxfloat( 0 ) ) );
