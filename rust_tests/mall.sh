@@ -9,9 +9,9 @@ do
     do
         mkdir bin"$optflag" 2>/dev/null
         if [ "$optflag" != "3" ]; then
-            rustc --edition 2021 --out-dir bin"$optflag" -C overflow-checks=off -C opt-level="$optflag" -C target-feature=+crt-static -C relocation-model=static "$arg".rs &
+            rustc --edition 2021 -A linker_messages --out-dir bin"$optflag" -C overflow-checks=off -C opt-level="$optflag" -C target-feature=+crt-static -C relocation-model=static "$arg".rs &
         else
-            rustc --edition 2021 --out-dir bin"$optflag" -C overflow-checks=off -C opt-level="$optflag" -C target-feature=+crt-static -C relocation-model=static "$arg".rs
+            rustc --edition 2021 -A linker_messages --out-dir bin"$optflag" -C overflow-checks=off -C opt-level="$optflag" -C target-feature=+crt-static -C relocation-model=static "$arg".rs
         fi
     done    
 done
