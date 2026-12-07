@@ -230,7 +230,7 @@ Use `mall32.sh` / `mall32.bat` from either test directory, then
 `f_tests/bin` for x64 and `f_tests/x32bin` for x32, matching the runners.
 
 
-### Free Pascal and Open Watcom tests on macOS
+### Free Pascal and Open Watcom tests on macOS and Linux
 
 The optional Pascal and Watcom suites build Linux ELF executables for x64os and
 x32os. Run the following commands from the x64os checkout. They require Xcode
@@ -285,6 +285,28 @@ The installation is `toolchains/openwatcom-macos`. Set `WATCOM` to select anothe
 installation. The build helper configures PATH, INCLUDE, and the other Watcom
 variables for each compiler process. The separate `ow/mn.sh` scripts retain the
 Linux compiler-under-emulation workflow with `watcom_linux`.
+
+#### Install Free Pascal and Open Watcom on Linux
+
+On Debian/Ubuntu (x86-64 or ARM64, including Raspberry Pi), install the x86
+cross-binutils. On non-x86 hosts also install qemu-user; binfmt registration is
+not needed:
+
+```sh
+sudo apt-get install binutils-x86-64-linux-gnu binutils-i686-linux-gnu
+sudo apt-get install --no-install-recommends qemu-user   # non-x86 hosts only
+bash tools/install-linux-pascal-toolchain.sh
+bash tools/install-linux-watcom.sh
+```
+
+ARM64-hosted Free Pascal cannot emit the x86 Extended constants the RTLs need,
+so the Pascal installer uses the official FPC 3.2.2 x86-64 and i386 Linux
+compilers (checksum-verified). It installs them in `toolchains/fpc-linux` with
+`ppcrossx64` and `ppcross386` wrappers that run them through qemu-user on
+non-x86 hosts and use the cross-binutils for assembly and linking. The Watcom
+installer verifies the official snapshot against the release's SHA256 digest
+and installs it in `watcom_linux`, which includes native `arml64` and `binl64`
+tools. Both installers use temporary download directories that they remove.
 
 #### Build and run the tests
 

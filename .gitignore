@@ -1,5 +1,6 @@
 # Locally installed cross-compilers and generated tests.
 /toolchains/
+/watcom_linux/
 /pascal_tests/bin[123]/
 /pascal_tests/x32bin[123]/
 /ow/bin/

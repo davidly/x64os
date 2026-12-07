@@ -30,7 +30,7 @@ def main():
     compiler = os.environ.get('FPC' + args.bits) or (str(candidates[-1]) if candidates else shutil.which(stem + exe))
     if not compiler and os.name != 'nt' and os.uname().sysname == 'Linux': compiler = shutil.which('fpc')
     if not compiler:
-        parser.exit(77, 'Missing Linux Pascal cross-compiler; run tools/build-macos-pascal-toolchain.sh, or set FPC' + args.bits + '.\n')
+        parser.exit(77, 'Missing Linux Pascal cross-compiler; run tools/install-linux-pascal-toolchain.sh (Linux) or tools/build-macos-pascal-toolchain.sh (macOS), or set FPC' + args.bits + '.\n')
     compiler = str(Path(compiler).expanduser().resolve())
     profile = json.loads((ROOT / 'test_suites.json').read_text())['profiles'][name]
     suite = next(s for s in profile['suites'] if s['id'] == 'pascal')

@@ -20,11 +20,12 @@ def main():
     if args.jobs < 1: parser.error('jobs must be positive')
     darwin = platform.system() == 'Darwin'
     prefix = Path(os.environ.get('WATCOM', str(ROOT / ('toolchains/openwatcom-macos' if darwin else 'watcom_linux')))).expanduser().resolve()
-    host = ('armo64' if platform.machine() == 'arm64' else 'bino64') if darwin else ('binnt64' if os.name == 'nt' else 'binl64')
+    arm = platform.machine().lower() in ('arm64', 'aarch64')
+    host = ('armo64' if arm else 'bino64') if darwin else ('binnt64' if os.name == 'nt' else ('arml64' if arm else 'binl64'))
     suffix = '.exe' if os.name == 'nt' else ''
     compiler = prefix / host / ('wcl386' + suffix)
     if not compiler.is_file():
-        parser.exit(77, 'Missing Open Watcom compiler: ' + str(compiler) + '; run tools/install-macos-watcom.sh or set WATCOM.\n')
+        parser.exit(77, 'Missing Open Watcom compiler: ' + str(compiler) + '; run tools/install-linux-watcom.sh (Linux) or tools/install-macos-watcom.sh (macOS), or set WATCOM.\n')
     env = dict(os.environ, WATCOM=str(prefix), EDPATH=str(prefix / 'eddat'), INCLUDE=os.pathsep.join(str(prefix / p) for p in ['lh', 'h']))
     env['PATH'] = os.pathsep.join([str(prefix / host), str(prefix / 'binw'), env.get('PATH', '')])
     profile = json.loads((ROOT / 'test_suites.json').read_text())['profiles']['x32os']
