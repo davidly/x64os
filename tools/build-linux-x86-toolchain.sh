@@ -64,13 +64,14 @@ make MAKEINFO=true install-binutils install-gas install-ld
 export PATH="$prefix/bin:$PATH"
 cd "$work/gcc-build-$sdk"
 if [ ! -f Makefile ]; then
- "$work/gcc-14.3.0/configure" --target="$target" --prefix="$prefix" --with-sysroot="$prefix/$target/sysroot" --disable-werror --with-system-zlib --with-arch=$arch --with-tune=generic --enable-languages=c,c++ --enable-__cxa_atexit --enable-threads=posix --enable-tls --with-gnu-as --with-gnu-ld --disable-multilib --disable-nls --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-decimal-float --without-zstd --disable-plugin --disable-lto
+ "$work/gcc-14.3.0/configure" --target="$target" --prefix="$prefix" --with-sysroot="$prefix/$target/sysroot" --disable-werror --with-system-zlib --with-arch=$arch --with-tune=generic --enable-languages=c,c++,fortran --enable-__cxa_atexit --enable-threads=posix --enable-tls --with-gnu-as --with-gnu-ld --disable-multilib --disable-nls --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-decimal-float --without-zstd --disable-plugin --disable-lto
 fi
-make MAKEINFO=true -j"$jobs" all-gcc
-make MAKEINFO=true install-gcc
+# Bootlin's x86 SDKs ship no Fortran runtime, so build the static libgfortran here.
+make MAKEINFO=true -j"$jobs" all-gcc all-target-libgfortran
+make MAKEINFO=true install-gcc install-target-libgfortran
 mkdir -p "$prefix/lib/gcc/$target/14.3.0"
 cp -a "$linux/lib/gcc/$target/14.3.0/"*.o "$linux/lib/gcc/$target/14.3.0/"*.a "$prefix/lib/gcc/$target/14.3.0/"
 # Debug info in the host executables only takes space (about 1 GB).
 find "$prefix/bin" "$prefix/libexec" -type f -perm -u+x -exec sh -c \
     'file "$1" | grep -q "ELF.*not stripped" && strip --strip-unneeded "$1"' _ {} \;
-printf 'Installed Linux %s C/C++ toolchain: %s\n' "$sdk" "$prefix"
+printf 'Installed Linux %s C/C++/Fortran toolchain: %s\n' "$sdk" "$prefix"

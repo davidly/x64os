@@ -29,7 +29,7 @@ set _elflist=primes sieve e ttt mm
 ( for %%a in (%_elflist%) do (
     echo test %%a
     echo test %%a>>%outputfile%
-    %_x64osruncmd% %%a >>%outputfile%
+    %_x64osruncmd% bin\%%a >>%outputfile%
 ))
 
 echo %date% %time% >>%outputfile%

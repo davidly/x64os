@@ -24,7 +24,7 @@ for arg in primes sieve e ttt mm;
 do
     echo $arg
     echo test $arg >>$outputfile
-    $_x64osruncmd $arg.elf >>$outputfile
+    $_x64osruncmd bin/$arg >>$outputfile
 done
 
 date_time=$(date)

@@ -48,10 +48,11 @@ make MAKEINFO=true install-binutils install-gas install-ld
 export PATH="$prefix/bin:$PATH"
 cd "$work/gcc-build"
 if [ ! -f Makefile ]; then
- "$work/gcc-14.3.0/configure" --target="$target" --prefix="$prefix" --with-sysroot="$prefix/$target/sysroot" --disable-werror --with-system-zlib --with-arch=i686 --with-tune=generic --enable-languages=c,c++ --enable-__cxa_atexit --enable-threads=posix --enable-tls --with-gnu-as --with-gnu-ld --disable-multilib --disable-nls --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-decimal-float --without-zstd --disable-plugin --disable-lto --with-gmp=/opt/homebrew/opt/gmp --with-mpfr=/opt/homebrew/opt/mpfr --with-mpc=/opt/homebrew/opt/libmpc --with-isl=/opt/homebrew/opt/isl
+ "$work/gcc-14.3.0/configure" --target="$target" --prefix="$prefix" --with-sysroot="$prefix/$target/sysroot" --disable-werror --with-system-zlib --with-arch=i686 --with-tune=generic --enable-languages=c,c++,fortran --enable-__cxa_atexit --enable-threads=posix --enable-tls --with-gnu-as --with-gnu-ld --disable-multilib --disable-nls --disable-libssp --disable-libquadmath --disable-libquadmath-support --disable-decimal-float --without-zstd --disable-plugin --disable-lto --with-gmp=/opt/homebrew/opt/gmp --with-mpfr=/opt/homebrew/opt/mpfr --with-mpc=/opt/homebrew/opt/libmpc --with-isl=/opt/homebrew/opt/isl
 fi
-make MAKEINFO=true -j"$jobs" all-gcc
-make MAKEINFO=true install-gcc
+# Bootlin's x86 SDKs ship no Fortran runtime, so build the static libgfortran here.
+make MAKEINFO=true -j"$jobs" all-gcc all-target-libgfortran
+make MAKEINFO=true install-gcc install-target-libgfortran
 mkdir -p "$prefix/lib/gcc/$target/14.3.0"
 cp -a "$linux/lib/gcc/$target/14.3.0/"*.o "$linux/lib/gcc/$target/14.3.0/"*.a "$prefix/lib/gcc/$target/14.3.0/"
 if [ -d "$linux/lib/gcc/$target/14.3.0/finclude" ]; then
@@ -60,4 +61,4 @@ fi
 for tool in gcc g++; do
  ln -sf "$target-$tool" "$prefix/bin/i686-linux-gnu-$tool"
 done
-printf 'Installed macOS x86-i686 C/C++ toolchain: %s\n' "$prefix"
+printf 'Installed macOS x86-i686 C/C++/Fortran toolchain: %s\n' "$prefix"
