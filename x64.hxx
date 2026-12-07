@@ -562,6 +562,45 @@ private:
             regs[ _rm ].q = val; // in 64-bit mode every write to a 32-bit register zero-extends it
     } //set_rm32
 
+    // rep string instructions count with the register selected by the address size:
+    // rcx (ecx with 0x67) in 64-bit mode, ecx (cx with 0x67) in 32-bit mode. With a 32-bit
+    // address size in 64-bit mode, rcx and the index registers the instruction uses are
+    // zero-extended even when the count starts at zero.
+
+    inline void rep_start( bool uses_rsi, bool uses_rdi )
+    {
+        if ( !mode32 && 0x67 == _prefix.address_size )
+        {
+            regs[ rcx ].q = regs[ rcx ].d;
+            if ( uses_rsi )
+                regs[ rsi ].q = regs[ rsi ].d;
+            if ( uses_rdi )
+                regs[ rdi ].q = regs[ rdi ].d;
+        }
+    } //rep_start
+
+    inline uint64_t rep_count()
+    {
+        if ( mode32 )
+            return ( 0x67 == _prefix.address_size ) ? regs[ rcx ].w : regs[ rcx ].d;
+        return ( 0x67 == _prefix.address_size ) ? regs[ rcx ].d : regs[ rcx ].q;
+    } //rep_count
+
+    inline void rep_decrement()
+    {
+        if ( mode32 )
+        {
+            if ( 0x67 == _prefix.address_size )
+                regs[ rcx ].w--;
+            else
+                regs[ rcx ].d--;
+        }
+        else if ( 0x67 == _prefix.address_size )
+            regs[ rcx ].q = (uint32_t) ( regs[ rcx ].d - 1 );
+        else
+            regs[ rcx ].q--;
+    } //rep_decrement
+
     inline void set_rm64( uint64_t val )
     {
         if ( _mod < 3 )

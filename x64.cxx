@@ -7915,13 +7915,11 @@ _prefix_is_set:
                 if ( 0 != _prefix.sse2_repeat ) // f3 is legal. alllow f2
                 {
                     assert( ( 0xf2 == _prefix.sse2_repeat ) || ( 0xf3 == _prefix.sse2_repeat ) );
-                    while ( 0 != ( mode32 ? regs[ rcx ].d : regs[ rcx ].q ) )
+                    rep_start( true, true );
+                    while ( 0 != rep_count() )
                     {
                         op_movs( width );
-                        if ( mode32 )
-                            regs[ rcx ].d--;
-                        else
-                            regs[ rcx ].q--;
+                        rep_decrement();
                     }
                 }
                 else
@@ -7936,13 +7934,11 @@ _prefix_is_set:
                 if ( 0 != _prefix.sse2_repeat )
                 {
                     assert( ( 0xf2 == _prefix.sse2_repeat ) || ( 0xf3 == _prefix.sse2_repeat ) );
-                    while ( 0 != ( mode32 ? regs[ rcx ].d : regs[ rcx ].q ) )
+                    rep_start( true, true );
+                    while ( 0 != rep_count() )
                     {
                         op_cmps( width );
-                        if ( mode32 )
-                            regs[ rcx ].d--;
-                        else
-                            regs[ rcx ].q--;
+                        rep_decrement();
                         if ( (  flag_z() && ( 0xf2 == _prefix.sse2_repeat ) ) ||
                              ( !flag_z() && ( 0xf3 == _prefix.sse2_repeat ) ) )
                             break;
@@ -7977,13 +7973,11 @@ _prefix_is_set:
                 if ( 0 != _prefix.sse2_repeat ) // f3 is legal. alllow f2
                 {
                     assert( ( 0xf2 == _prefix.sse2_repeat ) || ( 0xf3 == _prefix.sse2_repeat ) );
-                    while ( 0 != ( mode32 ? regs[ rcx ].d : regs[ rcx ].q ) )
+                    rep_start( false, true );
+                    while ( 0 != rep_count() )
                     {
                         op_stos( width );
-                        if ( mode32 )
-                            regs[ rcx ].d--;
-                        else
-                            regs[ rcx ].q--;
+                        rep_decrement();
                     }
                 }
                 else
@@ -7999,13 +7993,11 @@ _prefix_is_set:
                 if ( 0 != _prefix.sse2_repeat )
                 {
                     assert( ( 0xf2 == _prefix.sse2_repeat ) || ( 0xf3 == _prefix.sse2_repeat ) );
-                    while ( 0 != ( mode32 ? regs[ rcx ].d : regs[ rcx ].q ) )
+                    rep_start( true, false );
+                    while ( 0 != rep_count() )
                     {
                         op_lods( width );
-                        if ( mode32 )
-                            regs[ rcx ].d--;
-                        else
-                            regs[ rcx ].q--;
+                        rep_decrement();
                     }
                 }
                 else
@@ -8020,14 +8012,12 @@ _prefix_is_set:
                 if ( 0 != _prefix.sse2_repeat )
                 {
                     assert( ( 0xf2 == _prefix.sse2_repeat ) || ( 0xf3 == _prefix.sse2_repeat ) );
-                    while ( 0 != ( mode32 ? regs[ rcx ].d : regs[ rcx ].q ) )
+                    rep_start( false, true );
+                    while ( 0 != rep_count() )
                     {
                         op_scas( width );
 
-                        if ( mode32 )
-                            regs[ rcx ].d--;
-                        else
-                            regs[ rcx ].q--;
+                        rep_decrement();
 
                         if ( (  flag_z() && ( 0xf2 == _prefix.sse2_repeat ) ) ||
                              ( !flag_z() && ( 0xf3 == _prefix.sse2_repeat ) ) )

@@ -3,6 +3,7 @@
  * In 64-bit mode every write to a 32-bit general register clears bits 32..63 of the
  * full register, even when the operation leaves the low 32 bits unchanged (a zero
  * shift count, a cmov whose condition is false). 16-bit writes preserve bits 16..63.
+ * rep string instructions with a 32-bit address size count with ecx, not rcx.
  * Each case starts with nonzero upper halves and checks the whole 64-bit register.
  * Expected values were verified on real x86-64 hardware.
  *
@@ -254,6 +255,94 @@ _start:
     ASSERT_EQ64 rax, 0x0000000099aabbcc, 44
     ASSERT_EQ64 rdx, 0x00000000ddeeff00, 45
 
+    /* 46-68: rep string instructions with a 32-bit address size count with ecx, not rcx,
+       and zero-extend rcx and the index registers they use, even for a zero count.
+       r12 holds garbage for the upper halves. */
+    cld
+    lea r14, [rip + rsrc]
+    lea r15, [rip + rdst]
+
+    movabs rcx, 0xffffffff00000003        /* 3 iterations, not 2^64 - 2^32 + 3 */
+    mov rsi, r14
+    or rsi, r12
+    mov rdi, r15
+    or rdi, r12
+    addr32 rep movsd
+    ASSERT_EQ64 rcx, 0, 46
+    lea r13, [r14 + 12]
+    ASSERT_EQREG rsi, r13, 47
+    lea r13, [r15 + 12]
+    ASSERT_EQREG rdi, r13, 48
+    mov eax, dword ptr [r15 + 8]
+    ASSERT_EQ64 rax, 3, 49
+    mov eax, dword ptr [r15 + 12]         /* the fourth element is untouched */
+    ASSERT_EQ64 rax, 0, 50
+
+    movabs rcx, 0xffffffff00000000        /* zero count: no iterations, still zero-extended */
+    mov rsi, r14
+    or rsi, r12
+    mov rdi, r15
+    or rdi, r12
+    addr32 rep movsd
+    ASSERT_EQ64 rcx, 0, 51
+    ASSERT_EQREG rsi, r14, 52
+    ASSERT_EQREG rdi, r15, 53
+
+    SETUP                                 /* stosd uses rdi only; rsi keeps its garbage */
+    movabs rcx, 0xffffffff00000002
+    mov rsi, r12
+    mov rdi, r15
+    or rdi, r12
+    addr32 rep stosd
+    ASSERT_EQ64 rcx, 0, 54
+    lea r13, [r15 + 8]
+    ASSERT_EQREG rdi, r13, 55
+    ASSERT_EQREG rsi, r12, 56
+    mov eax, dword ptr [r15 + 4]
+    ASSERT_EQ64 rax, 0x9abcdef0, 57
+
+    SETUP
+    movabs rcx, 0xffffffff00000002
+    mov rsi, r14
+    or rsi, r12
+    addr32 rep lodsd
+    ASSERT_EQ64 rcx, 0, 58
+    ASSERT_EQ64 rax, 2, 59
+    lea r13, [r14 + 8]
+    ASSERT_EQREG rsi, r13, 60
+
+    movabs rcx, 0xffffffff00000005        /* stops after the mismatch at element 2 */
+    lea rdi, [rip + rsame]
+    mov rbx, rdi
+    or rdi, r12
+    mov rsi, r14
+    or rsi, r12
+    addr32 repe cmpsd
+    ASSERT_EQ64 rcx, 2, 61
+    lea r13, [r14 + 12]
+    ASSERT_EQREG rsi, r13, 62
+    lea r13, [rbx + 12]
+    ASSERT_EQREG rdi, r13, 63
+
+    movabs rcx, 0xffffffff00000006        /* finds 3 at element 2 */
+    mov eax, 3
+    mov rdi, r14
+    or rdi, r12
+    addr32 repne scasd
+    ASSERT_EQ64 rcx, 3, 64
+    lea r13, [r14 + 12]
+    ASSERT_EQREG rdi, r13, 65
+
+    mov ecx, 3                            /* control: a 64-bit rep counts with rcx */
+    mov rsi, r14
+    mov rdi, r15
+    rep movsd
+    ASSERT_EQ64 rcx, 0, 66
+    lea r13, [r14 + 12]
+    ASSERT_EQREG rsi, r13, 67
+    lea r13, [r15 + 12]
+    ASSERT_EQREG rdi, r13, 68
+
     /* success */
     mov eax, SYS_write
     mov edi, 1
@@ -274,6 +363,18 @@ mem32:
 .align 8
 scratch32:
     .long 0, 0, 0, 0
+
+.align 8
+rsrc:
+    .long 1, 2, 3, 4, 5, 6, 7, 8
+
+.align 8
+rsame:
+    .long 1, 2, 9, 4, 5, 6, 7, 8
+
+.align 8
+rdst:
+    .long 0, 0, 0, 0, 0, 0, 0, 0
 
 .section .rodata
 success_msg:
