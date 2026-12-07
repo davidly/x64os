@@ -3050,7 +3050,7 @@ void x64::op_stos( uint8_t width )
             regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
     }
     else if ( 0x67 == _prefix.address_size )
-        regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
+        regs[ rdi ].q = (uint32_t) ( regs[ rdi ].d + adjustment ); // zero-extend
     else
         regs[ rdi ].q += adjustment;
 } //op_stos
@@ -3065,7 +3065,7 @@ void x64::op_lods( uint8_t width )
     else if ( 2 == width )
         regs[ rax ].w = getui16( address );
     else if ( 4 == width )
-        regs[ rax ].d = getui32( address );
+        regs[ rax ].q = getui32( address ); // zero-extend
     else if ( 8 == width )
         regs[ rax ].q = getui64( address );
     else
@@ -3080,7 +3080,7 @@ void x64::op_lods( uint8_t width )
             regs[ rsi ].d = (uint32_t) ( regs[ rsi ].d + adjustment );
     }
     else if ( 0x67 == _prefix.address_size )
-        regs[ rsi ].d = (uint32_t) ( regs[ rsi ].d + adjustment );
+        regs[ rsi ].q = (uint32_t) ( regs[ rsi ].d + adjustment ); // zero-extend
     else
         regs[ rsi ].q += adjustment;
 } //op_lods
@@ -3119,8 +3119,8 @@ void x64::op_movs( uint8_t width )
     }
     else if ( 0x67 == _prefix.address_size )
     {
-        regs[ rsi ].d = (uint32_t) ( regs[ rsi ].d + adjustment );
-        regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
+        regs[ rsi ].q = (uint32_t) ( regs[ rsi ].d + adjustment ); // zero-extend
+        regs[ rdi ].q = (uint32_t) ( regs[ rdi ].d + adjustment );
     }
     else
     {
@@ -3163,8 +3163,8 @@ void x64::op_cmps( uint8_t width )
     }
     else if ( 0x67 == _prefix.address_size )
     {
-        regs[ rsi ].d = (uint32_t) ( regs[ rsi ].d + adjustment );
-        regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
+        regs[ rsi ].q = (uint32_t) ( regs[ rsi ].d + adjustment ); // zero-extend
+        regs[ rdi ].q = (uint32_t) ( regs[ rdi ].d + adjustment );
     }
     else
     {
@@ -3198,7 +3198,7 @@ void x64::op_scas( uint8_t width )
             regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
     }
     else if ( 0x67 == _prefix.address_size )
-        regs[ rdi ].d = (uint32_t) ( regs[ rdi ].d + adjustment );
+        regs[ rdi ].q = (uint32_t) ( regs[ rdi ].d + adjustment ); // zero-extend
     else
         regs[ rdi ].q += adjustment;
 } //op_scas
@@ -4724,7 +4724,7 @@ _prefix_is_set:
                     uint32_t val = get_rm32();
                     do_math( math, &val, regs[ _reg ].d );
                     if ( 7 != math )
-                        set_rm32z( val );
+                        set_rm32( val );
                 }
                 break;
             }
@@ -4833,7 +4833,7 @@ _prefix_is_set:
                                 else if ( 0x66 == _prefix.size )
                                     set_rm16( flip_endian16( regs[ _reg ].w ) );
                                 else
-                                    set_rm32z( flip_endian32( regs[ _reg ].d ) );
+                                    set_rm32( flip_endian32( regs[ _reg ].d ) );
                             }
                         }
                         else if ( 0xf6 == op2 && ( 0x66 == _prefix.size || 0xf3 == _prefix.sse2_repeat ) ) // adcx/adox
@@ -4897,7 +4897,7 @@ _prefix_is_set:
                             if ( _rex.W )
                                 set_rm64( regs[ _reg ].q );
                             else
-                                set_rm32z( regs[ _reg ].d );
+                                set_rm32( regs[ _reg ].d );
                         }
                         else if ( 0xf8 == op2 && 0x66 == _prefix.size ) // movdir64b reg, m512
                         {
@@ -5237,7 +5237,14 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( check_condition( op1 & 0xf ) )
-                            regs[ _reg ].q = get_rm();
+                        {
+                            if ( !_rex.W && 0x66 == _prefix.size )
+                                regs[ _reg ].w = get_rm16(); // 16-bit writes preserve bits 16..63
+                            else
+                                regs[ _reg ].q = get_rm(); // 32-bit values are zero-extended
+                        }
+                        else if ( !_rex.W && 0x66 != _prefix.size )
+                            regs[ _reg ].q = regs[ _reg ].d; // a 32-bit cmov zero-extends even when not taken
                         break;
                     }
                     case 0x50:
@@ -6057,7 +6064,7 @@ _prefix_is_set:
                             if ( _rex.W )
                                 set_rm64( xregs[ _reg ].get64( 0 ) );
                             else
-                                set_rm32z( xregs[ _reg ].get32( 0 ) );
+                                set_rm32( xregs[ _reg ].get32( 0 ) );
                         }
                         else
                             unhandled();
@@ -6197,7 +6204,13 @@ _prefix_is_set:
                         uint8_t count = ( op1 & 1 ) ? regs[ rcx ].b : get_rip8();
                         count &= _rex.W ? 0x3f : 0x1f;
                         if ( 0 == count )
-                            break; // a masked zero count preserves every flag and the destination
+                        {
+                            // A masked zero count preserves every flag and the value, but a 32-bit
+                            // register destination is still zero-extended.
+                            if ( !_rex.W && 0x66 != _prefix.size && 3 == _mod )
+                                regs[ _rm ].q = regs[ _rm ].d;
+                            break;
+                        }
                         bool right = ( 0 != ( op1 & 8 ) );
                         auto shift = [&]( auto original, auto source )
                         {
@@ -6674,8 +6687,8 @@ _prefix_is_set:
                                 else
                                 {
                                     setflag_z( false );
-                                    regs[ rax ].d = lo;
-                                    regs[ rdx ].d = hi;
+                                    regs[ rax ].q = lo; // zero-extend
+                                    regs[ rdx ].q = hi;
                                 }
                             }
                         }
@@ -7602,7 +7615,7 @@ _prefix_is_set:
                     uint32_t val = get_rm32();
                     do_math( math, &val, r );
                     if ( 7 != math )
-                        set_rm32z( val );
+                        set_rm32( val );
                 }
                 break;
             }
@@ -7631,7 +7644,7 @@ _prefix_is_set:
                     uint32_t val = get_rm32();
                     do_math( math, &val, (uint32_t) imm8 );
                     if ( 7 != math )
-                        set_rm32z( val );
+                        set_rm32( val );
                 }
                 break;
             }
@@ -7699,7 +7712,7 @@ _prefix_is_set:
                 else if ( 0x66 == _prefix.size )
                     set_rm16( regs[ _reg ].w );
                 else
-                    set_rm32z( regs[ _reg ].d );
+                    set_rm32( regs[ _reg ].d );
                 break;
             }
             case 0x8a: // mov r8, r/m8
@@ -8076,7 +8089,7 @@ _prefix_is_set:
                     shift &= 0x1f;
                     uint32_t val = get_rm32();
                     op_shift( &val, _reg, shift );
-                    set_rm32z( val );
+                    set_rm32( val );
                 }
                 break;
             }
@@ -8139,7 +8152,7 @@ _prefix_is_set:
                         uint32_t original = get_rm32();
                         uint32_t compare = original;
                         do_math( 7, &compare, regs[ _reg ].d );
-                        if ( check_condition( condition ) ) set_rm32z( original + regs[ vreg ].d );
+                        if ( check_condition( condition ) ) set_rm32( original + regs[ vreg ].d );
                         regs[ _reg ].q = original;
                     }
                 }
@@ -8335,7 +8348,7 @@ _prefix_is_set:
                 else if ( 0x66 == _prefix.size )
                     set_rm16( get_rip16() );
                 else
-                    set_rm32z( get_rip32() );
+                    set_rm32( get_rip32() );
                 break;
             }
             case 0xc8: // enter alloc_size, nesting_level
@@ -8412,7 +8425,7 @@ _prefix_is_set:
                 {
                     uint32_t val = get_rm32();
                     op_shift( &val, _reg, 1 );
-                    set_rm32z( val );
+                    set_rm32( val );
                 }
                 break;
             }
@@ -8433,7 +8446,12 @@ _prefix_is_set:
                 decode_rm();
                 uint8_t shift = regs[ rcx ].b;
                 if ( 0 == shift )
+                {
+                    // Flags and the value are unchanged, but a 32-bit register destination is zero-extended.
+                    if ( !_rex.W && 0x66 != _prefix.size && 3 == _mod )
+                        regs[ _rm ].q = regs[ _rm ].d;
                     break;
+                }
                 if ( _rex.W )
                 {
                     shift &= 0x3f;
@@ -8453,7 +8471,7 @@ _prefix_is_set:
                     shift &= 0x1f;
                     uint32_t val = get_rm32();
                     op_shift( &val, _reg, shift );
-                    set_rm32z( val );
+                    set_rm32( val );
                 }
                 break;
             }
@@ -9105,7 +9123,7 @@ _prefix_is_set:
                 }
                 else if ( 0x67 == _prefix.address_size )
                 {
-                    regs[ rcx ].d--;
+                    regs[ rcx ].q = (uint32_t) ( regs[ rcx ].d - 1 ); // zero-extend
                     count_zero = ( 0 == regs[ rcx ].d );
                 }
                 else

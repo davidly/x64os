@@ -559,16 +559,8 @@ private:
         if ( _mod < 3 )
             setui32( effective_address(), val );
         else
-            regs[ _rm ].d = val; // no zero-extend
+            regs[ _rm ].q = val; // in 64-bit mode every write to a 32-bit register zero-extends it
     } //set_rm32
-
-    inline void set_rm32z( uint32_t val )
-    {
-        if ( _mod < 3 )
-            setui32( effective_address(), val );
-        else
-            regs[ _rm ].q = val; // zero-extend
-    } //set_rm32z
 
     inline void set_rm64( uint64_t val )
     {
