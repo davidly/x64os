@@ -55,7 +55,7 @@ done
 # Build hand-written instruction tests on a complete suite build.
 if [ "${#apps[@]}" -gt 1 ]; then
     if [ "$bits" = 64 ]; then
-        asm_apps=(sieve_x64 e_x64 tttu_x64 xlat64 incdec64 pushpop64 string64 jmpcall64 sse2_64 muldiv64 tfildstp bt_bts64 rotate64 bcd64 lzcnt64 movrs)
+        asm_apps=(sieve_x64 e_x64 tttu_x64 xlat64 incdec64 pushpop64 string64 jmpcall64 sse2_64 muldiv64 tfildstp bt_bts64 rotate64 bcd64 lzcnt64 movrs zext64)
     else
         asm_apps=(sieve_x32 e_x32 tttu_x32 aaxlat32 aaaaas pushpop32 jmpcall32 x87tst32 rotate32)
     fi
