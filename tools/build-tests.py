@@ -42,7 +42,13 @@ def main():
     cxx = prefix / 'bin' / (target + '-g++' + exe)
     fort = prefix / 'bin' / (target + '-gfortran' + exe)
     objdump = prefix / 'bin' / (target + '-objdump' + exe)
-    clang = os.environ.get('CLANGXX') or shutil.which('clang++')
+    clang_override = os.environ.get('CLANGXX')
+    if clang_override:
+        clang = shutil.which(clang_override) or clang_override
+    else:
+        clang = shutil.which('clang++')
+        if not clang and sys.platform == 'linux':
+            clang = shutil.which('clang++-18')
     if not clang and os.name == 'nt':
         clang = str(Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'LLVM/bin/clang++.exe')
     profile = json.loads((ROOT/'test_suites.json').read_text())['profiles'][name]

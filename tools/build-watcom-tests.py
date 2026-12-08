@@ -19,8 +19,12 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1: parser.error('jobs must be positive')
     darwin = platform.system() == 'Darwin'
-    prefix = Path(os.environ.get('WATCOM', str(ROOT / ('toolchains/openwatcom-macos' if darwin else 'watcom_linux')))).expanduser().resolve()
     arm = platform.machine().lower() in ('arm64', 'aarch64')
+    default_prefix = ROOT / ('toolchains/openwatcom-macos' if darwin else 'watcom_linux')
+    arm64_prefix = ROOT / 'toolchains/openwatcom-linux-arm64'
+    if platform.system() == 'Linux' and arm and (arm64_prefix / 'arml64/wcl386').is_file():
+        default_prefix = arm64_prefix
+    prefix = Path(os.environ.get('WATCOM', str(default_prefix))).expanduser().resolve()
     host = ('armo64' if arm else 'bino64') if darwin else ('binnt64' if os.name == 'nt' else ('arml64' if arm else 'binl64'))
     suffix = '.exe' if os.name == 'nt' else ''
     compiler = prefix / host / ('wcl386' + suffix)

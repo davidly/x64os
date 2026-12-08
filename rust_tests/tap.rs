@@ -1,19 +1,20 @@
 use std::cmp;
+use std::os::raw::{c_int, c_uint};
 
 // don't take a dependency on the rand crate, so it builds with rustc
 
 extern "C" {
-    fn srand( seed: usize );
-    fn rand() -> usize;
+    fn srand( seed: c_uint );
+    fn rand() -> c_int;
 }
                 
-fn my_rand() -> usize {
+fn my_rand() -> c_int {
     unsafe {
         return rand();
     }
 }
 
-fn my_srand( seed: usize ) {
+fn my_srand( seed: c_uint ) {
     unsafe {
         srand( seed );
     }
@@ -67,7 +68,7 @@ fn second_implementation()
 {
     println!( "second implementation..." );
 
-    my_srand( 0xbaebeabad00bee );
+    my_srand( 0xbaebeabad00bee_u64 as c_uint );
     const TOTAL: u64 = 100000;
     let mut total_coprimes: u64 = 0;
     let mut prev_times_ten: u64 = 10;
