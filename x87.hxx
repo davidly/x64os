@@ -198,7 +198,7 @@ static X87_EXT80_FORCEINLINE void store_u64_le(uint8_t* p, uint64_t v) {
   } //msb_index_u128
 
   static X87_EXT80_FORCEINLINE u128 mul64(uint64_t a, uint64_t b) {
-    #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
+    #if defined(_MSC_VER) && defined(_M_X64)
       u128 r{};
       r.lo = _umul128(a, b, &r.hi);
       return r;
