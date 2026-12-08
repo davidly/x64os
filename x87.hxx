@@ -535,13 +535,12 @@ struct ext80 {
     if (E < 0) {
       switch (rc) {
         case CW_RC_NEAR: {
-          // nearest-even: |x| >= 0.5 rounds to 1, else 0
-          // For our normalized a_sig, 0.5 corresponds to exponent == -1 and integer bit set.
-          if (E == -1) return make_one(neg);
+          // Exact 0.5 ties to even zero; only values above 0.5 round to one.
+          if (E == -1 && a_sig > SIG_INT_BIT) return make_one(neg);
           return make_zero(neg);
         }
         case CW_RC_DOWN:  return neg ? make_one(true)  : make_zero(false);
-        case CW_RC_UP:    return neg ? make_zero(false): make_one(false);
+        case CW_RC_UP:    return neg ? make_zero(true) : make_one(false);
         case CW_RC_TRUNC: return make_zero(neg);
         default:          return make_zero(neg);
       }

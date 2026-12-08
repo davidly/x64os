@@ -2887,13 +2887,26 @@ void x64::trace_fregs()
 #define ROUNDING_MODE_CEILING  2
 #define ROUNDING_MODE_TRUNCATE 3
 
+// x86 nearest rounding breaks exact halfway ties toward the even integer.
+// Compute it explicitly: nearbyint() would use the host's current rounding mode,
+// which can differ from MXCSR when an x86 guest changes its x87 control word.
+template <typename T> T round_nearest_even( T d )
+{
+    T magnitude = std::fabs( d );
+    T integral = std::floor( magnitude );
+    T fraction = magnitude - integral;
+    if ( fraction > (T) 0.5 || ( fraction == (T) 0.5 && std::fmod( integral, (T) 2 ) != 0 ) )
+        integral += 1;
+    return signbit( d ) ? -integral : integral; // preserve negative zero
+} //round_nearest_even
+
 double round_double_from_double( double d, uint8_t rm )
 {
     if ( my_isnan( d ) || isinf( d ) )
         return d;
 
     if ( ROUNDING_MODE_NEAREST == rm ) // nearest
-        return round( d );
+        return round_nearest_even( d );
     if ( ROUNDING_MODE_FLOOR == rm ) // towards -infinity
         return floor( d );
     if ( ROUNDING_MODE_CEILING == rm ) // towards +infinity
@@ -2930,27 +2943,15 @@ template <typename T> T round_i_from_double( double d, uint8_t rm )
 
     long double round_ldouble_from_ldouble( long double d, uint8_t rm )
     {
-        if ( my_isnan( d ) || isinf( d ) )
-            return d;
-
-        if ( ROUNDING_MODE_NEAREST == rm ) // nearest
-            return roundl( d );
-        if ( ROUNDING_MODE_FLOOR == rm ) // towards -infinity
-            #if defined( __clang__ ) && defined( _WIN32 ) // clang version 19.1.5 Target: x86_64-pc-windows-msvc doesn't provide floorl or ceill
-                return floor( (double) d );
-            #else
-                return floorl( d );
-            #endif
-
-        if ( ROUNDING_MODE_CEILING == rm ) // towards +infinity
-            #if defined( __clang__ ) && defined( _WIN32 )
-                return ceil( (double) d );
-            #else
-                return ceill( d );
-            #endif
-
-        assert( ROUNDING_MODE_TRUNCATE == rm );
-        return truncl( d ); // towards 0 (truncate)
+        // Use x87 rounding directly so 80-bit values keep their precision.
+        // The requested mode can differ from the current CW (e.g. FPREM1).
+        uint16_t saved_cw;
+        __asm__ __volatile__( "fnstcw %0" : "=m"( saved_cw ) );
+        uint16_t cw = ( saved_cw & ~0xc00 ) | ( (uint16_t) rm << 10 );
+        long double result;
+        __asm__ __volatile__( "fldcw %2; frndint; fldcw %3"
+                              : "=t"( result ) : "0"( d ), "m"( cw ), "m"( saved_cw ) );
+        return result;
     } //round_ldouble_from_ldouble
 
 #endif //NATIVE_X87_LONG_DOUBLE

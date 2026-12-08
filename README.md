@@ -404,3 +404,17 @@ reference. The narrow Rust f32 `acos` comparison survives whitespace removal.
 x86 modes: 16/32/64-bit operands, immediate/CL counts, zero and masked counts,
 register aliases, and memory destinations. QEMU provides an independent execution
 check. Undefined flags and oversized 16-bit shift results are excluded.
+
+`tests/test_x32_syscalls.py` checks raw i386 `ugetrlimit`, `stat64`, `lstat64`,
+and `fstat64` result bytes, including finite stack limits, file permissions,
+directories, and symlinks. It also checks the stat fixtures against QEMU when
+available. To test a nested build, set `X32_SYSCALL_COMMAND` to a JSON argv array
+with absolute paths for the outer emulator and its `bin/x32os` guest (plus their
+arguments). This exercises big-endian hosts directly, without changing baselines.
+
+`tests/test_x86_rounding.py` checks x87 FRNDINT and SSE float/double-to-integer
+conversions in all four rounding modes, with independent x87 and MXCSR settings.
+Vectors cover ties to even, signed zero, 80-bit precision, subnormals, and infinity;
+QEMU checks the expected results when installed. For nested binaries, set
+`X86_ROUND_COMMAND_32` or `X86_ROUND_COMMAND_64` to a JSON argv array containing
+the outer emulator, inner x32os/x64os binary, and their arguments.
