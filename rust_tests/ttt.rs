@@ -360,13 +360,13 @@ fn main()
         Err(_e) => in_armos = false,
     }
 
-    let in_x64os: bool;
+    let in_x86_emulator: bool;
     match env::var( "OS" ) {
-        Ok(val) => in_x64os = val == "X64OS",
-        Err(_e) => in_x64os = false,
+        Ok(val) => in_x86_emulator = val == "X64OS" || val == "X32OS",
+        Err(_e) => in_x86_emulator = false,
     }
 
-    if !in_rvos && !in_armos && !in_x64os {     // rvos just supports one thread
+    if !in_rvos && !in_armos && !in_x86_emulator {
         MINMAXMOVES.store( 0, Ordering::SeqCst );
         let parallel_start = Instant::now();
     
