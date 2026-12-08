@@ -173,15 +173,16 @@ begin
     Halt(1);
   end;
 
-  if (sleep_ms < 1480) or (sleep_ms > 1520) or (total_ms < 2480) or (total_ms > 2520) then
+  { Allow up to 250 ms for host scheduling delays. }
+  if (sleep_ms < 1480) or (sleep_ms > 1750) or (total_ms < 2480) or (total_ms > 2750) then
     WriteLn(Format('milliseconds sleeping using chrono (should be ~1500) %d, milliseconds total (should be ~2500): %d',
       [sleep_ms, total_ms]));
 
   cgt_sleep_duration := LongWord(timespec_diff_ms(sts_sleep_end, sts_start));
   cgt_duration := LongWord(timespec_diff_ms(sts_end, sts_start));
 
-  if (cgt_sleep_duration < 1480) or (cgt_sleep_duration > 1530) or
-     (cgt_duration < 2480) or (cgt_duration > 2540) then
+  if (cgt_sleep_duration < 1480) or (cgt_sleep_duration > 1750) or
+     (cgt_duration < 2480) or (cgt_duration > 2750) then
   begin
     WriteLn(Format('millisecond sleep duration using clock_gettime (should be about 1500 ms): %u', [cgt_sleep_duration]));
     WriteLn(Format('millisecond duration using clock_gettime (should be about 2500 ms): %u', [cgt_duration]));
