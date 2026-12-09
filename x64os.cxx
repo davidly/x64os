@@ -2140,6 +2140,7 @@ static const SyscalltoRV X64ToRiscV[] = // per https://gpages.juszkiewicz.com.pl
     { 25, SYS_mremap },
     { 35, SYS_nanosleep },
     { 39, SYS_getpid },
+    { 56, SYS_clone },
     { 57, emulator_sys_fork },
     { 59, SYS_execve },
     { 60, SYS_exit },
@@ -2344,6 +2345,7 @@ static const StoRV SparcToRiscV[] = // per https://gpages.juszkiewicz.com.pl/sys
     { 189, SYS_uname },
     { 211, SYS_tgkill },
     { 214, SYS_sysinfo },
+    { 217, SYS_clone },
     { 230, emulator_sys__newselect },
     { 236, emulator_sys__llseek },
     { 250, SYS_mremap },
@@ -3067,9 +3069,10 @@ void emulator_invoke_svc( CPUClass & cpu )
             // shared memory across clone3 (e.g. real thread creation) isn't
             // supported - such a child never runs under the emulator at all.
             uint64_t * pflags = (uint64_t *) cpu.getmem( ACCESS_REG( REG_ARG0 ) ); // struct clone_args starts with __u64 flags
-            tracer.Trace( "  syscall command SYS_clone3, flags %#llx\n", pflags ? *pflags : 0 );
+            tracer.Trace( "  syscall command SYS_clone3, flags %#llx\n", pflags ? swap_endian64( *pflags ) : 0 );
 
-#ifdef _WIN32
+#if defined( _WIN32 ) || defined( __mc68000__ )
+            // Windows and the m68k newlib host cannot fork here.
             // Let newer libc fall back to clone(), whose unsupported-thread
             // error is already handled by callers such as pthread_create().
             // Use the guest's ENOSYS value: the Windows CRT uses another value.
