@@ -10,8 +10,11 @@
 #include <string.h>
 
 #ifndef PATH_MAX // newlib doesn't define this
-#define PATH_MAX 255
-#include "realpath.c"
+#define PATH_MAX 4096
+#endif
+
+#ifdef __mc68000__ // newlib68.c implements lstat, but newlib's headers don't declare it
+extern "C" int lstat( const char * path, struct stat * statbuf );
 #endif
 
 int main( int argc, char * argv[] )

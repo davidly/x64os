@@ -1,8 +1,16 @@
-#define _USE_MATH_DEFINES 
+#define _USE_MATH_DEFINES
 #include <stdio.h>
 #include <stdint.h>
 #include <cmath>
 #include <float.h>
+
+#ifdef __mc68000__
+// newlib for the 68000 has no long double math functions, and libgcc's 68000
+// long double arithmetic only has double precision.
+#define fabsl __builtin_fabsl
+#undef LDBL_EPSILON
+#define LDBL_EPSILON DBL_EPSILON
+#endif
 
 #ifdef WATCOM
 #include <math>
@@ -301,7 +309,7 @@ int main( int argc, char * argv[] )
 
     ui128a.init( 0x7fffffffffffffff, 0xffffffffffffffff );
     ui128b.init( 0x8000000000000000, 0 );
-    cmp( ui128a.v, ui128b.v );    
+    cmp( ui128a.v, ui128b.v );
 
     printf( "int128_t:\n" );
 
@@ -374,7 +382,7 @@ int main( int argc, char * argv[] )
     i128a.init( 0x7fffffffffffffff, 0xffffffffffffffff );
     i128b.init( 0x8000000000000000, 0 );
     cmp( i128a.v, i128b.v );
-#endif    
+#endif
 
     printf( "floating point:\n" );
     float f = -0.5f;

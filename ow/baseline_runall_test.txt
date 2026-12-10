@@ -1,4 +1,4 @@
-Wed 07/29/2026 14:10:37.31 
+2026-12-10T06:16:58.831828-08:00
 tcmp
 uint8_t:
   lt 1 le 1 eq 0 ge 0 gt 0
@@ -193,9 +193,8 @@ n -13
 sieve
 1899 primes.
 simple
-argument 0: simple.elf
+argument 0: bin/simple.elf
 environment variable 0: OS=X32OS
-environment variable 1: TZ=PacificDaylightTime+8
 tmuldiv
 app start
 i8 3 * 14: 42
@@ -1124,7 +1123,7 @@ pass 8 with element count 127
 pass 9 with element count 128
 pass 10 with element count 129
 pass 11 with element count 701
-trw2.elf completed with great success
+bin/trw2.elf completed with great success
 tstr
 testing strlen
 testing strchr and strrchr
@@ -1209,8 +1208,10 @@ result of read at offset 512: 512
 result of read at offset 0: 512
 fileops has completed with great success
 ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 29, hour 13, min 10, sec 47
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 29, hour 16, min 10, sec 47
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 58
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 58
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 58
+TZ=<blank>: set tz 'TZ=' tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 58
 tm
 tm has completed with great success
 glob
@@ -1309,16 +1310,16 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 t_setjmp
 second
 back in main
@@ -1375,7 +1376,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 29, hour 13, min 10, sec 53
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 58
 len in pfl: 0
 exiting fopentst with great success
 fact
@@ -1398,11 +1399,15 @@ lflag:
  icanon 0x2
  echonl 0x40
  echok 0x20
+ echoke 0x800
  echoe 0x10
  echo 0x8
+ extproc 0x10000
+ echoprt 0x400
  econl 0x40
  isig 0x1
  iexten 0x8000
+ echoctl 0x200
  tostop 0x100
 oflag
  opost 0x1
@@ -1424,6 +1429,7 @@ iflag
  ignpar 0x4
  parmrk 0x8
  ixany 0x800
+ iutf8 0x4000
 cflag
  cs5 0
  cs6 0x10
@@ -1459,7 +1465,7 @@ tcsetattr
  TCSADRAIN 0x1
  TCSAFLUSH 0x2
 TIOCGWINSZ 0x5413
-c_cc elements: 0x20
+c_cc elements: 0x13
 termiosf completed with great success
 mandle
 000000011111111111111111122222233347E7AB322222111100000000000000000000000000000
@@ -1546,10 +1552,10 @@ PROT_READ: 0x1
 PROT_WRITE: 0x2
 mmap test completed with great success
 ff
-/Users/david/OneDrive/x64os/ow/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 targs
 argc: 5
-argv[ 0 ]: 'targs.elf'
+argv[ 0 ]: 'bin/targs.elf'
 argv[ 1 ]: 'a'
 argv[ 2 ]: 'bb'
 argv[ 3 ]: 'ccc'
@@ -1557,7 +1563,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X32OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 tgets
 read: 'f' == 102 == 0x66
 read: 'i' == 105 == 0x69
@@ -1571,4 +1576,4 @@ read: 'a' == 97 == 0x61
 read: '
 ' == 10 == 0xa
 tgets completed with great success
-Wed 07/29/2026 14:10:57.03 
+2026-12-10T06:16:59.167096-08:00

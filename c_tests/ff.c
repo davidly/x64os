@@ -17,11 +17,12 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
 
 #ifndef DT_LNK // not every C runtime defines these
     #include <errno.h>
-    
+
     #ifndef PATH_MAX
     #define PATH_MAX 2048
     #endif
-    
+
+  #ifndef __mc68000__ // newlib68.c implements realpath
     // Helper function to concatenate path components, handling '/'
     static void append_path_component(char *resolved_path, const char *component)
     {
@@ -31,14 +32,14 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
         }
         strcat(resolved_path, component);
     } //append_path_component
-    
+
     char *realpath(const char *path, char *resolved_path_buffer)
     {
         if (path == NULL) {
             errno = EINVAL;
             return NULL;
         }
-    
+
         char *result_buf = resolved_path_buffer;
         if (result_buf == NULL) {
             result_buf = (char *)malloc(PATH_MAX); // Allocate buffer if not provided
@@ -47,9 +48,9 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
                 return NULL;
             }
         }
-    
+
         result_buf[0] = '\0'; // Initialize resolved path
-    
+
         // If path is relative, get current working directory
         if (path[0] != '/') {
             if (getcwd(result_buf, PATH_MAX) == NULL) {
@@ -60,14 +61,14 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
             result_buf[0] = '/';
             result_buf[1] = '\0';
         }
-    
+
         char temp_path[PATH_MAX];
         strncpy(temp_path, path, PATH_MAX);
         temp_path[PATH_MAX - 1] = '\0';
-    
+
         char *token;
         char *saveptr;
-    
+
         token = strtok_r(temp_path, "/", &saveptr);
         while (token != NULL) {
             if (strcmp(token, ".") == 0) {
@@ -83,7 +84,7 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
             } else {
                 // Append the component
                 append_path_component(result_buf, token);
-    
+
                 struct stat st;
                 if (lstat(result_buf, &st) == -1) {
                     // Handle non-existent component or other lstat error
@@ -94,14 +95,19 @@ extern "C" int lstat( const char *__restrict __path, struct stat *__restrict __b
             }
             token = strtok_r(NULL, "/", &saveptr);
         }
-    
+
         // Handle trailing '/' for directories
         if (path[strlen(path) - 1] == '/' && strcmp(result_buf, "/") != 0) {
             append_path_component(result_buf, ""); // Add trailing slash
         }
-    
+
         return result_buf;
     } //realpath
+  #endif // __mc68000__
+
+  #ifdef __mc68000__ // newlib has fnmatch.h but no fnmatch()
+  #include "fnmatch.c"
+  #endif
 
   #define DT_UNKNOWN 0
   #define DT_FIFO 1
@@ -183,7 +189,7 @@ inline char my_tolower( char c )
     return c;
 } //my_tolower
 
-inline char * my_strlwr( char * str ) 
+inline char * my_strlwr( char * str )
 {
     for ( char * p = str; *p; ++p )
         *p = my_tolower( *p );
@@ -238,7 +244,7 @@ void search( const char * pstart, const char * ppattern )
                 printf( "can't open starting folder '%s', error %d\n", current.c_str(), errno );
             continue;
         }
-        
+
         static char next[ 2048 ]; // windows will return very long paths these days (if running wsl and/or an emulator)
         strcpy( next, current.c_str() );
         int dir_len = strlen( next );
@@ -270,7 +276,7 @@ void search( const char * pstart, const char * ppattern )
             if ( g_use_lstat )
                 pentry->d_type = DT_UNKNOWN; // really just for testing lstat()
 #endif
-            
+
             bool is_dir = false;
             struct stat st_link;
             bool lstat_retrieved = false;
@@ -285,7 +291,7 @@ void search( const char * pstart, const char * ppattern )
                     //printf( "error: lstat failed for '%s', errno: %d\n", next, errno );
                     continue;
                 }
-                
+
                 lstat_retrieved = true;
                 is_dir = S_ISDIR( st_link.st_mode );
             }
@@ -293,10 +299,10 @@ void search( const char * pstart, const char * ppattern )
             else
                 is_dir = ( DT_DIR == pentry->d_type );
 #endif
-        
+
             if ( is_dir )
                 q.push( next );
-        
+
             if ( !g_case_sensitive )
                 my_strlwr( pentry->d_name );
 

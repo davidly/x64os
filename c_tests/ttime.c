@@ -32,13 +32,11 @@ extern "C" int main()
     show_local_time( 0 );
     printf( "east coast time: ");
     show_local_time( "EST+5" );
-#if 0    
     printf( "west coast time: ");
     show_local_time( "PST+8" );
     printf( "TZ=<blank>: ");
     show_local_time( "" );
     return 0;
-#endif    
 } //main
 
 

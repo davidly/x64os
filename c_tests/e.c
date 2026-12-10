@@ -29,13 +29,11 @@ extern int main() {
       }
 
       position = output + out_len;
-      printf( "%u", x );
-//      sprintf( position, "%u", x ); //itoa( x, position, 10 );
+      sprintf( position, "%u", x ); // itoa( x, position, 10 );
       out_len += strlen( position );
   }
 
-//  printf( "%s\ndone\n", output );
-  printf( "\ndone\n" );
+  printf( "%s\ndone\n", output );
 
   return 0;
 }

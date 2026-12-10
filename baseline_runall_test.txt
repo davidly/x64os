@@ -1,4 +1,4 @@
-Tue 07/28/2026 20:30:02.79 
+2026-12-10T06:16:25.102628-08:00
 c_tests/bin0/tcmp
 uint8_t:
   lt 1 le 1 eq 0 ge 0 gt 0
@@ -2128,6 +2128,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/clangbin0/t
 int8_t result: 6
@@ -2138,6 +2146,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/bin1/t
 int8_t result: 6
@@ -2148,6 +2164,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/clangbin1/t
 int8_t result: 6
@@ -2158,6 +2182,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/bin2/t
 int8_t result: 6
@@ -2168,6 +2200,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/clangbin2/t
 int8_t result: 6
@@ -2178,6 +2218,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/bin3/t
 int8_t result: 6
@@ -2188,6 +2236,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/clangbin3/t
 int8_t result: 6
@@ -2198,6 +2254,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/binfast/t
 int8_t result: 6
@@ -2208,6 +2272,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/clangbinfast/t
 int8_t result: 6
@@ -2218,6 +2290,14 @@ int32_t result: 6
 uint32_t result: 6
 int64_t result: 6
 uint64_t result: 6
+int128_t result: 6
+uint128_t result: 6
+a: 0 4000000000000000
+a: 4 0
+ua: 0 4000000000000000
+ua: 4 0
+a: ffffffffffffffff ffffffffffffffff
+a: ffffffffffffffff ffffffffffffffdf = -33
 end of the app
 c_tests/bin0/e
 271828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813232862794349076323382988075319
@@ -2292,43 +2372,33 @@ c_tests/clangbinfast/sieve
 c_tests/bin0/simple
 argument 0: c_tests/bin0/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/clangbin0/simple
 argument 0: c_tests/clangbin0/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/bin1/simple
 argument 0: c_tests/bin1/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/clangbin1/simple
 argument 0: c_tests/clangbin1/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/bin2/simple
 argument 0: c_tests/bin2/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/clangbin2/simple
 argument 0: c_tests/clangbin2/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/bin3/simple
 argument 0: c_tests/bin3/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/clangbin3/simple
 argument 0: c_tests/clangbin3/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/binfast/simple
 argument 0: c_tests/binfast/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/clangbinfast/simple
 argument 0: c_tests/clangbinfast/simple
 environment variable 0: OS=X64OS
-environment variable 1: TZ=PacificDaylightTime+8
 c_tests/bin0/tmuldiv
 app start
 i8 3 * 14: 42
@@ -12540,35 +12610,55 @@ result of read at offset 512: 512
 result of read at offset 0: 512
 fileops has completed with great success
 c_tests/bin0/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/clangbin0/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/bin1/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/clangbin1/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/bin2/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/clangbin2/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/bin3/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/clangbin3/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/binfast/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/clangbinfast/ttime
-before TZ is set: tz: 'PacificDaylightTime+8', year: 2026, month 7, day 28, hour 19, min 30, sec 19
-east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 7, day 28, hour 22, min 30, sec 19
+before TZ is set: tz: '(null)', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+east coast time: set tz 'TZ=EST+5' tz: 'EST+5', year: 2026, month 12, day 10, hour 9, min 16, sec 25
+west coast time: set tz 'TZ=PST+8' tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 25
+TZ=<blank>: set tz 'TZ=' tz: '', year: 2026, month 12, day 10, hour 14, min 16, sec 25
 c_tests/bin0/tm
 tm has completed with great success
 c_tests/clangbin0/tm
@@ -13334,10 +13424,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/clangbin0/td
 sprintf double 3.14159265358979311600
@@ -13364,10 +13454,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/bin1/td
 sprintf double 3.14159265358979311600
@@ -13394,10 +13484,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/clangbin1/td
 sprintf double 3.14159265358979311600
@@ -13424,10 +13514,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/bin2/td
 sprintf double 3.14159265358979311600
@@ -13454,10 +13544,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/clangbin2/td
 sprintf double 3.14159265358979311600
@@ -13484,10 +13574,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/bin3/td
 sprintf double 3.14159265358979311600
@@ -13514,10 +13604,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/clangbin3/td
 sprintf double 3.14159265358979311600
@@ -13544,10 +13634,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/binfast/td
 sprintf double 3.14159265358979311600
@@ -13574,10 +13664,10 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/clangbinfast/td
 sprintf double 3.14159265358979311600
@@ -13604,61 +13694,61 @@ floor of 1.1: 1.000000 == 1
 ceil of 1.1: 2.000000 == 2
 floor of -1.8: -2.000000 == -2
 ceil of -1.8: -1.000000 == -1
-floor of 1.1: 1.000000 == 1
-ceil of 1.1: 2.000000 == 2
-floor of -1.8: -2.000000 == -2
-ceil of -1.8: -1.000000 == -1
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
 test td completed with great success
 c_tests/bin0/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/clangbin0/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/bin1/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/clangbin1/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/bin2/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/clangbin2/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/bin3/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/clangbin3/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/binfast/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/clangbinfast/terrno
 errno opening a file for read that doesn't exist: 2 (2 file not found expected)
 errno doing write to stdin file descriptor: 13. (13 permission denied expected)
 errno opening a file for read with invalid open flags: 22 (22 invalid argument expected)
-success
+errno test completed with great success
 c_tests/bin0/t_setjmp
 second
 back in main
@@ -30760,7 +30850,7 @@ cast:     types   int32 +    int8, size 3, sumA -30298586, sumB 125, sumC 121922
 overflow: types   int32 +    int8, size 3, sumA 4822905, sumB 125, sumC 44770508
 cast:     types   int32 +   uint8, size 3, sumA 55160969, sumB 253, sumC 220643876
 overflow: types   int32 +   uint8, size 3, sumA 28117881, sumB 253, sumC 112471524
-cast:     types   int32 +   int16, size 3, sumA 749275686, sumB -14620, sumC -1079898496
+cast:     types   int32 +   int16, size 3, sumA 749275686, sumB 32766, sumC -1079898496
 overflow: types   int32 +   int16, size 3, sumA 98003577, sumB 32765, sumC 392014308
 cast:     types   int32 +  uint16, size 3, sumA 114961393, sumB 65533, sumC 459845572
 overflow: types   int32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
@@ -31098,7 +31188,7 @@ cast:     types   int32 +    int8, size 4, sumA -30207591, sumB -4, sumC 1222862
 overflow: types   int32 +    int8, size 4, sumA 2366012, sumB -4, sumC 54598080
 cast:     types   int32 +   uint8, size 4, sumA 71540248, sumB 252, sumC 286160992
 overflow: types   int32 +   uint8, size 4, sumA 48955964, sumB 252, sumC 195823856
-cast:     types   int32 +   int16, size 4, sumA 749366681, sumB 18147, sumC -1079534516
+cast:     types   int32 +   int16, size 4, sumA 749366681, sumB -3, sumC -1079534516
 overflow: types   int32 +   int16, size 4, sumA 188726588, sumB -4, sumC 754906352
 cast:     types   int32 +  uint16, size 4, sumA 205684404, sumB 65532, sumC 822737616
 overflow: types   int32 +  uint16, size 4, sumA 188726588, sumB 65532, sumC 754906352
@@ -31436,7 +31526,7 @@ cast:     types   int32 +    int8, size 5, sumA -41764084, sumB 123, sumC 168512
 overflow: types   int32 +    int8, size 5, sumA 3548959, sumB 123, sumC 59329868
 cast:     types   int32 +   uint8, size 5, sumA 87828531, sumB 251, sumC 351314124
 overflow: types   int32 +   uint8, size 5, sumA 50138911, sumB 251, sumC 200555644
-cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 3529, sumC -121296360
+cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 32765, sumC -121296360
 overflow: types   int32 +   int16, size 5, sumA 306384415, sumB 32763, sumC 1225537660
 cast:     types   int32 +  uint16, size 5, sumA 323342231, sumB 65531, sumC 1293368924
 overflow: types   int32 +  uint16, size 5, sumA 306384415, sumB 65531, sumC 1225537660
@@ -31774,7 +31864,7 @@ cast:     types   int32 +    int8, size 6, sumA -41673089, sumB -6, sumC 1688762
 overflow: types   int32 +    int8, size 6, sumA 11465610, sumB -6, sumC 90996472
 cast:     types   int32 +   uint8, size 6, sumA 110850518, sumB 250, sumC 443402072
 overflow: types   int32 +   uint8, size 6, sumA 58055562, sumB 250, sumC 232222248
-cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -29240, sumC -120932380
+cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -4, sumC -120932380
 overflow: types   int32 +   int16, size 6, sumA 430775946, sumB -6, sumC 1723103784
 cast:     types   int32 +  uint16, size 6, sumA 447733762, sumB 65530, sumC 1790935048
 overflow: types   int32 +  uint16, size 6, sumA 430775946, sumB 65530, sumC 1723103784
@@ -32112,7 +32202,7 @@ cast:     types   int32 +    int8, size 15, sumA -99091574, sumB 113, sumC 40146
 overflow: types   int32 +    int8, size 15, sumA -12921327, sumB -12, sumC 280996132
 cast:     types   int32 +   uint8, size 15, sumA 209399177, sumB 241, sumC 837596708
 overflow: types   int32 +   uint8, size 15, sumA 173438481, sumB 241, sumC 693753924
-cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 28738, sumC 376747024
+cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 32760, sumC 376747024
 overflow: types   int32 +   int16, size 15, sumA -1931800303, sumB 32753, sumC 862733380
 cast:     types   int32 +  uint16, size 15, sumA -1914842487, sumB 65521, sumC 930564644
 overflow: types   int32 +  uint16, size 15, sumA -1931800303, sumB 65521, sumC 862733380
@@ -32450,7 +32540,7 @@ cast:     types   int32 +    int8, size 16, sumA -99000579, sumB -16, sumC 40182
 overflow: types   int32 +    int8, size 16, sumA -21929932, sumB 115, sumC 317030552
 cast:     types   int32 +   uint8, size 16, sumA 226142440, sumB 240, sumC 904569760
 overflow: types   int32 +   uint8, size 16, sumA 187724852, sumB 240, sumC 750899408
-cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -4031, sumC 377111004
+cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -9, sumC 377111004
 overflow: types   int32 +   int16, size 16, sumA -1614679244, sumB -16, sumC 2131217616
 cast:     types   int32 +  uint16, size 16, sumA -1597721428, sumB 65520, sumC -2095918416
 overflow: types   int32 +  uint16, size 16, sumA -1614679244, sumB 65520, sumC 2131217616
@@ -32788,7 +32878,7 @@ cast:     types   int32 +    int8, size 17, sumA -110557072, sumB 111, sumC 4480
 overflow: types   int32 +    int8, size 17, sumA -27480689, sumB -14, sumC 339233580
 cast:     types   int32 +   uint8, size 17, sumA 242794707, sumB 239, sumC 971178828
 overflow: types   int32 +   uint8, size 17, sumA 205469071, sumB 239, sumC 821876284
-cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB -18649, sumC 1335349160
+cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB 32759, sumC 1335349160
 overflow: types   int32 +   int16, size 17, sumA -1247510385, sumB 32751, sumC -695074244
 cast:     types   int32 +  uint16, size 17, sumA -1230552569, sumB 65519, sumC -627242980
 overflow: types   int32 +  uint16, size 17, sumA -1247510385, sumB 65519, sumC -695074244
@@ -33126,7 +33216,7 @@ cast:     types   int32 +    int8, size 31, sumA -190815558, sumB 97, sumC 77418
 overflow: types   int32 +    int8, size 31, sumA 2820965, sumB -28, sumC 638064436
 cast:     types   int32 +   uint8, size 31, sumA 379470685, sumB 225, sumC 1517882740
 overflow: types   int32 +   uint8, size 31, sumA 375540581, sumB 225, sumC 1502162324
-cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB -22678, sumC -544370480
+cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB 32752, sumC -544370480
 overflow: types   int32 +   int16, size 31, sumA -1607311771, sumB 32737, sumC -2134279788
 cast:     types   int32 +  uint16, size 31, sumA -1590353955, sumB 65505, sumC -2066448524
 overflow: types   int32 +  uint16, size 31, sumA -1607311771, sumB 65505, sumC -2134279788
@@ -33464,7 +33554,7 @@ cast:     types   int32 +    int8, size 32, sumA -190724563, sumB -32, sumC 7745
 overflow: types   int32 +    int8, size 32, sumA 10282636, sumB 99, sumC 667911120
 cast:     types   int32 +   uint8, size 32, sumA 379834668, sumB 224, sumC 1519338672
 overflow: types   int32 +   uint8, size 32, sumA 383002252, sumB 224, sumC 1532009008
-cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB 10089, sumC -544006500
+cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB -17, sumC -544006500
 overflow: types   int32 +   int16, size 32, sumA -807820916, sumB -32, sumC 1063683632
 cast:     types   int32 +  uint16, size 32, sumA -790863100, sumB 65504, sumC 1131514896
 overflow: types   int32 +  uint16, size 32, sumA -807820916, sumB 65504, sumC 1063683632
@@ -33802,7 +33892,7 @@ cast:     types   int32 +    int8, size 33, sumA -202281056, sumB 95, sumC 82077
 overflow: types   int32 +    int8, size 33, sumA 11192595, sumB -30, sumC 671550956
 cast:     types   int32 +   uint8, size 33, sumA 396941915, sumB 223, sumC 1587767660
 overflow: types   int32 +   uint8, size 33, sumA 383912211, sumB 223, sumC 1535648844
-cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB -4529, sumC 414231656
+cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB 32751, sumC 414231656
 overflow: types   int32 +   int16, size 33, sumA 8413203, sumB 32735, sumC 33652812
 cast:     types   int32 +  uint16, size 33, sumA 25371019, sumB 65503, sumC 101484076
 overflow: types   int32 +  uint16, size 33, sumA 8413203, sumB 65503, sumC 33652812
@@ -34140,8 +34230,8 @@ cast:     types   int32 +    int8, size 128, sumA -741068467, sumB -128, sumC -1
 overflow: types   int32 +    int8, size 128, sumA 16925248, sumB -122, sumC -1329953136
 cast:     types   int32 +   uint8, size 128, sumA 1390527144, sumB 128, sumC 1267141280
 overflow: types   int32 +   uint8, size 128, sumA 1554393664, sumB 128, sumC 1922607360
-cast:     types   int32 +   int16, size 128, sumA 575314253, sumB 29273, sumC -1775744228
-overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -2147, sumC 1544915656
+cast:     types   int32 +   int16, size 128, sumA 575314253, sumB -65, sumC -1775744228
+overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -41, sumC 1544915656
 cast:     types   int32 +  uint16, size 128, sumA -697624904, sumB 956, sumC 2081031656
 overflow: types   int32 +  uint16, size 128, sumA -714582720, sumB 956, sumC 2013200392
 cast:     types   int32 +   int32, size 128, sumA 11704653, sumB 23409306, sumC 46818612
@@ -38896,7 +38986,7 @@ cast:     types   int32 +    int8, size 3, sumA -30298586, sumB 125, sumC 121922
 overflow: types   int32 +    int8, size 3, sumA 4822905, sumB 125, sumC 44770508
 cast:     types   int32 +   uint8, size 3, sumA 55160969, sumB 253, sumC 220643876
 overflow: types   int32 +   uint8, size 3, sumA 28117881, sumB 253, sumC 112471524
-cast:     types   int32 +   int16, size 3, sumA 749275686, sumB -14620, sumC -1079898496
+cast:     types   int32 +   int16, size 3, sumA 749275686, sumB 32766, sumC -1079898496
 overflow: types   int32 +   int16, size 3, sumA 98003577, sumB 32765, sumC 392014308
 cast:     types   int32 +  uint16, size 3, sumA 114961393, sumB 65533, sumC 459845572
 overflow: types   int32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
@@ -39234,7 +39324,7 @@ cast:     types   int32 +    int8, size 4, sumA -30207591, sumB -4, sumC 1222862
 overflow: types   int32 +    int8, size 4, sumA 2366012, sumB -4, sumC 54598080
 cast:     types   int32 +   uint8, size 4, sumA 71540248, sumB 252, sumC 286160992
 overflow: types   int32 +   uint8, size 4, sumA 48955964, sumB 252, sumC 195823856
-cast:     types   int32 +   int16, size 4, sumA 749366681, sumB 18147, sumC -1079534516
+cast:     types   int32 +   int16, size 4, sumA 749366681, sumB -3, sumC -1079534516
 overflow: types   int32 +   int16, size 4, sumA 188726588, sumB -4, sumC 754906352
 cast:     types   int32 +  uint16, size 4, sumA 205684404, sumB 65532, sumC 822737616
 overflow: types   int32 +  uint16, size 4, sumA 188726588, sumB 65532, sumC 754906352
@@ -39572,7 +39662,7 @@ cast:     types   int32 +    int8, size 5, sumA -41764084, sumB 123, sumC 168512
 overflow: types   int32 +    int8, size 5, sumA 3548959, sumB 123, sumC 59329868
 cast:     types   int32 +   uint8, size 5, sumA 87828531, sumB 251, sumC 351314124
 overflow: types   int32 +   uint8, size 5, sumA 50138911, sumB 251, sumC 200555644
-cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 3529, sumC -121296360
+cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 32765, sumC -121296360
 overflow: types   int32 +   int16, size 5, sumA 306384415, sumB 32763, sumC 1225537660
 cast:     types   int32 +  uint16, size 5, sumA 323342231, sumB 65531, sumC 1293368924
 overflow: types   int32 +  uint16, size 5, sumA 306384415, sumB 65531, sumC 1225537660
@@ -39910,7 +40000,7 @@ cast:     types   int32 +    int8, size 6, sumA -41673089, sumB -6, sumC 1688762
 overflow: types   int32 +    int8, size 6, sumA 11465610, sumB -6, sumC 90996472
 cast:     types   int32 +   uint8, size 6, sumA 110850518, sumB 250, sumC 443402072
 overflow: types   int32 +   uint8, size 6, sumA 58055562, sumB 250, sumC 232222248
-cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -29240, sumC -120932380
+cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -4, sumC -120932380
 overflow: types   int32 +   int16, size 6, sumA 430775946, sumB -6, sumC 1723103784
 cast:     types   int32 +  uint16, size 6, sumA 447733762, sumB 65530, sumC 1790935048
 overflow: types   int32 +  uint16, size 6, sumA 430775946, sumB 65530, sumC 1723103784
@@ -40248,7 +40338,7 @@ cast:     types   int32 +    int8, size 15, sumA -99091574, sumB 113, sumC 40146
 overflow: types   int32 +    int8, size 15, sumA -12921327, sumB -12, sumC 280996132
 cast:     types   int32 +   uint8, size 15, sumA 209399177, sumB 241, sumC 837596708
 overflow: types   int32 +   uint8, size 15, sumA 173438481, sumB 241, sumC 693753924
-cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 28738, sumC 376747024
+cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 32760, sumC 376747024
 overflow: types   int32 +   int16, size 15, sumA -1931800303, sumB 32753, sumC 862733380
 cast:     types   int32 +  uint16, size 15, sumA -1914842487, sumB 65521, sumC 930564644
 overflow: types   int32 +  uint16, size 15, sumA -1931800303, sumB 65521, sumC 862733380
@@ -40586,7 +40676,7 @@ cast:     types   int32 +    int8, size 16, sumA -99000579, sumB -16, sumC 40182
 overflow: types   int32 +    int8, size 16, sumA -21929932, sumB 115, sumC 317030552
 cast:     types   int32 +   uint8, size 16, sumA 226142440, sumB 240, sumC 904569760
 overflow: types   int32 +   uint8, size 16, sumA 187724852, sumB 240, sumC 750899408
-cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -4031, sumC 377111004
+cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -9, sumC 377111004
 overflow: types   int32 +   int16, size 16, sumA -1614679244, sumB -16, sumC 2131217616
 cast:     types   int32 +  uint16, size 16, sumA -1597721428, sumB 65520, sumC -2095918416
 overflow: types   int32 +  uint16, size 16, sumA -1614679244, sumB 65520, sumC 2131217616
@@ -40924,7 +41014,7 @@ cast:     types   int32 +    int8, size 17, sumA -110557072, sumB 111, sumC 4480
 overflow: types   int32 +    int8, size 17, sumA -27480689, sumB -14, sumC 339233580
 cast:     types   int32 +   uint8, size 17, sumA 242794707, sumB 239, sumC 971178828
 overflow: types   int32 +   uint8, size 17, sumA 205469071, sumB 239, sumC 821876284
-cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB -18649, sumC 1335349160
+cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB 32759, sumC 1335349160
 overflow: types   int32 +   int16, size 17, sumA -1247510385, sumB 32751, sumC -695074244
 cast:     types   int32 +  uint16, size 17, sumA -1230552569, sumB 65519, sumC -627242980
 overflow: types   int32 +  uint16, size 17, sumA -1247510385, sumB 65519, sumC -695074244
@@ -41262,7 +41352,7 @@ cast:     types   int32 +    int8, size 31, sumA -190815558, sumB 97, sumC 77418
 overflow: types   int32 +    int8, size 31, sumA 2820965, sumB -28, sumC 638064436
 cast:     types   int32 +   uint8, size 31, sumA 379470685, sumB 225, sumC 1517882740
 overflow: types   int32 +   uint8, size 31, sumA 375540581, sumB 225, sumC 1502162324
-cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB -22678, sumC -544370480
+cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB 32752, sumC -544370480
 overflow: types   int32 +   int16, size 31, sumA -1607311771, sumB 32737, sumC -2134279788
 cast:     types   int32 +  uint16, size 31, sumA -1590353955, sumB 65505, sumC -2066448524
 overflow: types   int32 +  uint16, size 31, sumA -1607311771, sumB 65505, sumC -2134279788
@@ -41600,7 +41690,7 @@ cast:     types   int32 +    int8, size 32, sumA -190724563, sumB -32, sumC 7745
 overflow: types   int32 +    int8, size 32, sumA 10282636, sumB 99, sumC 667911120
 cast:     types   int32 +   uint8, size 32, sumA 379834668, sumB 224, sumC 1519338672
 overflow: types   int32 +   uint8, size 32, sumA 383002252, sumB 224, sumC 1532009008
-cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB 10089, sumC -544006500
+cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB -17, sumC -544006500
 overflow: types   int32 +   int16, size 32, sumA -807820916, sumB -32, sumC 1063683632
 cast:     types   int32 +  uint16, size 32, sumA -790863100, sumB 65504, sumC 1131514896
 overflow: types   int32 +  uint16, size 32, sumA -807820916, sumB 65504, sumC 1063683632
@@ -41938,7 +42028,7 @@ cast:     types   int32 +    int8, size 33, sumA -202281056, sumB 95, sumC 82077
 overflow: types   int32 +    int8, size 33, sumA 11192595, sumB -30, sumC 671550956
 cast:     types   int32 +   uint8, size 33, sumA 396941915, sumB 223, sumC 1587767660
 overflow: types   int32 +   uint8, size 33, sumA 383912211, sumB 223, sumC 1535648844
-cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB -4529, sumC 414231656
+cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB 32751, sumC 414231656
 overflow: types   int32 +   int16, size 33, sumA 8413203, sumB 32735, sumC 33652812
 cast:     types   int32 +  uint16, size 33, sumA 25371019, sumB 65503, sumC 101484076
 overflow: types   int32 +  uint16, size 33, sumA 8413203, sumB 65503, sumC 33652812
@@ -42276,8 +42366,8 @@ cast:     types   int32 +    int8, size 128, sumA -741068467, sumB -128, sumC -1
 overflow: types   int32 +    int8, size 128, sumA 16925248, sumB -122, sumC -1329953136
 cast:     types   int32 +   uint8, size 128, sumA 1390527144, sumB 128, sumC 1267141280
 overflow: types   int32 +   uint8, size 128, sumA 1554393664, sumB 128, sumC 1922607360
-cast:     types   int32 +   int16, size 128, sumA 575314253, sumB 29273, sumC -1775744228
-overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -2147, sumC 1544915656
+cast:     types   int32 +   int16, size 128, sumA 575314253, sumB -65, sumC -1775744228
+overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -41, sumC 1544915656
 cast:     types   int32 +  uint16, size 128, sumA -697624904, sumB 956, sumC 2081031656
 overflow: types   int32 +  uint16, size 128, sumA -714582720, sumB 956, sumC 2013200392
 cast:     types   int32 +   int32, size 128, sumA 11704653, sumB 23409306, sumC 46818612
@@ -42994,8 +43084,8 @@ cast:     types  uint32 +   int16, size 3, sumA 272988, sumB -32768, sumC 109195
 overflow: types  uint32 +   int16, size 3, sumA 98003577, sumB -32768, sumC 392014308
 cast:     types  uint32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
 overflow: types  uint32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
-cast:     types  uint32 +   int32, size 3, sumA 272988, sumB 2147483646, sumC 1091952
-overflow: types  uint32 +   int32, size 3, sumA 98003577, sumB 2147483646, sumC 392014308
+cast:     types  uint32 +   int32, size 3, sumA 272988, sumB -2147483648, sumC 1091952
+overflow: types  uint32 +   int32, size 3, sumA 98003577, sumB -2147483648, sumC 392014308
 cast:     types  uint32 +  uint32, size 3, sumA 98003577, sumB 196007154, sumC 392014308
 overflow: types  uint32 +  uint32, size 3, sumA 98003577, sumB 196007154, sumC 392014308
 cast:     types  uint32 +   int64, size 3, sumA 272988, sumB 545976, sumC 1091952
@@ -47032,7 +47122,7 @@ cast:     types   int32 +    int8, size 3, sumA -30298586, sumB 125, sumC 121922
 overflow: types   int32 +    int8, size 3, sumA 4822905, sumB 125, sumC 44770508
 cast:     types   int32 +   uint8, size 3, sumA 55160969, sumB 253, sumC 220643876
 overflow: types   int32 +   uint8, size 3, sumA 28117881, sumB 253, sumC 112471524
-cast:     types   int32 +   int16, size 3, sumA 749275686, sumB -14620, sumC -1079898496
+cast:     types   int32 +   int16, size 3, sumA 749275686, sumB 32766, sumC -1079898496
 overflow: types   int32 +   int16, size 3, sumA 98003577, sumB 32765, sumC 392014308
 cast:     types   int32 +  uint16, size 3, sumA 114961393, sumB 65533, sumC 459845572
 overflow: types   int32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
@@ -47370,7 +47460,7 @@ cast:     types   int32 +    int8, size 4, sumA -30207591, sumB -4, sumC 1222862
 overflow: types   int32 +    int8, size 4, sumA 2366012, sumB -4, sumC 54598080
 cast:     types   int32 +   uint8, size 4, sumA 71540248, sumB 252, sumC 286160992
 overflow: types   int32 +   uint8, size 4, sumA 48955964, sumB 252, sumC 195823856
-cast:     types   int32 +   int16, size 4, sumA 749366681, sumB 18147, sumC -1079534516
+cast:     types   int32 +   int16, size 4, sumA 749366681, sumB -3, sumC -1079534516
 overflow: types   int32 +   int16, size 4, sumA 188726588, sumB -4, sumC 754906352
 cast:     types   int32 +  uint16, size 4, sumA 205684404, sumB 65532, sumC 822737616
 overflow: types   int32 +  uint16, size 4, sumA 188726588, sumB 65532, sumC 754906352
@@ -47708,7 +47798,7 @@ cast:     types   int32 +    int8, size 5, sumA -41764084, sumB 123, sumC 168512
 overflow: types   int32 +    int8, size 5, sumA 3548959, sumB 123, sumC 59329868
 cast:     types   int32 +   uint8, size 5, sumA 87828531, sumB 251, sumC 351314124
 overflow: types   int32 +   uint8, size 5, sumA 50138911, sumB 251, sumC 200555644
-cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 3529, sumC -121296360
+cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 32765, sumC -121296360
 overflow: types   int32 +   int16, size 5, sumA 306384415, sumB 32763, sumC 1225537660
 cast:     types   int32 +  uint16, size 5, sumA 323342231, sumB 65531, sumC 1293368924
 overflow: types   int32 +  uint16, size 5, sumA 306384415, sumB 65531, sumC 1225537660
@@ -48046,7 +48136,7 @@ cast:     types   int32 +    int8, size 6, sumA -41673089, sumB -6, sumC 1688762
 overflow: types   int32 +    int8, size 6, sumA 11465610, sumB -6, sumC 90996472
 cast:     types   int32 +   uint8, size 6, sumA 110850518, sumB 250, sumC 443402072
 overflow: types   int32 +   uint8, size 6, sumA 58055562, sumB 250, sumC 232222248
-cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -29240, sumC -120932380
+cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -4, sumC -120932380
 overflow: types   int32 +   int16, size 6, sumA 430775946, sumB -6, sumC 1723103784
 cast:     types   int32 +  uint16, size 6, sumA 447733762, sumB 65530, sumC 1790935048
 overflow: types   int32 +  uint16, size 6, sumA 430775946, sumB 65530, sumC 1723103784
@@ -48384,7 +48474,7 @@ cast:     types   int32 +    int8, size 15, sumA -99091574, sumB 113, sumC 40146
 overflow: types   int32 +    int8, size 15, sumA -12921327, sumB -12, sumC 280996132
 cast:     types   int32 +   uint8, size 15, sumA 209399177, sumB 241, sumC 837596708
 overflow: types   int32 +   uint8, size 15, sumA 173438481, sumB 241, sumC 693753924
-cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 28738, sumC 376747024
+cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 32760, sumC 376747024
 overflow: types   int32 +   int16, size 15, sumA -1931800303, sumB 32753, sumC 862733380
 cast:     types   int32 +  uint16, size 15, sumA -1914842487, sumB 65521, sumC 930564644
 overflow: types   int32 +  uint16, size 15, sumA -1931800303, sumB 65521, sumC 862733380
@@ -48722,7 +48812,7 @@ cast:     types   int32 +    int8, size 16, sumA -99000579, sumB -16, sumC 40182
 overflow: types   int32 +    int8, size 16, sumA -21929932, sumB 115, sumC 317030552
 cast:     types   int32 +   uint8, size 16, sumA 226142440, sumB 240, sumC 904569760
 overflow: types   int32 +   uint8, size 16, sumA 187724852, sumB 240, sumC 750899408
-cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -4031, sumC 377111004
+cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -9, sumC 377111004
 overflow: types   int32 +   int16, size 16, sumA -1614679244, sumB -16, sumC 2131217616
 cast:     types   int32 +  uint16, size 16, sumA -1597721428, sumB 65520, sumC -2095918416
 overflow: types   int32 +  uint16, size 16, sumA -1614679244, sumB 65520, sumC 2131217616
@@ -49060,7 +49150,7 @@ cast:     types   int32 +    int8, size 17, sumA -110557072, sumB 111, sumC 4480
 overflow: types   int32 +    int8, size 17, sumA -27480689, sumB -14, sumC 339233580
 cast:     types   int32 +   uint8, size 17, sumA 242794707, sumB 239, sumC 971178828
 overflow: types   int32 +   uint8, size 17, sumA 205469071, sumB 239, sumC 821876284
-cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB -18649, sumC 1335349160
+cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB 32759, sumC 1335349160
 overflow: types   int32 +   int16, size 17, sumA -1247510385, sumB 32751, sumC -695074244
 cast:     types   int32 +  uint16, size 17, sumA -1230552569, sumB 65519, sumC -627242980
 overflow: types   int32 +  uint16, size 17, sumA -1247510385, sumB 65519, sumC -695074244
@@ -49398,7 +49488,7 @@ cast:     types   int32 +    int8, size 31, sumA -190815558, sumB 97, sumC 77418
 overflow: types   int32 +    int8, size 31, sumA 2820965, sumB -28, sumC 638064436
 cast:     types   int32 +   uint8, size 31, sumA 379470685, sumB 225, sumC 1517882740
 overflow: types   int32 +   uint8, size 31, sumA 375540581, sumB 225, sumC 1502162324
-cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB -22678, sumC -544370480
+cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB 32752, sumC -544370480
 overflow: types   int32 +   int16, size 31, sumA -1607311771, sumB 32737, sumC -2134279788
 cast:     types   int32 +  uint16, size 31, sumA -1590353955, sumB 65505, sumC -2066448524
 overflow: types   int32 +  uint16, size 31, sumA -1607311771, sumB 65505, sumC -2134279788
@@ -49736,7 +49826,7 @@ cast:     types   int32 +    int8, size 32, sumA -190724563, sumB -32, sumC 7745
 overflow: types   int32 +    int8, size 32, sumA 10282636, sumB 99, sumC 667911120
 cast:     types   int32 +   uint8, size 32, sumA 379834668, sumB 224, sumC 1519338672
 overflow: types   int32 +   uint8, size 32, sumA 383002252, sumB 224, sumC 1532009008
-cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB 10089, sumC -544006500
+cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB -17, sumC -544006500
 overflow: types   int32 +   int16, size 32, sumA -807820916, sumB -32, sumC 1063683632
 cast:     types   int32 +  uint16, size 32, sumA -790863100, sumB 65504, sumC 1131514896
 overflow: types   int32 +  uint16, size 32, sumA -807820916, sumB 65504, sumC 1063683632
@@ -50074,7 +50164,7 @@ cast:     types   int32 +    int8, size 33, sumA -202281056, sumB 95, sumC 82077
 overflow: types   int32 +    int8, size 33, sumA 11192595, sumB -30, sumC 671550956
 cast:     types   int32 +   uint8, size 33, sumA 396941915, sumB 223, sumC 1587767660
 overflow: types   int32 +   uint8, size 33, sumA 383912211, sumB 223, sumC 1535648844
-cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB -4529, sumC 414231656
+cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB 32751, sumC 414231656
 overflow: types   int32 +   int16, size 33, sumA 8413203, sumB 32735, sumC 33652812
 cast:     types   int32 +  uint16, size 33, sumA 25371019, sumB 65503, sumC 101484076
 overflow: types   int32 +  uint16, size 33, sumA 8413203, sumB 65503, sumC 33652812
@@ -50412,8 +50502,8 @@ cast:     types   int32 +    int8, size 128, sumA -741068467, sumB -128, sumC -1
 overflow: types   int32 +    int8, size 128, sumA 16925248, sumB -122, sumC -1329953136
 cast:     types   int32 +   uint8, size 128, sumA 1390527144, sumB 128, sumC 1267141280
 overflow: types   int32 +   uint8, size 128, sumA 1554393664, sumB 128, sumC 1922607360
-cast:     types   int32 +   int16, size 128, sumA 575314253, sumB 29273, sumC -1775744228
-overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -2147, sumC 1544915656
+cast:     types   int32 +   int16, size 128, sumA 575314253, sumB -65, sumC -1775744228
+overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -41, sumC 1544915656
 cast:     types   int32 +  uint16, size 128, sumA -697624904, sumB 956, sumC 2081031656
 overflow: types   int32 +  uint16, size 128, sumA -714582720, sumB 956, sumC 2013200392
 cast:     types   int32 +   int32, size 128, sumA 11704653, sumB 23409306, sumC 46818612
@@ -51130,8 +51220,8 @@ cast:     types  uint32 +   int16, size 3, sumA 272988, sumB -32768, sumC 109195
 overflow: types  uint32 +   int16, size 3, sumA 98003577, sumB -32768, sumC 392014308
 cast:     types  uint32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
 overflow: types  uint32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
-cast:     types  uint32 +   int32, size 3, sumA 272988, sumB 2147483646, sumC 1091952
-overflow: types  uint32 +   int32, size 3, sumA 98003577, sumB 2147483646, sumC 392014308
+cast:     types  uint32 +   int32, size 3, sumA 272988, sumB -2147483648, sumC 1091952
+overflow: types  uint32 +   int32, size 3, sumA 98003577, sumB -2147483648, sumC 392014308
 cast:     types  uint32 +  uint32, size 3, sumA 98003577, sumB 196007154, sumC 392014308
 overflow: types  uint32 +  uint32, size 3, sumA 98003577, sumB 196007154, sumC 392014308
 cast:     types  uint32 +   int64, size 3, sumA 272988, sumB 545976, sumC 1091952
@@ -52546,8 +52636,8 @@ cast:     types  uint64 +  int128, size 15, sumA 9.97532605436e+12, sumB 1.99506
 overflow: types  uint64 +  int128, size 15, sumA 9.97532592421e+12, sumB 1.99506518484e+13, sumC 3.99013036968e+13
 cast:     types  uint64 + uint128, size 15, sumA 9.97532605436e+12, sumB 1.99506521087e+13, sumC 3.99013042174e+13
 overflow: types  uint64 + uint128, size 15, sumA 9.97532592421e+12, sumB 1.99506518484e+13, sumC 3.99013036968e+13
-cast:     types  uint64 +   float, size 15, sumA 9.97532605436e+12, sumB 1.99507e+13, sumC 3.99013042174e+13
-overflow: types  uint64 +   float, size 15, sumA 9.97532592421e+12, sumB 1.99507e+13, sumC 3.99013036968e+13
+cast:     types  uint64 +   float, size 15, sumA 9.97532605436e+12, sumB 6.27987e+12, sumC 3.99013042174e+13
+overflow: types  uint64 +   float, size 15, sumA 9.97532592421e+12, sumB 6.27987e+12, sumC 3.99013036968e+13
 cast:     types  uint64 +  double, size 15, sumA 9.97532605436e+12, sumB 1.99506521087e+13, sumC 3.99013042174e+13
 overflow: types  uint64 +  double, size 15, sumA 9.97532592421e+12, sumB 1.99506518484e+13, sumC 3.99013036968e+13
 cast:     types  uint64 + ldouble, size 15, sumA 9.97532605436e+12, sumB 1.99506521087e+13, sumC 3.99013042174e+13
@@ -52884,8 +52974,8 @@ cast:     types  uint64 +  int128, size 16, sumA 1.13139479755e+13, sumB 2.26278
 overflow: types  uint64 +  int128, size 16, sumA 1.13139478279e+13, sumB 2.26278956559e+13, sumC 4.52557913117e+13
 cast:     types  uint64 + uint128, size 16, sumA 1.13139479755e+13, sumB 2.2627895951e+13, sumC 4.5255791902e+13
 overflow: types  uint64 + uint128, size 16, sumA 1.13139478279e+13, sumB 2.26278956559e+13, sumC 4.52557913117e+13
-cast:     types  uint64 +   float, size 16, sumA 1.13139479755e+13, sumB 2.26279e+13, sumC 4.5255791902e+13
-overflow: types  uint64 +   float, size 16, sumA 1.13139478279e+13, sumB 2.26279e+13, sumC 4.52557913117e+13
+cast:     types  uint64 +   float, size 16, sumA 1.13139479755e+13, sumB 1.23365e+10, sumC 4.5255791902e+13
+overflow: types  uint64 +   float, size 16, sumA 1.13139478279e+13, sumB 1.23363e+10, sumC 4.52557913117e+13
 cast:     types  uint64 +  double, size 16, sumA 1.13139479755e+13, sumB 2.2627895951e+13, sumC 4.5255791902e+13
 overflow: types  uint64 +  double, size 16, sumA 1.13139478279e+13, sumB 2.26278956559e+13, sumC 4.52557913117e+13
 cast:     types  uint64 + ldouble, size 16, sumA 1.13139479755e+13, sumB 2.2627895951e+13, sumC 4.5255791902e+13
@@ -53222,8 +53312,8 @@ cast:     types  uint64 +  int128, size 17, sumA 1.28638301712e+13, sumB 2.57276
 overflow: types  uint64 +  int128, size 17, sumA 1.28638300034e+13, sumB 2.57276600068e+13, sumC 5.14553200136e+13
 cast:     types  uint64 + uint128, size 17, sumA 1.28638301712e+13, sumB 2.57276603423e+13, sumC 5.14553206846e+13
 overflow: types  uint64 + uint128, size 17, sumA 1.28638300034e+13, sumB 2.57276600068e+13, sumC 5.14553200136e+13
-cast:     types  uint64 +   float, size 17, sumA 1.28638301712e+13, sumB 2.57277e+13, sumC 5.14553206846e+13
-overflow: types  uint64 +   float, size 17, sumA 1.28638300034e+13, sumB 2.57277e+13, sumC 5.14553200136e+13
+cast:     types  uint64 +   float, size 17, sumA 1.28638301712e+13, sumB 3.1121e+12, sumC 5.14553206846e+13
+overflow: types  uint64 +   float, size 17, sumA 1.28638300034e+13, sumB 3.1121e+12, sumC 5.14553200136e+13
 cast:     types  uint64 +  double, size 17, sumA 1.28638301712e+13, sumB 2.57276603423e+13, sumC 5.14553206846e+13
 overflow: types  uint64 +  double, size 17, sumA 1.28638300034e+13, sumB 2.57276600068e+13, sumC 5.14553200136e+13
 cast:     types  uint64 + ldouble, size 17, sumA 1.28638301712e+13, sumB 2.57276603423e+13, sumC 5.14553206846e+13
@@ -53560,8 +53650,8 @@ cast:     types  uint64 +  int128, size 31, sumA 4.76046220387e+13, sumB 9.52092
 overflow: types  uint64 +  int128, size 31, sumA 4.76046214187e+13, sumB 9.52092428374e+13, sumC 1.90418485675e+14
 cast:     types  uint64 + uint128, size 31, sumA 4.76046220387e+13, sumB 9.52092440774e+13, sumC 1.90418488155e+14
 overflow: types  uint64 + uint128, size 31, sumA 4.76046214187e+13, sumB 9.52092428374e+13, sumC 1.90418485675e+14
-cast:     types  uint64 +   float, size 31, sumA 4.76046220387e+13, sumB 9.52092e+13, sumC 1.90418488155e+14
-overflow: types  uint64 +   float, size 31, sumA 4.76046214187e+13, sumB 9.52092e+13, sumC 1.90418485675e+14
+cast:     types  uint64 +   float, size 31, sumA 4.76046220387e+13, sumB 1.90195e+13, sumC 1.90418488155e+14
+overflow: types  uint64 +   float, size 31, sumA 4.76046214187e+13, sumB 1.90195e+13, sumC 1.90418485675e+14
 cast:     types  uint64 +  double, size 31, sumA 4.76046220387e+13, sumB 9.52092440774e+13, sumC 1.90418488155e+14
 overflow: types  uint64 +  double, size 31, sumA 4.76046214187e+13, sumB 9.52092428374e+13, sumC 1.90418485675e+14
 cast:     types  uint64 + ldouble, size 31, sumA 4.76046220387e+13, sumB 9.52092440774e+13, sumC 1.90418488155e+14
@@ -53618,7 +53708,7 @@ cast:     types uint128 +  double, size 31, sumA 4.76046220387e+13, sumB 9.52092
 overflow: types uint128 +  double, size 31, sumA 4.76046214187e+13, sumB 9.52092428374e+13, sumC 1.90418485675e+14
 cast:     types uint128 + ldouble, size 31, sumA 4.76046220387e+13, sumB 9.52092440774e+13, sumC 1.90418488155e+14
 overflow: types uint128 + ldouble, size 31, sumA 4.76046214187e+13, sumB 9.52092428374e+13, sumC 1.90418485675e+14
-cast:     types   float +    int8, size 31, sumA 1.19074e+10, sumB 97, sumC 5.23926e+10
+cast:     types   float +    int8, size 31, sumA 1.19074e+10, sumB 97, sumC 5.23925e+10
 overflow: types   float +    int8, size 31, sumA 1.19074e+10, sumB -30, sumC 2.96271e+12
 cast:     types   float +   uint8, size 31, sumA 1.5399e+12, sumB 225, sumC 6.77554e+12
 overflow: types   float +   uint8, size 31, sumA 1.58522e+12, sumB 225, sumC 6.97497e+12
@@ -53898,8 +53988,8 @@ cast:     types  uint64 +  int128, size 32, sumA 5.09794088964e+13, sumB 1.01958
 overflow: types  uint64 +  int128, size 32, sumA 5.09794082325e+13, sumB 1.01958816465e+14, sumC 2.0391763293e+14
 cast:     types  uint64 + uint128, size 32, sumA 5.09794088964e+13, sumB 1.01958817793e+14, sumC 2.03917635586e+14
 overflow: types  uint64 + uint128, size 32, sumA 5.09794082325e+13, sumB 1.01958816465e+14, sumC 2.0391763293e+14
-cast:     types  uint64 +   float, size 32, sumA 5.09794088964e+13, sumB 1.01959e+14, sumC 2.03917635586e+14
-overflow: types  uint64 +   float, size 32, sumA 5.09794082325e+13, sumB 1.01959e+14, sumC 2.0391763293e+14
+cast:     types  uint64 +   float, size 32, sumA 5.09794088964e+13, sumB 1.85808e+10, sumC 2.03917635586e+14
+overflow: types  uint64 +   float, size 32, sumA 5.09794082325e+13, sumB 1.85802e+10, sumC 2.0391763293e+14
 cast:     types  uint64 +  double, size 32, sumA 5.09794088964e+13, sumB 1.01958817793e+14, sumC 2.03917635586e+14
 overflow: types  uint64 +  double, size 32, sumA 5.09794082325e+13, sumB 1.01958816465e+14, sumC 2.0391763293e+14
 cast:     types  uint64 + ldouble, size 32, sumA 5.09794088964e+13, sumB 1.01958817793e+14, sumC 2.03917635586e+14
@@ -54236,8 +54326,8 @@ cast:     types  uint64 +  int128, size 33, sumA 5.44248719187e+13, sumB 1.08849
 overflow: types  uint64 +  int128, size 33, sumA 5.442487121e+13, sumB 1.0884974242e+14, sumC 2.1769948484e+14
 cast:     types  uint64 + uint128, size 33, sumA 5.44248719187e+13, sumB 1.08849743837e+14, sumC 2.17699487675e+14
 overflow: types  uint64 + uint128, size 33, sumA 5.442487121e+13, sumB 1.0884974242e+14, sumC 2.1769948484e+14
-cast:     types  uint64 +   float, size 33, sumA 5.44248719187e+13, sumB 1.0885e+14, sumC 2.17699487675e+14
-overflow: types  uint64 +   float, size 33, sumA 5.442487121e+13, sumB 1.0885e+14, sumC 2.1769948484e+14
+cast:     types  uint64 +   float, size 33, sumA 5.44248719187e+13, sumB 6.90951e+12, sumC 2.17699487675e+14
+overflow: types  uint64 +   float, size 33, sumA 5.442487121e+13, sumB 6.90951e+12, sumC 2.1769948484e+14
 cast:     types  uint64 +  double, size 33, sumA 5.44248719187e+13, sumB 1.08849743837e+14, sumC 2.17699487675e+14
 overflow: types  uint64 +  double, size 33, sumA 5.442487121e+13, sumB 1.0884974242e+14, sumC 2.1769948484e+14
 cast:     types  uint64 + ldouble, size 33, sumA 5.44248719187e+13, sumB 1.08849743837e+14, sumC 2.17699487675e+14
@@ -54296,7 +54386,7 @@ cast:     types uint128 + ldouble, size 33, sumA 5.44248719187e+13, sumB 1.08849
 overflow: types uint128 + ldouble, size 33, sumA 5.442487121e+13, sumB 1.0884974242e+14, sumC 2.1769948484e+14
 cast:     types   float +    int8, size 33, sumA 1.26756e+10, sumB 95, sumC 5.57727e+10
 overflow: types   float +    int8, size 33, sumA 4.72455e+10, sumB -32, sumC 3.1182e+12
-cast:     types   float +   uint8, size 33, sumA 1.61364e+12, sumB 223, sumC 7.10004e+12
+cast:     types   float +   uint8, size 33, sumA 1.61364e+12, sumB 223, sumC 7.10003e+12
 overflow: types   float +   uint8, size 33, sumA 1.62056e+12, sumB 223, sumC 7.13046e+12
 cast:     types   float +   int16, size 33, sumA 1.26756e+10, sumB 32735, sumC 5.57727e+10
 overflow: types   float +   int16, size 33, sumA 5.44249e+13, sumB 32735, sumC 2.39469e+14
@@ -54574,8 +54664,8 @@ cast:     types  uint64 +  int128, size 128, sumA 9.39732562348e+14, sumB 1.8794
 overflow: types  uint64 +  int128, size 128, sumA 9.39732550115e+14, sumB 1.87946510023e+15, sumC 3.75893020046e+15
 cast:     types  uint64 + uint128, size 128, sumA 9.39732562348e+14, sumB 1.8794651247e+15, sumC 3.75893024939e+15
 overflow: types  uint64 + uint128, size 128, sumA 9.39732550115e+14, sumB 1.87946510023e+15, sumC 3.75893020046e+15
-cast:     types  uint64 +   float, size 128, sumA 9.39732562348e+14, sumB 1.87947e+15, sumC 3.75893024939e+15
-overflow: types  uint64 +   float, size 128, sumA 9.39732550115e+14, sumB 1.87947e+15, sumC 3.75893020046e+15
+cast:     types  uint64 +   float, size 128, sumA 9.39732562348e+14, sumB 7.58918e+10, sumC 3.75893024939e+15
+overflow: types  uint64 +   float, size 128, sumA 9.39732550115e+14, sumB 7.58768e+10, sumC 3.75893020046e+15
 cast:     types  uint64 +  double, size 128, sumA 9.39732562348e+14, sumB 1.8794651247e+15, sumC 3.75893024939e+15
 overflow: types  uint64 +  double, size 128, sumA 9.39732550115e+14, sumB 1.87946510023e+15, sumC 3.75893020046e+15
 cast:     types  uint64 + ldouble, size 128, sumA 9.39732562348e+14, sumB 1.8794651247e+15, sumC 3.75893024939e+15
@@ -55168,7 +55258,7 @@ cast:     types   int32 +    int8, size 3, sumA -30298586, sumB 125, sumC 121922
 overflow: types   int32 +    int8, size 3, sumA 4822905, sumB 125, sumC 44770508
 cast:     types   int32 +   uint8, size 3, sumA 55160969, sumB 253, sumC 220643876
 overflow: types   int32 +   uint8, size 3, sumA 28117881, sumB 253, sumC 112471524
-cast:     types   int32 +   int16, size 3, sumA 749275686, sumB -14620, sumC -1079898496
+cast:     types   int32 +   int16, size 3, sumA 749275686, sumB 32766, sumC -1079898496
 overflow: types   int32 +   int16, size 3, sumA 98003577, sumB 32765, sumC 392014308
 cast:     types   int32 +  uint16, size 3, sumA 114961393, sumB 65533, sumC 459845572
 overflow: types   int32 +  uint16, size 3, sumA 98003577, sumB 65533, sumC 392014308
@@ -55506,7 +55596,7 @@ cast:     types   int32 +    int8, size 4, sumA -30207591, sumB -4, sumC 1222862
 overflow: types   int32 +    int8, size 4, sumA 2366012, sumB -4, sumC 54598080
 cast:     types   int32 +   uint8, size 4, sumA 71540248, sumB 252, sumC 286160992
 overflow: types   int32 +   uint8, size 4, sumA 48955964, sumB 252, sumC 195823856
-cast:     types   int32 +   int16, size 4, sumA 749366681, sumB 18147, sumC -1079534516
+cast:     types   int32 +   int16, size 4, sumA 749366681, sumB -3, sumC -1079534516
 overflow: types   int32 +   int16, size 4, sumA 188726588, sumB -4, sumC 754906352
 cast:     types   int32 +  uint16, size 4, sumA 205684404, sumB 65532, sumC 822737616
 overflow: types   int32 +  uint16, size 4, sumA 188726588, sumB 65532, sumC 754906352
@@ -55844,7 +55934,7 @@ cast:     types   int32 +    int8, size 5, sumA -41764084, sumB 123, sumC 168512
 overflow: types   int32 +    int8, size 5, sumA 3548959, sumB 123, sumC 59329868
 cast:     types   int32 +   uint8, size 5, sumA 87828531, sumB 251, sumC 351314124
 overflow: types   int32 +   uint8, size 5, sumA 50138911, sumB 251, sumC 200555644
-cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 3529, sumC -121296360
+cast:     types   int32 +   int16, size 5, sumA 2062668044, sumB 32765, sumC -121296360
 overflow: types   int32 +   int16, size 5, sumA 306384415, sumB 32763, sumC 1225537660
 cast:     types   int32 +  uint16, size 5, sumA 323342231, sumB 65531, sumC 1293368924
 overflow: types   int32 +  uint16, size 5, sumA 306384415, sumB 65531, sumC 1225537660
@@ -56182,7 +56272,7 @@ cast:     types   int32 +    int8, size 6, sumA -41673089, sumB -6, sumC 1688762
 overflow: types   int32 +    int8, size 6, sumA 11465610, sumB -6, sumC 90996472
 cast:     types   int32 +   uint8, size 6, sumA 110850518, sumB 250, sumC 443402072
 overflow: types   int32 +   uint8, size 6, sumA 58055562, sumB 250, sumC 232222248
-cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -29240, sumC -120932380
+cast:     types   int32 +   int16, size 6, sumA 2062759039, sumB -4, sumC -120932380
 overflow: types   int32 +   int16, size 6, sumA 430775946, sumB -6, sumC 1723103784
 cast:     types   int32 +  uint16, size 6, sumA 447733762, sumB 65530, sumC 1790935048
 overflow: types   int32 +  uint16, size 6, sumA 430775946, sumB 65530, sumC 1723103784
@@ -56520,7 +56610,7 @@ cast:     types   int32 +    int8, size 15, sumA -99091574, sumB 113, sumC 40146
 overflow: types   int32 +    int8, size 15, sumA -12921327, sumB -12, sumC 280996132
 cast:     types   int32 +   uint8, size 15, sumA 209399177, sumB 241, sumC 837596708
 overflow: types   int32 +   uint8, size 15, sumA 173438481, sumB 241, sumC 693753924
-cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 28738, sumC 376747024
+cast:     types   int32 +   int16, size 15, sumA 39695242, sumB 32760, sumC 376747024
 overflow: types   int32 +   int16, size 15, sumA -1931800303, sumB 32753, sumC 862733380
 cast:     types   int32 +  uint16, size 15, sumA -1914842487, sumB 65521, sumC 930564644
 overflow: types   int32 +  uint16, size 15, sumA -1931800303, sumB 65521, sumC 862733380
@@ -56858,7 +56948,7 @@ cast:     types   int32 +    int8, size 16, sumA -99000579, sumB -16, sumC 40182
 overflow: types   int32 +    int8, size 16, sumA -21929932, sumB 115, sumC 317030552
 cast:     types   int32 +   uint8, size 16, sumA 226142440, sumB 240, sumC 904569760
 overflow: types   int32 +   uint8, size 16, sumA 187724852, sumB 240, sumC 750899408
-cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -4031, sumC 377111004
+cast:     types   int32 +   int16, size 16, sumA 39786237, sumB -9, sumC 377111004
 overflow: types   int32 +   int16, size 16, sumA -1614679244, sumB -16, sumC 2131217616
 cast:     types   int32 +  uint16, size 16, sumA -1597721428, sumB 65520, sumC -2095918416
 overflow: types   int32 +  uint16, size 16, sumA -1614679244, sumB 65520, sumC 2131217616
@@ -57196,7 +57286,7 @@ cast:     types   int32 +    int8, size 17, sumA -110557072, sumB 111, sumC 4480
 overflow: types   int32 +    int8, size 17, sumA -27480689, sumB -14, sumC 339233580
 cast:     types   int32 +   uint8, size 17, sumA 242794707, sumB 239, sumC 971178828
 overflow: types   int32 +   uint8, size 17, sumA 205469071, sumB 239, sumC 821876284
-cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB -18649, sumC 1335349160
+cast:     types   int32 +   int16, size 17, sumA 1353087600, sumB 32759, sumC 1335349160
 overflow: types   int32 +   int16, size 17, sumA -1247510385, sumB 32751, sumC -695074244
 cast:     types   int32 +  uint16, size 17, sumA -1230552569, sumB 65519, sumC -627242980
 overflow: types   int32 +  uint16, size 17, sumA -1247510385, sumB 65519, sumC -695074244
@@ -57534,7 +57624,7 @@ cast:     types   int32 +    int8, size 31, sumA -190815558, sumB 97, sumC 77418
 overflow: types   int32 +    int8, size 31, sumA 2820965, sumB -28, sumC 638064436
 cast:     types   int32 +   uint8, size 31, sumA 379470685, sumB 225, sumC 1517882740
 overflow: types   int32 +   uint8, size 31, sumA 375540581, sumB 225, sumC 1502162324
-cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB -22678, sumC -544370480
+cast:     types   int32 +   int16, size 31, sumA 1956899514, sumB 32752, sumC -544370480
 overflow: types   int32 +   int16, size 31, sumA -1607311771, sumB 32737, sumC -2134279788
 cast:     types   int32 +  uint16, size 31, sumA -1590353955, sumB 65505, sumC -2066448524
 overflow: types   int32 +  uint16, size 31, sumA -1607311771, sumB 65505, sumC -2134279788
@@ -57872,7 +57962,7 @@ cast:     types   int32 +    int8, size 32, sumA -190724563, sumB -32, sumC 7745
 overflow: types   int32 +    int8, size 32, sumA 10282636, sumB 99, sumC 667911120
 cast:     types   int32 +   uint8, size 32, sumA 379834668, sumB 224, sumC 1519338672
 overflow: types   int32 +   uint8, size 32, sumA 383002252, sumB 224, sumC 1532009008
-cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB 10089, sumC -544006500
+cast:     types   int32 +   int16, size 32, sumA 1956990509, sumB -17, sumC -544006500
 overflow: types   int32 +   int16, size 32, sumA -807820916, sumB -32, sumC 1063683632
 cast:     types   int32 +  uint16, size 32, sumA -790863100, sumB 65504, sumC 1131514896
 overflow: types   int32 +  uint16, size 32, sumA -807820916, sumB 65504, sumC 1063683632
@@ -58210,7 +58300,7 @@ cast:     types   int32 +    int8, size 33, sumA -202281056, sumB 95, sumC 82077
 overflow: types   int32 +    int8, size 33, sumA 11192595, sumB -30, sumC 671550956
 cast:     types   int32 +   uint8, size 33, sumA 396941915, sumB 223, sumC 1587767660
 overflow: types   int32 +   uint8, size 33, sumA 383912211, sumB 223, sumC 1535648844
-cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB -4529, sumC 414231656
+cast:     types   int32 +   int16, size 33, sumA -1024675424, sumB 32751, sumC 414231656
 overflow: types   int32 +   int16, size 33, sumA 8413203, sumB 32735, sumC 33652812
 cast:     types   int32 +  uint16, size 33, sumA 25371019, sumB 65503, sumC 101484076
 overflow: types   int32 +  uint16, size 33, sumA 8413203, sumB 65503, sumC 33652812
@@ -58548,8 +58638,8 @@ cast:     types   int32 +    int8, size 128, sumA -741068467, sumB -128, sumC -1
 overflow: types   int32 +    int8, size 128, sumA 16925248, sumB -122, sumC -1329953136
 cast:     types   int32 +   uint8, size 128, sumA 1390527144, sumB 128, sumC 1267141280
 overflow: types   int32 +   uint8, size 128, sumA 1554393664, sumB 128, sumC 1922607360
-cast:     types   int32 +   int16, size 128, sumA 575314253, sumB 29273, sumC -1775744228
-overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -2147, sumC 1544915656
+cast:     types   int32 +   int16, size 128, sumA 575314253, sumB -65, sumC -1775744228
+overflow: types   int32 +   int16, size 128, sumA -2104994496, sumB -41, sumC 1544915656
 cast:     types   int32 +  uint16, size 128, sumA -697624904, sumB 956, sumC 2081031656
 overflow: types   int32 +  uint16, size 128, sumA -714582720, sumB 956, sumC 2013200392
 cast:     types   int32 +   int32, size 128, sumA 11704653, sumB 23409306, sumC 46818612
@@ -71446,7 +71536,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 29
 len in pfl: 0
 exiting fopentst with great success
 c_tests/clangbin0/fopentst
@@ -71466,7 +71556,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 29
 len in pfl: 0
 exiting fopentst with great success
 c_tests/bin1/fopentst
@@ -71486,7 +71576,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 29
 len in pfl: 0
 exiting fopentst with great success
 c_tests/clangbin1/fopentst
@@ -71506,7 +71596,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/bin2/fopentst
@@ -71526,7 +71616,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/clangbin2/fopentst
@@ -71546,7 +71636,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/bin3/fopentst
@@ -71566,7 +71656,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/clangbin3/fopentst
@@ -71586,7 +71676,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/binfast/fopentst
@@ -71606,7 +71696,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/clangbinfast/fopentst
@@ -71626,7 +71716,7 @@ len in pfl: 70
 length of file before initial close: 70
 length from stat: 70
 length from fstat: 70
-tz: 'PST+8', year: 2026, month 7, day 28, hour 19, min 31, sec 12
+tz: 'PST+8', year: 2026, month 12, day 10, hour 6, min 16, sec 30
 len in pfl: 0
 exiting fopentst with great success
 c_tests/bin0/fact
@@ -73871,12 +73961,12 @@ lade vied
 lead vied
 c_tests/bin0/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-809 ms for 1 iterations
+467 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 c_tests/clangbin0/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-718 ms for 1 iterations
+424 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 parsing input file c_tests/tp.bas
@@ -73925,12 +74015,12 @@ parsing input file c_tests/tp.bas
 created assembler file: c_tests/tp.asm, use registers: yes, expression optimization: yes
 c_tests/bin1/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-221 ms for 1 iterations
+110 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 c_tests/clangbin1/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-215 ms for 1 iterations
+107 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 parsing input file c_tests/tp.bas
@@ -73979,12 +74069,12 @@ parsing input file c_tests/tp.bas
 created assembler file: c_tests/tp.asm, use registers: yes, expression optimization: yes
 c_tests/bin2/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-219 ms for 1 iterations
+113 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 c_tests/clangbin2/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-207 ms for 1 iterations
+109 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 parsing input file c_tests/tp.bas
@@ -74033,12 +74123,12 @@ parsing input file c_tests/tp.bas
 created assembler file: c_tests/tp.asm, use registers: yes, expression optimization: yes
 c_tests/bin3/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-234 ms for 1 iterations
+123 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 c_tests/clangbin3/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-206 ms for 1 iterations
+110 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 parsing input file c_tests/tp.bas
@@ -74087,12 +74177,12 @@ parsing input file c_tests/tp.bas
 created assembler file: c_tests/tp.asm, use registers: yes, expression optimization: yes
 c_tests/binfast/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-236 ms for 1 iterations
+121 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 c_tests/clangbinfast/ba c_tests/tp.bas
 parsing input file c_tests/tp.bas
-203 ms for 1 iterations
+108 ms for 1 iterations
 final move count 6493
 exiting the basic interpreter
 parsing input file c_tests/tp.bas
@@ -74140,25 +74230,25 @@ created assembler file: c_tests/tp.asm, use registers: yes, expression optimizat
 parsing input file c_tests/tp.bas
 created assembler file: c_tests/tp.asm, use registers: yes, expression optimization: yes
 test c_tests/bin0/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/clangbin0/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/bin1/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/clangbin1/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/bin2/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/clangbin2/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/bin3/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/clangbin3/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/binfast/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/clangbinfast/ff . ff.c
-/Users/david/OneDrive/x64os/c_tests/ff.c
+/Users/davidlee/github/x64os/c_tests/ff.c
 test c_tests/bin0/tgets
 read: 'f' == 102 == 0x66
 read: 'i' == 105 == 0x69
@@ -74299,7 +74389,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/clangbin0/targs
 argc: 5
 argv[ 0 ]: 'c_tests/clangbin0/targs'
@@ -74310,7 +74399,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/bin1/targs
 argc: 5
 argv[ 0 ]: 'c_tests/bin1/targs'
@@ -74321,7 +74409,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/clangbin1/targs
 argc: 5
 argv[ 0 ]: 'c_tests/clangbin1/targs'
@@ -74332,7 +74419,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/bin2/targs
 argc: 5
 argv[ 0 ]: 'c_tests/bin2/targs'
@@ -74343,7 +74429,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/clangbin2/targs
 argc: 5
 argv[ 0 ]: 'c_tests/clangbin2/targs'
@@ -74354,7 +74439,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/bin3/targs
 argc: 5
 argv[ 0 ]: 'c_tests/bin3/targs'
@@ -74365,7 +74449,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/clangbin3/targs
 argc: 5
 argv[ 0 ]: 'c_tests/clangbin3/targs'
@@ -74376,7 +74459,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/binfast/targs
 argc: 5
 argv[ 0 ]: 'c_tests/binfast/targs'
@@ -74387,7 +74469,6 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 test c_tests/clangbinfast/targs
 argc: 5
 argv[ 0 ]: 'c_tests/clangbinfast/targs'
@@ -74398,11 +74479,10 @@ argv[ 4 ]: 'dddd'
 penv[ 0 ]: 'OS=X64OS'
 penv[ 1 ]: 'solo=iu'
 penv[ 2 ]: 'group=i-dle'
-penv[ 3 ]: 'TZ=PacificDaylightTime+8'
 c_tests/bin0/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68eb030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cc86a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74410,13 +74490,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4cac75  "/Users/david/OneDrive/x64os/c_tests/bin0/taux"
-15  AT_PLATFORM        string address   0x4caca3  "x86_64"
+31  AT_EXECFN          string address   0x4a82cc  "/Users/davidlee/github/x64os/c_tests/bin0/taux"
+15  AT_PLATFORM        string address   0x4a82fb  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/clangbin0/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ed030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2ccb6a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74424,13 +74504,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4ccc7a  "/Users/david/OneDrive/x64os/c_tests/clangbin0/taux"
-15  AT_PLATFORM        string address   0x4cccad  "x86_64"
+31  AT_EXECFN          string address   0x4ab2d1  "/Users/davidlee/github/x64os/c_tests/clangbin0/taux"
+15  AT_PLATFORM        string address   0x4ab305  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/bin1/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ea030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cc86a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74438,13 +74518,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4c9c75  "/Users/david/OneDrive/x64os/c_tests/bin1/taux"
-15  AT_PLATFORM        string address   0x4c9ca3  "x86_64"
+31  AT_EXECFN          string address   0x4a82cc  "/Users/davidlee/github/x64os/c_tests/bin1/taux"
+15  AT_PLATFORM        string address   0x4a82fb  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/clangbin1/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ec030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cca6a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74452,13 +74532,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4cbc7a  "/Users/david/OneDrive/x64os/c_tests/clangbin1/taux"
-15  AT_PLATFORM        string address   0x4cbcad  "x86_64"
+31  AT_EXECFN          string address   0x4aa2d1  "/Users/davidlee/github/x64os/c_tests/clangbin1/taux"
+15  AT_PLATFORM        string address   0x4aa305  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/bin2/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ea030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cc86a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74466,13 +74546,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4c9c75  "/Users/david/OneDrive/x64os/c_tests/bin2/taux"
-15  AT_PLATFORM        string address   0x4c9ca3  "x86_64"
+31  AT_EXECFN          string address   0x4a82cc  "/Users/davidlee/github/x64os/c_tests/bin2/taux"
+15  AT_PLATFORM        string address   0x4a82fb  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/clangbin2/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ec030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cca6a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74480,13 +74560,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4cbc7a  "/Users/david/OneDrive/x64os/c_tests/clangbin2/taux"
-15  AT_PLATFORM        string address   0x4cbcad  "x86_64"
+31  AT_EXECFN          string address   0x4aa2d1  "/Users/davidlee/github/x64os/c_tests/clangbin2/taux"
+15  AT_PLATFORM        string address   0x4aa305  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/bin3/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ea030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cc86a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74494,13 +74574,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4c9c75  "/Users/david/OneDrive/x64os/c_tests/bin3/taux"
-15  AT_PLATFORM        string address   0x4c9ca3  "x86_64"
+31  AT_EXECFN          string address   0x4a82cc  "/Users/davidlee/github/x64os/c_tests/bin3/taux"
+15  AT_PLATFORM        string address   0x4a82fb  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/clangbin3/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ec030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cca6a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74508,13 +74588,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4cbc7a  "/Users/david/OneDrive/x64os/c_tests/clangbin3/taux"
-15  AT_PLATFORM        string address   0x4cbcad  "x86_64"
+31  AT_EXECFN          string address   0x4aa2d1  "/Users/davidlee/github/x64os/c_tests/clangbin3/taux"
+15  AT_PLATFORM        string address   0x4aa305  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/binfast/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ea030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cc86a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74522,13 +74602,13 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4c9c78  "/Users/david/OneDrive/x64os/c_tests/binfast/taux"
-15  AT_PLATFORM        string address   0x4c9ca9  "x86_64"
+31  AT_EXECFN          string address   0x4a82cf  "/Users/davidlee/github/x64os/c_tests/binfast/taux"
+15  AT_PLATFORM        string address   0x4a8301  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/clangbinfast/taux
 ID  NAME               DATATYPE         VALUE
 --  ----               --------         -----
-25  AT_RANDOM          16-byte address  0x68ec030  08070605040302010807060504030201
+25  AT_RANDOM          16-byte address  0x2cca6a0  08070605040302010807060504030201
 6   AT_PAGESZ          integer          0x1000  (4096)
 16  AT_HWCAP           bitmask          0xa01
 26  AT_HWCAP2          bitmask          0x0
@@ -74536,8 +74616,8 @@ ID  NAME               DATATYPE         VALUE
 12  AT_EUID            uid_t            0x696a6559  (1768580441)
 13  AT_GID             gid_t            0x65616863  (1700882531)
 14  AT_EGID            gid_t            0x6e696873  (1852401779)
-31  AT_EXECFN          string address   0x4cbc7d  "/Users/david/OneDrive/x64os/c_tests/clangbinfast/taux"
-15  AT_PLATFORM        string address   0x4cbcb3  "x86_64"
+31  AT_EXECFN          string address   0x4aa2d4  "/Users/davidlee/github/x64os/c_tests/clangbinfast/taux"
+15  AT_PLATFORM        string address   0x4aa30b  "x86_64"
 0   AT_NULL            terminator       0x0
 c_tests/bin0/tx87sqrt
 tx87sqrt completed with great success
@@ -74559,6 +74639,796 @@ c_tests/binfast/tx87sqrt
 tx87sqrt completed with great success
 c_tests/clangbinfast/tx87sqrt
 tx87sqrt completed with great success
+c_tests/bin0/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/clangbin0/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/bin1/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/clangbin1/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/bin2/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/clangbin2/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/bin3/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/clangbin3/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/binfast/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/clangbinfast/tfo
+filelen: 0
+filelen: 31
+tfo completed with great success
+c_tests/bin0/tld
+sprintf double 3.14159265358979000737
+long double from printf: 3.14159265358979000737
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/clangbin0/tld
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/bin1/tld
+sprintf double 3.14159265358979000737
+long double from printf: 3.14159265358979000737
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/clangbin1/tld
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/bin2/tld
+sprintf double 3.14159265358979000737
+long double from printf: 3.14159265358979000737
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/clangbin2/tld
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/bin3/tld
+sprintf double 3.14159265358979000737
+long double from printf: 3.14159265358979000737
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/clangbin3/tld
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/binfast/tld
+sprintf double 3.14159265358979000737
+long double from printf: 3.14159265358979000737
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111364504073258032245016755095854688549994496.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/clangbinfast/tld
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
+sqrt of pi: 1.772454
+pi in radians: 0.523599
+sin of 30 degress is 0.500000
+cos of 30 degrees is 0.866025
+tan of 30 degrees is 0.577350
+atan of 1.000000 is 0.785398
+atan2 of 0.3, 0.2 is 0.982794
+acos of 0.3 is 1.266104
+asin of 0.3 is 0.304693
+tanh of 2.2 is 0.975743
+log of 0.3: -1.203973
+log10 of 300: 2.477121
+l,le,l,le,l,le,l,le,l,le,l,le,l,le,g,ge,g,ge,g,ge,
+pi has mantissa: 0.785398, exponent 2
+r should be 1.0: 1.000000
+  r high point 3187071009115111347489954911985321843586365483100139421696.000000
+floorl of 1.1: 1.000000 == 1
+ceill of 1.1: 2.000000 == 2
+floorl of -1.8: -2.000000 == -2
+ceill of -1.8: -1.000000 == -1
+test tld completed with great success
+c_tests/bin0/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=-nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/clangbin0/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/bin1/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=-nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/clangbin1/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/bin2/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=-nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/clangbin2/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/bin3/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=-nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/clangbin3/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/binfast/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/clangbinfast/tprintf
+float: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+float: -6789.012207
+  -6789.012
+  -6789.0
+  -6789.0122
+  -6789
+double: 1.010000
+  1.010
+  1.0
+  1.0100
+     1
+ 1.010000e+00
+ 0x1.028f5c28f5c29p+0
+ 1.01
+double: -6789.012340
+  -6789.012
+  -6789.0
+  -6789.0123
+  -6789
+ -6.789012e+03
+ -0x1.a850328b6d86fp+12
+ -6789.01
+Strings:
+ padding:
+	[     Hello]
+	[Hello     ]
+	[     Hello]
+ truncating:
+	Hell
+	Hel
+Characters:	A %
+Integers:
+	Decimal:	1 2 000003 0  +4 -4
+	Hexadecimal:	5 a A 0x6
+	Octal:		12 012 04
+Floating-point:
+	Rounding:	1.500000 2 1.30000000000000004440892098500626
+	Padding:	01.50 1.50  1.50
+	Scientific:	1.500000E+00 1.500000e+00
+	Hexadecimal:	0x1.8p+0 0X1.8P+0
+	Special values:	0/0=nan 1/0=inf
+Fixed-width types:
+	Largest 32-bit value is 4294967295 or 0xffffffff
+	Largest 64-bit value is 18446744073709551615 or 0xffffffffffffffff
+c_tests/bin0/tunwind
+tunwind completed with great success
+c_tests/clangbin0/tunwind
+tunwind completed with great success
+c_tests/bin1/tunwind
+tunwind completed with great success
+c_tests/clangbin1/tunwind
+tunwind completed with great success
+c_tests/bin2/tunwind
+tunwind completed with great success
+c_tests/clangbin2/tunwind
+tunwind completed with great success
+c_tests/bin3/tunwind
+tunwind completed with great success
+c_tests/clangbin3/tunwind
+tunwind completed with great success
+c_tests/binfast/tunwind
+tunwind completed with great success
+c_tests/clangbinfast/tunwind
+tunwind completed with great success
 c_tests/e_x64
 271828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813232862794349076323382988075319
 done
@@ -74623,19 +75493,19 @@ rust_tests/bin3/td
 r64: 2.71828
 exiting real number testing with great success
 rust_tests/bin0/ttt
-serial runtime:   17.4889ms
+serial runtime:   8.163ms
 moves:            6493
 iterations:       1
 rust_tests/bin1/ttt
-serial runtime:   5.8781ms
+serial runtime:   1.82ms
 moves:            6493
 iterations:       1
 rust_tests/bin2/ttt
-serial runtime:   3.8265ms
+serial runtime:   1.76ms
 moves:            6493
 iterations:       1
 rust_tests/bin3/ttt
-serial runtime:   2.6391ms
+serial runtime:   1.22ms
 moves:            6493
 iterations:       1
 rust_tests/bin0/fileops
@@ -74770,7 +75640,7 @@ r32 tan: 0.329515
 r64 tan: 0.3854258759844972
 r32 asin: 0.3239464
 r64 asin: 0.37672777417563674
-r32 acos: 1.24685
+r32 acos: 1.2468499
 r64 acos: 1.1940685526192598
 r32 atan: 0.3081693
 r64 atan: 0.3525136397354091
@@ -74791,7 +75661,7 @@ r32 tan: 0.329515
 r64 tan: 0.3854258759844972
 r32 asin: 0.3239464
 r64 asin: 0.37672777417563674
-r32 acos: 1.24685
+r32 acos: 1.2468499
 r64 acos: 1.1940685526192598
 r32 atan: 0.3081693
 r64 atan: 0.3525136397354091
@@ -74812,7 +75682,7 @@ r32 tan: 0.329515
 r64 tan: 0.3854258759844972
 r32 asin: 0.3239464
 r64 asin: 0.37672777417563674
-r32 acos: 1.24685
+r32 acos: 1.2468499
 r64 acos: 1.1940685526192598
 r32 atan: 0.3081693
 r64 atan: 0.3525136397354091
@@ -74833,7 +75703,7 @@ r32 tan: 0.329515
 r64 tan: 0.3854258759844972
 r32 asin: 0.3239464
 r64 asin: 0.37672777417563674
-r32 acos: 1.24685
+r32 acos: 1.2468499
 r64 acos: 1.1940685526192598
 r32 atan: 0.3081693
 r64 atan: 0.3525136397354091
@@ -74960,4 +75830,4 @@ f_tests/bin/primes
 f_tests/bin/mm
     465880
 mm completed with great success
-Tue 07/28/2026 20:31:45.68 
+2026-12-10T06:16:38.478016-08:00

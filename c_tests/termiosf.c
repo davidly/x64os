@@ -21,7 +21,7 @@ struct TermRaw
             printf( "tcgetattr failed\n" );
             return -1;
         }
-    
+
         termios raw = orig;
         raw.c_iflag &= ~(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
         raw.c_oflag &= ~(OPOST);
@@ -29,13 +29,13 @@ struct TermRaw
         raw.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
         raw.c_cc[VMIN] = 0;
         raw.c_cc[VTIME] = 1;
-    
+
         if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1)
         {
             printf( "tcsetattr failed\n" );
             return -1;
         }
-    
+
         enabled = true;
         return 0;
     }
@@ -68,21 +68,27 @@ int main()
     printf( " echonl %#x\n", ECHONL );
     printf( " echok %#x\n", ECHOK );
 #ifdef ECHOKE
+#ifdef ECHOKE
     printf( " echoke %#x\n", ECHOKE );
 #endif
+#endif
     printf( " echoe %#x\n", ECHOE );
-    printf( " echo %#x\n", ECHO ); 
-#ifdef EXTPROC    
+    printf( " echo %#x\n", ECHO );
+#ifdef EXTPROC
     printf( " extproc %#x\n", EXTPROC );
 #endif
 #ifdef ECHOPRT
+#ifdef ECHOPRT
     printf( " echoprt %#x\n", ECHOPRT );
+#endif
 #endif
     printf( " econl %#x\n", ECHONL );
     printf( " isig %#x\n", ISIG );
     printf( " iexten %#x\n", IEXTEN );
 #ifdef ECHOCTL
+#ifdef ECHOCTL
     printf( " echoctl %#x\n", ECHOCTL );
+#endif
 #endif
 #ifdef TOSTOP
     printf( " tostop %#x\n", TOSTOP );
@@ -100,7 +106,7 @@ int main()
     printf( " onlret %#x\n", ONLRET );
 
     printf( "iflag\n" );
-    printf( " ixon %#x\n", IXON ); 
+    printf( " ixon %#x\n", IXON );
     printf( " ixoff %#x\n", IXOFF );
     printf( " icrnl %#x\n", ICRNL );
     printf( " inlcr %#x\n", INLCR );
@@ -127,7 +133,7 @@ int main()
 #ifdef IUTF8
     printf( " iutf8 %#x\n", IUTF8 );
 #endif
-    
+
     printf( "cflag\n" );
     printf( " cs5 %#x\n", CS5 );
     printf( " cs6 %#x\n", CS6 );
@@ -144,7 +150,9 @@ int main()
     printf( " cmspar %#x\n", CMSPAR );
 #endif
 #ifdef CRTSCTS
+#ifdef CRTSCTS
     printf( " crtscts %#x\n", CRTSCTS );
+#endif
 #endif
 
     printf( "cc_c\n" );
@@ -152,9 +160,9 @@ int main()
     printf( " VTIME %#x\n", VTIME );
     printf( " VINTR %#x\n", VINTR );
     printf( " VQUIT %#x\n", VQUIT );
-    printf( " VERASE %#x\n", VERASE ); 
+    printf( " VERASE %#x\n", VERASE );
     printf( " VKILL %#x\n", VKILL );
-    printf( " VEOF %#x\n", VEOF ); 
+    printf( " VEOF %#x\n", VEOF );
 #ifdef VSWTC
     printf( " VSWTC %#x\n", VSWTC );
 #endif
@@ -173,7 +181,7 @@ int main()
 
     printf( "tcsetattr\n" );
     printf( " TCSANOW %#x\n", TCSANOW );
-    printf( " TCSADRAIN %#x\n", TCSADRAIN );    
+    printf( " TCSADRAIN %#x\n", TCSADRAIN );
     printf( " TCSAFLUSH %#x\n", TCSAFLUSH );
 
     printf( "TIOCGWINSZ %#lx\n", (long) TIOCGWINSZ );

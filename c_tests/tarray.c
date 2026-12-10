@@ -213,7 +213,7 @@ void test_static() // demonstrate endianness
     char * p = (char *) adata;
 
     for ( i = 0; i < ( sizeof( adata ) / sizeof( adata[0] ) ); i++ )
-        printf( "element %d: %ld = %u %u %u %u\n", i, adata[ i ],
+        printf( "element %d: %u = %u %u %u %u\n", i, adata[ i ],
                 * ( (uint8_t *) ( & adata[ i ] ) + 0 ),
                 * ( (uint8_t *) ( & adata[ i ] ) + 1 ),
                 * ( (uint8_t *) ( & adata[ i ] ) + 2 ),
@@ -257,7 +257,7 @@ int main( int argc, char * argv[] )
     test_array( aui16, _countof( aui16 ) );
     test_array( ai8, _countof( ai8 ) );
     test_array( aui8, _countof( aui8 ) );
-    
+
     test_many();
 
     test_static();

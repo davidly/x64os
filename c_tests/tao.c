@@ -512,13 +512,13 @@ int main( int argc, char * argv[] )
         run_tests( uint32_t );
         run_tests( int64_t );
         run_tests( uint64_t );
-#if defined(__SIZEOF_INT128__)        
+#if defined(__SIZEOF_INT128__)
         run_tests( int128_t );
         run_tests( uint128_t );
-#endif        
-#else    
-        run_this_test( int8_t );    
-#endif    
+#endif
+#else
+        run_this_test( int8_t );
+#endif
     }
 
     printf( "array operations test completed with great success\n" );
