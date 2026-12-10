@@ -352,6 +352,19 @@ can still cause baseline differences, which the runner reports separately from
 execution failures. Watcom's terminal test is skipped outside an interactive
 terminal.
 
+A few 64-bit Clang tests (`ttypes` at `-O2`, `-O3`, `-Ofast`, and `td` at
+`-Ofast`) print results that depend on undefined behavior or fast-math code
+generation, so their output varies by Clang release. The runner reads each
+guest ELF's `.comment` and overlays the matching verified output from
+`baseline_compilers.json.gz`; it does not query the host compiler or select by
+host OS. A null output shares the platform baseline: Homebrew Clang 17.0.3 for
+`baseline_runall_test.txt` (macOS) and Ubuntu Clang 18.1.8 for
+`baseline_runall_test_linux.txt.gz` (Linux, built by `c_tests/mone.sh`). Ubuntu
+Clang 21.1.8 (6ubuntu1) has its own output. A different release of the same
+major version uses the closest entry. Each entry was verified by running the
+same binary under `qemu-x86_64` and x64os. Another Clang major version needs a
+new verified entry before the comparison can pass.
+
 ## Host builds on Linux and macOS
 
 ```sh
