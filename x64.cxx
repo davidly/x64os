@@ -3210,16 +3210,14 @@ template <typename T> T x64::op_sub( T a, T b, bool borrow )
     static_assert( std::is_unsigned_v<T>, "Template parameter must be an unsigned type." );
 #endif
     T result = a - b - (T) borrow;
-    set_PSZ( result );
-    setflag_c( ( a < b ) || ( ( a - b ) < (T) borrow ) ); // borrow if a < (b + borrow).
-
-    // Overflow occurs when subtracting a positive from a negative gives a positive or subtracting a negative from a positive gives a negative.
-    using ST = std::make_signed_t<T>;
-    ST a_s = (ST) a;
-    ST b_s = (ST) b;
-    ST result_s = (ST) result;
-    setflag_o( ( ( a_s ^ b_s ) < 0 ) && ( ( a_s ^ result_s ) < 0 ) ); // Overflow is detected if signs were different AND the result's sign is also different.
-    setflag_a( ( 0 != ( ( ( a & 0xf ) - ( b & 0xf ) - (T) borrow ) & ~0xf ) ) );
+    uint64_t flags = psz_flags( result );
+    if ( ( a < b ) || ( ( a - b ) < (T) borrow ) ) // borrow if a < (b + borrow).
+        flags |= 1;
+    // Overflow: the operands' signs differ and the result's sign differs from a's.
+    if ( highest_bit( (T) ( ( a ^ b ) & ( a ^ result ) ) ) )
+        flags |= 0x800;
+    flags |= ( a ^ b ^ result ) & 0x10; // auxiliary carry: borrow out of bit 3
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | flags;
     return result;
 } //op_sub
 
@@ -3229,38 +3227,39 @@ template <typename T> T x64::op_add( T a, T b, bool carry )
     static_assert( std::is_unsigned_v<T>, "Template parameter must be an unsigned type." );
 #endif
     T result = a + b + (T) carry;
-    set_PSZ( result );
-    setflag_c( ( ( result < a || result < b ) ) || ( result < ( a + b ) ) );
-    setflag_o( ( ! highest_bit( a ^ b ) ) && ( highest_bit( a ^ result ) ) );
-    setflag_a( 0 != ( ( ( a & 0xf ) + ( b & 0xf ) + (T) carry ) & 0x10 ) );
+    uint64_t flags = psz_flags( result );
+    if ( ( result < a ) || ( carry && ( result == a ) ) ) // carry out of the top bit
+        flags |= 1;
+    // Overflow: the operands' signs match and the result's sign differs.
+    if ( highest_bit( (T) ( ~( a ^ b ) & ( a ^ result ) ) ) )
+        flags |= 0x800;
+    flags |= ( a ^ b ^ result ) & 0x10; // auxiliary carry: carry out of bit 3
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | flags;
     return result;
 } //op_add
 
 template <typename T> T x64::op_xor( T a, T b )
 {
     a ^= b;
-    set_PSZ( a );
-    reset_CO();
+    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
     return a;
 } //op_xor
 
 template <typename T> T x64::op_and( T a, T b )
 {
     a &= b;
-    set_PSZ( a );
-    reset_CO();
+    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
     return a;
 } //op_and
 
 template <typename T> T x64::op_or( T a, T b )
 {
     a |= b;
-    set_PSZ( a );
-    reset_CO();
+    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
     return a;
 } //op_or
 
-template <typename T> void x64::do_math( uint8_t math, T * pdst, T src )
+template <typename T> always_inlined void x64::do_math( uint8_t math, T * pdst, T src )
 {
 #if !defined(__APPLE__) && !defined(__mc68000__) && !defined( __ARM_32BIT_STATE )
     static_assert(std::is_unsigned_v<T>, "Template parameter must be an unsigned type.");
@@ -3641,7 +3640,7 @@ not_inlined void x64::unhandled()
 
 */
 
-void x64::decode_sib()
+always_inlined void x64::decode_sib()
 {
     assert( ( _mod < 3 ) && ( 4 == ( _rm & 7 ) ) ); // SIB byte required
     uint8_t sib = get_rip8();
@@ -3663,7 +3662,7 @@ void x64::decode_sib()
     }
 } //decode_sib
 
-inline void x64::decode_rex()
+always_inlined void x64::decode_rex()
 {
     if ( 0 == _prefix.rex )
         _rex.All = 0; // always happens in mode32
@@ -3682,7 +3681,7 @@ inline void x64::decode_rex()
     }
 } //decode_rex
 
-void x64::decode_rm()
+always_inlined void x64::decode_rm()
 {
     uint8_t modRM = get_rip8();
     _rm = ( modRM & 7 );             // register or memory operand
@@ -3722,73 +3721,6 @@ const char * x64::register_name( uint8_t reg, uint8_t byte_width, bool is_xmm )
 
     return register_names[ reg ];
 } //register_name
-
-// Prefix 0x67 in 64-bit mode could be applied here by accessing all registers including SIB as .d instead of .q.
-// In practice, it'll have no impact for apps build with clang++ and g++, so the performance cost isn't worth it.
-
-uint64_t x64::effective_address()
-{
-    uint64_t ea;
-
-    if ( _mod < 3 )
-    {
-        if ( 4 == ( _rm & 7 ) ) // SIB byte is used
-        {
-            if ( 0 == _mod )
-            {
-                if ( 4 == _sibIndex )
-                {
-                    if ( 5 == ( _sibBase & 7 ) ) // [disp32]
-                        ea = _displacement;
-                    else // [base]
-                        ea = regs[ _sibBase ].q;
-                }
-                else if ( 5 == ( _sibBase & 7 ) ) // [(index * s) + disp32]
-                    ea = ( ( regs[ _sibIndex ].q << _sibScale ) + _displacement );
-                else // [base + (index * s)]
-                    ea = regs[ _sibBase ].q + ( regs[ _sibIndex ].q << _sibScale );
-            }
-            else // ( 1 == _mod || 2 == _mod )
-            {
-                if ( 4 == _sibIndex ) // [base + disp8]
-                    ea = regs[ _sibBase ].q + _displacement;
-                else // [base + (index * s) + disp8]
-                    ea = regs[ _sibBase ].q + ( regs[ _sibIndex ].q << _sibScale ) + _displacement;
-            }
-        }
-        else if ( 0 == _mod )
-        {
-            if ( 5 == ( _rm & 7 ) ) // [rip + disp32] RIP-relative addressing. relative to the following instruction
-            {
-                if ( mode32 )
-                    ea = _displacement; // no rip-relative addressing in 32-bit mode
-                else
-                    ea = rip + _displacement;
-            }
-            else // [ r/m ]
-            {
-                assert( ( _rm <= 3 ) || ( _rm >= 6 && _rm <= 11 ) || ( _rm >= 14 && _rm <= 15 ) );
-                ea = regs[ _rm ].q;
-            }
-        }
-        else // ( 1 == _mod || ( 2 == _mod ) // [r/m + disp8] or [r/m + disp32]
-            ea = regs[ _rm ].q + _displacement;
-    }
-    else // [ r/m ]
-        ea = regs[ _rm ].q;
-
-    if ( 0 != _prefix.segment )
-    {
-        if ( 0x64 == _prefix.segment )
-            ea += sregs[ rfs ].q;
-        else if ( 0x65 == _prefix.segment )
-            ea += sregs[ rgs ].q;
-        else
-            unhandled();
-    }
-
-    return lower32_address( ea );
-} //effective_address
 
 const char * x64::rm_displacement_string()
 {
@@ -4649,12 +4581,7 @@ uint64_t x64::run()
 
     for ( ;; )
     {
-        #ifndef NDEBUG
-            _instruction_start = rip; // used by diagnostics and instruction tracing
-        #else
-            if ( g_State & stateTraceInstructions )
-                _instruction_start = rip;
-        #endif
+        _instruction_start = rip;   // used by diagnostics and tracing. a store is cheaper than reading g_State twice
 
         instruction_count++;        // 14.7% of runtime including _prefix initialization below
         _prefix.All = 0;            // rex can be 0x40 through 0x4f to indicate high registers and 64-bit operands

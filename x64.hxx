@@ -326,11 +326,22 @@ private:
     void setflag_d( bool f ) { rflags &= ~( 1 << 10 ); rflags |= ( ( 0 != f ) << 10 ); } // direction
     void setflag_o( bool f ) { rflags &= ~( 1 << 11 ); rflags |= ( ( 0 != f ) << 11 ); } // overflow
 
-    template <typename T> inline void set_PSZ( T val )
+    // The P flag bit (4) when the low byte has even parity. Bit n of 0x6996 is set when nibble n has odd parity.
+    template <typename T> static always_inlined uint64_t parity_flag( T val )
     {
-        setflag_p( is_parity_even8( 0xff & val ) );
-        setflag_z( 0 == val );
-        setflag_s( highest_bit( val ) );
+        uint32_t b = (uint8_t) val;
+        return ( ( 0x6996 >> ( ( b ^ ( b >> 4 ) ) & 0xf ) ) & 1 ) ? 0 : 4;
+    } //parity_flag
+
+    // P, Z, and S as rflags bits for a result
+    template <typename T> static always_inlined uint64_t psz_flags( T val )
+    {
+        return parity_flag( val ) | ( ( 0 == val ) ? 0x40 : 0 ) | ( highest_bit( val ) ? 0x80 : 0 );
+    } //psz_flags
+
+    template <typename T> always_inlined void set_PSZ( T val )
+    {
+        rflags = ( rflags & ~(uint64_t) 0xc4 ) | psz_flags( val );
     } //set_PSZ
 
     void reset_CO() { rflags &= ~0x801; }
@@ -360,9 +371,9 @@ private:
         return buf;
     } //render_flags
 
-    void decode_sib();
-    void decode_rex();
-    void decode_rm();
+    always_inlined void decode_sib();
+    always_inlined void decode_rex();
+    always_inlined void decode_rm();
     void clear_decoding()
     {
         _rex.All = 0;
@@ -371,7 +382,71 @@ private:
         _displacement = 0;
     } //clear_decoding
 
-    uint64_t effective_address();
+    // Prefix 0x67 in 64-bit mode could be applied here by accessing all registers including SIB as .d instead of .q.
+    // In practice, it'll have no impact for apps build with clang++ and g++, so the performance cost isn't worth it.
+    always_inlined uint64_t effective_address()
+    {
+        uint64_t ea;
+
+        if ( _mod < 3 )
+        {
+            if ( 4 == ( _rm & 7 ) ) // SIB byte is used
+            {
+                if ( 0 == _mod )
+                {
+                    if ( 4 == _sibIndex )
+                    {
+                        if ( 5 == ( _sibBase & 7 ) ) // [disp32]
+                            ea = _displacement;
+                        else // [base]
+                            ea = regs[ _sibBase ].q;
+                    }
+                    else if ( 5 == ( _sibBase & 7 ) ) // [(index * s) + disp32]
+                        ea = ( ( regs[ _sibIndex ].q << _sibScale ) + _displacement );
+                    else // [base + (index * s)]
+                        ea = regs[ _sibBase ].q + ( regs[ _sibIndex ].q << _sibScale );
+                }
+                else // ( 1 == _mod || 2 == _mod )
+                {
+                    if ( 4 == _sibIndex ) // [base + disp8]
+                        ea = regs[ _sibBase ].q + _displacement;
+                    else // [base + (index * s) + disp8]
+                        ea = regs[ _sibBase ].q + ( regs[ _sibIndex ].q << _sibScale ) + _displacement;
+                }
+            }
+            else if ( 0 == _mod )
+            {
+                if ( 5 == ( _rm & 7 ) ) // [rip + disp32] RIP-relative addressing. relative to the following instruction
+                {
+                    if ( mode32 )
+                        ea = _displacement; // no rip-relative addressing in 32-bit mode
+                    else
+                        ea = rip + _displacement;
+                }
+                else // [ r/m ]
+                {
+                    assert( ( _rm <= 3 ) || ( _rm >= 6 && _rm <= 11 ) || ( _rm >= 14 && _rm <= 15 ) );
+                    ea = regs[ _rm ].q;
+                }
+            }
+            else // ( 1 == _mod || ( 2 == _mod ) // [r/m + disp8] or [r/m + disp32]
+                ea = regs[ _rm ].q + _displacement;
+        }
+        else // [ r/m ]
+            ea = regs[ _rm ].q;
+
+        if ( 0 != _prefix.segment )
+        {
+            if ( 0x64 == _prefix.segment )
+                ea += sregs[ rfs ].q;
+            else if ( 0x65 == _prefix.segment )
+                ea += sregs[ rgs ].q;
+            else
+                unhandled();
+        }
+
+        return lower32_address( ea );
+    } //effective_address
 
     inline uint64_t pop()
     {
@@ -413,12 +488,12 @@ private:
         }
     } //push
 
-    template <typename T> T op_add( T lhs, T rhs, bool carry = false );
-    template <typename T> T op_sub( T lhs, T rhs, bool carry = false );
-    template <typename T> T op_or( T lhs, T rhs );
-    template <typename T> T op_and( T lhs, T rhs );
-    template <typename T> T op_xor( T lhs, T rhs );
-    template <typename T> void do_math( uint8_t math, T * pdst, T src );
+    template <typename T> always_inlined T op_add( T lhs, T rhs, bool carry = false );
+    template <typename T> always_inlined T op_sub( T lhs, T rhs, bool carry = false );
+    template <typename T> always_inlined T op_or( T lhs, T rhs );
+    template <typename T> always_inlined T op_and( T lhs, T rhs );
+    template <typename T> always_inlined T op_xor( T lhs, T rhs );
+    template <typename T> always_inlined void do_math( uint8_t math, T * pdst, T src );
 
     void op_stos( uint8_t width );
     void op_lods( uint8_t width );
@@ -464,7 +539,7 @@ private:
         return & regs[ _reg ].b;
     } //get_reg_ptr8
 
-    inline uint8_t * get_rm_ptr8()
+    always_inlined uint8_t * get_rm_ptr8()
     {
         if ( _mod < 3 )
             return getmem( effective_address() );
@@ -480,7 +555,7 @@ private:
 
     inline uint64_t get_rm() { return _rex.W ? get_rm64() : ( 0x66 == _prefix.size ) ? get_rm16() : get_rm32(); }
 
-    inline uint8_t get_rm8()
+    always_inlined uint8_t get_rm8()
     {
         if ( _mod < 3 )
             return getui8( effective_address() );
@@ -494,7 +569,7 @@ private:
         return regs[ _rm ].b;
     } //get_rm8
 
-    inline uint16_t get_rm16()
+    always_inlined uint16_t get_rm16()
     {
         if ( _mod < 3 )
             return getui16( effective_address() );
@@ -502,7 +577,7 @@ private:
         return regs[ _rm ].w;
     } //get_rm16
 
-    inline uint32_t get_rm32()
+    always_inlined uint32_t get_rm32()
     {
         if ( _mod < 3 )
             return getui32( effective_address() );
@@ -510,7 +585,7 @@ private:
         return regs[ _rm ].d;
     } //get_rm32
 
-    inline uint64_t get_rm64()
+    always_inlined uint64_t get_rm64()
     {
         if ( _mod < 3 )
             return getui64( effective_address() );
@@ -530,7 +605,7 @@ private:
         return getfloat( effective_address() );
     } //get_rmfloat
 
-    inline void set_rm8( uint8_t val )
+    always_inlined void set_rm8( uint8_t val )
     {
         if ( _mod < 3 )
             setui8( effective_address(), val );
@@ -546,7 +621,7 @@ private:
         }
     } //set_rm8
 
-    inline void set_rm16( uint16_t val )
+    always_inlined void set_rm16( uint16_t val )
     {
         if ( _mod < 3 )
             setui16( effective_address(), val );
@@ -554,7 +629,7 @@ private:
             regs[ _rm ].w = val;
     } //set_rm16
 
-    inline void set_rm32( uint32_t val )
+    always_inlined void set_rm32( uint32_t val )
     {
         if ( _mod < 3 )
             setui32( effective_address(), val );
@@ -601,7 +676,7 @@ private:
             regs[ rcx ].q--;
     } //rep_decrement
 
-    inline void set_rm64( uint64_t val )
+    always_inlined void set_rm64( uint64_t val )
     {
         if ( _mod < 3 )
             setui64( effective_address(), val );
@@ -751,14 +826,14 @@ private:
     const char * rm_string( uint8_t width, bool is_xmm = false );
     const char * register_name( uint8_t reg, uint8_t width = 8, bool is_xmm = false );
 
-    bool check_condition( uint8_t condition );
+    always_inlined bool check_condition( uint8_t condition );
     uint32_t compare_f80_floating( float80_t a, float80_t b );
     template <typename T> inline uint32_t compare_floating( T a, T b );
     bool floating_f80_comparison_true( float80_t a, float80_t b, uint8_t predicate );
     template <typename T> inline bool floating_comparison_true( T a, T b, uint8_t predicate );
     void set_eflags_from_fcc( uint32_t fcc );
 
-    template <typename T> void op_shift( T * pval, uint8_t operation, uint8_t amount );
+    template <typename T> always_inlined void op_shift( T * pval, uint8_t operation, uint8_t amount );
     template <typename T> void op_rol( T * pval, uint8_t amount );
     template <typename T> void op_ror( T * pval, uint8_t amount );
     template <typename T> void op_rcl( T * pval, uint8_t amount );
