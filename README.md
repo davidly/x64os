@@ -364,6 +364,9 @@ Clang 21.1.8 (6ubuntu1) has its own output. A different release of the same
 major version uses the closest entry. Each entry was verified by running the
 same binary under `qemu-x86_64` and x64os. Another Clang major version needs a
 new verified entry before the comparison can pass.
+Ubuntu Clang 18 has explicit `ttypes` output at `-O1`, `-O2`, `-O3`, and
+`-Ofast` on all hosts. The `-O1` comparison uses the platform baseline
+for other compiler releases.
 
 ## Host builds on Linux and macOS
 

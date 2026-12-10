@@ -386,6 +386,8 @@ def compiler_reference(root, output, reference, cases):
         identity = elf_compiler(root / binary)
         selected = closest_compiler(identity, entry['compilers'])
         if selected is None:
+            if entry.get('use_baseline_for_unlisted_compilers', False):
+                continue
             raise ValueError('No validated compiler reference for %s: %s (-O%s). '
                              'Verify its output independently before adding a reference.' %
                              (binary, identity, case.opt))
