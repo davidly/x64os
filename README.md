@@ -352,9 +352,8 @@ can still cause baseline differences, which the runner reports separately from
 execution failures. Watcom's terminal test is skipped outside an interactive
 terminal.
 
-A few 64-bit Clang tests (`ttypes` at `-O2`, `-O3`, `-Ofast`, and `td` at
-`-Ofast`) print results that depend on undefined behavior or fast-math code
-generation, so their output varies by Clang release. The runner reads each
+Some Clang builds of `ttypes`, `td`, and `tf` print results that depend on
+undefined behavior or fast-math code generation. The runner reads each
 guest ELF's `.comment` and overlays the matching verified output from
 `baseline_compilers.json.gz`; it does not query the host compiler or select by
 host OS. A null output shares the platform baseline: Homebrew Clang 17.0.3 for
@@ -365,8 +364,11 @@ major version uses the closest entry. Each entry was verified by running the
 same binary under `qemu-x86_64` and x64os. Another Clang major version needs a
 new verified entry before the comparison can pass.
 Ubuntu Clang 18 has explicit `ttypes` output at `-O1`, `-O2`, `-O3`, and
-`-Ofast` on all hosts. The `-O1` comparison uses the platform baseline
-for other compiler releases.
+`-Ofast` on all hosts. The x64OS manifest also has verified references for
+Ubuntu Clang 14.0.0 and Windows Clang 22.1.3. The x32OS runner loads
+`baseline32_compilers.json.gz` for the `ttypes` and `tf` cases verified with
+these toolchains under `qemu-i386` and x32os. Cases marked for fallback use
+the platform baseline when their compiler has no matching entry.
 
 ## Host builds on Linux and macOS
 

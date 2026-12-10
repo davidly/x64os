@@ -1414,6 +1414,7 @@
           "path": "runall32_test.txt",
           "baseline": "baseline_runall32_test.txt",
           "linux_baseline": "baseline_runall32_test_linux.txt.gz",
+          "compiler_references": "baseline32_compilers.json.gz",
           "suites": [
             "c",
             "assembly",
