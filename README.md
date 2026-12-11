@@ -24,7 +24,7 @@ Files:
   * x64.cxx + x64.hxx: AMD64 and 32-bit x86 emulation
   * *.hxx: support functionality
   * x87.hxx and f80_double.h: x87 emulation helpers written by ChatGPT 5.2.
-  * m.bat, mr.bat, m32.bat m32r.bat: builds x64os and x32os for release and debug using msvc on Windows
+  * On Windows, `m.bat` builds the debug emulator and `mr.bat` builds release. Both default to `x64os.exe`. Pass `x32os` or use `m32.bat` / `m32r.bat` to build `x32os.exe`. The scripts prefer Clang or MinGW-w64 GCC and fall back to MSVC.
   * mg.bat, mgr.bat, m32g.bat m32gr.bat: builds x64os and x32os for release and debug using gcc on Windows
   * m.sh, mr.sh: builds debug/release x64os on Linux or macOS; pass `x32os` to build x32os
   
