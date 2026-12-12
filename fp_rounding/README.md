@@ -3,7 +3,7 @@
 This folder measures how x86 implementations round floating-point results and set exception flags. It runs the same
 908 cases on each implementation and compares every result with a reference computed from the Intel SDM rules using
 exact rational arithmetic. Implementations covered so far: x64os, x32os, QEMU and Windows Prism. Results from Intel
-hardware and Rosetta 2 are still needed: see "Adding results from a Mac" below.
+hardware and Rosetta 2 are still needed: see "Adding results from other machines" below.
 
 The cases cover:
 - SSE add/sub/mul/div/sqrt (double and float) under each MXCSR rounding mode, with FTZ and DAZ.
@@ -35,52 +35,69 @@ The reference follows these rules:
 
 If Intel hardware disagrees with expected.txt anywhere, the hardware is right: fix gen.py and regenerate.
 
-## Adding results from a Mac
+## Adding results from other machines
 
-You need Python 3 and Xcode's clang. The x64os and x32os runs also need the x86 Linux cross toolchains in
-toolchains/; `tests/x86_toolchain.py` says where it looks for them. If the toolchains can't be built on a machine,
-copy build/probe64.elf and build/probe32.elf from a machine where they can: they are static Linux binaries.
+Two machines still need to add results. Each needs:
+- Python 3.
+- A C++ compiler: Xcode's clang on macOS, LLVM clang++ with the Windows SDK on Windows, g++ on Linux.
+- The x86 Linux cross toolchains in toolchains/, for the x64os and x32os runs. `tests/x86_toolchain.py` says where
+  it looks for them.
+
+On x86 Linux the cross toolchains aren't needed: the static probe built with the host's g++ is also the ELF that
+x64os and x32os run. Anywhere else without the toolchains, copy build/probe64.elf and build/probe32.elf from a
+machine that has them. They are static Linux binaries.
+
+macOS and Linux:
 
 ```sh
 git pull
-./mr.sh x64os && ./mr.sh x32os        # release builds of the emulators in the checkout's root
-python3 fp_rounding/run.py build      # build/probe64.elf, build/probe32.elf, build/probe_native64
-python3 fp_rounding/run.py list       # what this host can run, and the result file each run writes
+./mr.sh x64os && ./mr.sh x32os          # release builds of the emulators in the checkout's root
+python3 fp_rounding/run.py build        # build/probe64.elf, probe32.elf, probe_native64 (and probe_native32)
+python3 fp_rounding/run.py list         # what this host can run, and the result file each run writes
 python3 fp_rounding/run.py run native64
+python3 fp_rounding/run.py run native32 # Linux only; needs g++ -m32 (gcc-multilib)
 python3 fp_rounding/run.py run x64os
 python3 fp_rounding/run.py run x32os
-python3 fp_rounding/compare.py        # summary in the terminal
+python3 fp_rounding/run.py run qemu64   # optional, if qemu-user is installed
+python3 fp_rounding/compare.py          # summary in the terminal
 python3 fp_rounding/compare.py --write  # regenerate RESULTS.md
 ```
+
+Windows: run the same commands with `.\mr.bat x64os`, `.\mr.bat x32os` and `py -3` in place of `python3`.
 
 Then commit the new results/*.txt files and RESULTS.md, and push.
 
 What each machine adds:
-- **Intel Mac.** `native64` writes `results/intel-macos.txt`, the hardware ground truth. It should match expected.txt
-  in every value and flag; investigate any difference before trusting the other columns. Add the CPU model with
-  `--name intel-<model>` if you like. `x64os` writes `results/x64os-macos-x64.txt`. On an x86 host x64os computes
-  x87 math with the host's native 80-bit long double (`NATIVE_X87_LONG_DOUBLE` in x64.hxx), a different path from
-  the Arm hosts.
-- **Apple silicon Mac.** `native64` runs the probe under Rosetta 2 and writes `results/rosetta-macos.txt`. That
-  probe is a Mach-O binary built with `clang++ -arch x86_64`. `x64os` writes `results/x64os-macos-arm64.txt`,
-  which uses the software 80-bit x87 in x87.hxx.
+- **Intel machine running Windows and Linux.** This is the hardware ground truth.
+  - `native64` and `native32` write `intel64-windows`/`intel86-windows` on Windows, or `intel64-linux`/`intel86-linux`
+    on Linux. They should match expected.txt in every value and flag; investigate any difference before trusting the
+    other columns. If hardware and expected.txt disagree, the hardware is right: fix gen.py.
+  - `x64os` and `x32os` write `x64os-windows-x64` and so on.
+  - The two operating systems test different x64os code. On Linux, g++ builds x64os with native 80-bit long double
+    x87 math (`NATIVE_X87_LONG_DOUBLE` in x64.hxx). On Windows, clang with the MSVC target has 64-bit long double, so
+    x64os uses the software x87 in x87.hxx.
+  - Linux under WSL on the same machine works as well as a separate Linux install.
+- **Apple silicon Mac.** `native64` runs the probe under Rosetta 2 and writes `results/rosetta-macos.txt`. That probe
+  is a Mach-O binary built with `clang++ -arch x86_64`. `x64os` writes `results/x64os-macos-arm64.txt`, which uses the
+  software x87. macOS can't run 32-bit x86 code, so the Mac has no `native32` result; the x32os results still come
+  from the emulator. QEMU's user mode doesn't exist on macOS.
 
-macOS can't run 32-bit x86 code, so there is no `native32` result on a Mac. The x32os results still come from the
-emulator. QEMU's user mode doesn't exist on macOS; the QEMU results here came from Linux.
+Add `--name NAME` to `run` to record more detail, for example the CPU model.
 
 To look at one implementation's mismatches, or at where two implementations differ:
 
 ```sh
 python3 fp_rounding/compare.py --detail rosetta-macos --values          # wrong values only
 python3 fp_rounding/compare.py --detail rosetta-macos --kind x87        # values and flags for one kind
-python3 fp_rounding/compare.py --diff intel-macos rosetta-macos
+python3 fp_rounding/compare.py --diff intel64-linux rosetta-macos
 ```
 
-Questions worth answering with the Mac results:
-- Does Rosetta compute x87 at the full 64-bit precision, honour precision control, and set the x87 exception flags
-  and C1? Prism doesn't do any of these.
+Questions the new results should answer:
+- Does Intel hardware match expected.txt exactly?
+- Does Rosetta compute x87 at the full 64-bit precision, honour precision control, and set the x87 exception flags and
+  C1? Prism does none of these.
 - Does Rosetta follow x86 FTZ, DAZ, tininess and default-NaN rules in SSE? Prism x86 uses Arm's rules instead.
-- Does every x64os column still show zero wrong values on real x86 hardware and under Rosetta?
+- Do all the x64os columns still show zero wrong values on real x86 hardware and on the Mac?
 
 ## Findings so far (2026-12-12)
 

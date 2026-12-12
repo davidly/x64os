@@ -47,13 +47,25 @@ def host_arch():
 HOST = {'Darwin': 'macos', 'Windows': 'windows', 'Linux': 'linux'}.get(SYSTEM, SYSTEM.lower()) + '-' + host_arch()
 
 
+def cpu_vendor():
+    """Returns intel, amd or x86 for the CPU that runs x86 code natively."""
+    text = os.environ.get('PROCESSOR_IDENTIFIER', '')
+    if SYSTEM == 'Linux':
+        try:
+            text = open('/proc/cpuinfo').read(4000)
+        except OSError:
+            pass
+    return 'intel' if 'GenuineIntel' in text else 'amd' if 'AuthenticAMD' in text else 'x86'
+
+
 def native_name(bits):
+    """Names the result of running the probe directly: hardware, Rosetta 2 or Prism."""
     arch = host_arch()
     if SYSTEM == 'Darwin':
         return 'rosetta-macos' if arch == 'arm64' else 'intel-macos'
-    if os.name == 'nt' and arch == 'arm64':
-        return 'prism%d' % (64 if bits == 64 else 86)
-    return 'native%d-%s' % (bits, HOST)
+    if arch == 'arm64':
+        return 'prism%d' % (64 if bits == 64 else 86) if os.name == 'nt' else 'native%d-%s' % (bits, HOST)
+    return '%s%d-%s' % (cpu_vendor(), bits, 'windows' if os.name == 'nt' else SYSTEM.lower())
 
 
 def run(cmd, **kw):
@@ -89,6 +101,11 @@ def build():
         out = BUILD/('probe_native%d%s' % (bits, EXE))
         if run([*cc, '-O1', '-I', HERE, src, '-o', out]).returncode == 0:
             built.append(out)
+            # On x86 Linux the static native probe is also the ELF that x64os and x32os run.
+            elf = BUILD/('probe%d.elf' % bits)
+            if SYSTEM == 'Linux' and not elf.exists():
+                shutil.copy(out, elf)
+                built.append(elf)
         else:
             print('could not build', out.name)
     print('built:', ', '.join(p.name for p in built) or 'nothing')
