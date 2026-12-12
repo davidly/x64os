@@ -437,7 +437,8 @@ number of programs and the seed. `tests/fast_tier_fuzz.cxx` describes how to rep
 the same programs on big-endian hosts.
 
 `tests/test_x86_nan.py` checks that SSE and x87 add, subtract, multiply, and divide
-turn signaling NaNs into quiet ones and keep their sign and payload. For nested
+turn signaling NaNs into quiet ones, keep their sign and payload, and choose the
+operand that Intel documents when both are NaNs (SSE and x87 differ). For nested
 binaries, set `X86_NAN_COMMAND_32` or `X86_NAN_COMMAND_64` as described below.
 
 `tests/test_x86_rounding.py` checks x87 FRNDINT and SSE float/double-to-integer

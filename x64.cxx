@@ -3911,42 +3911,6 @@ double set_double_sign( double d, bool sign )
         ext80::control_word_ref() = cw;
     } //set_x87_control_word
 
-    static float80_t quiet_f80_nan( float80_t x ) // see quiet_nan()
-    {
-        x.get_bytes()[ 7 ] |= 0x40; // bit 62. Bit 63 is the explicit integer bit
-        return x;
-    } //quiet_f80_nan
-
-    float80_t x64::handle_f80_math_nan( float80_t a, float80_t b )
-    {
-        ext80 ea = ext80::from_bytes_le( a.get_bytes() );
-        ext80 eb = ext80::from_bytes_le( b.get_bytes() );
-
-        if ( ea.is_nan() )
-        {
-            if ( eb.is_nan() )
-            {
-                float80_t r;
-                if ( ea.signbit() && eb.signbit() )
-                {
-                    double_to_ieee80( -MY_NAN, r.get_bytes() );
-                    return r;
-                }
-                if ( mode32 )    // an interesting difference between 32 and 64 bit when doing x87 math
-                {
-                    double_to_ieee80( MY_NAN, r.get_bytes() );
-                    return r;
-                }
-                return quiet_f80_nan( a );
-            }
-            else
-                return quiet_f80_nan( a );
-        }
-
-        assert( eb.is_nan() );
-        return quiet_f80_nan( b );
-    } //handle_f80_math_nan
-
     inline float80_t ext80_to_float80_t( ext80 er )
     {
         float80_t r;
@@ -3955,6 +3919,74 @@ double set_double_sign( double d, bool sign )
     } //ext80_to_float80_t
 
 #endif //NATIVE_X87_LONG_DOUBLE
+
+// These work on the bytes of x87 values because hosts differ in what they do to NaNs in floating point registers
+
+static float80_t f80_from_parts( bool sign, uint64_t significand )
+{
+    float80_t r = f80_from_d( 0.0 );
+    uint8_t * p = r.get_bytes();
+    for ( int i = 0; i < 8; i++ )
+        p[ i ] = (uint8_t) ( significand >> ( 8 * i ) );
+    p[ 8 ] = 0xff;
+    p[ 9 ] = sign ? 0xff : 0x7f;
+    return r;
+} //f80_from_parts
+
+static uint64_t f80_significand( float80_t & x )
+{
+    uint64_t significand = 0;
+    for ( int i = 0; i < 8; i++ )
+        significand |= ( (uint64_t) x.get_bytes()[ i ] ) << ( 8 * i );
+    return significand;
+} //f80_significand
+
+static float80_t handle_f80_math_nan( float80_t a, float80_t b ) // at least one is a NaN
+{
+    // x87 rules, from table 4-7 in volume 1 of the Intel SDM. sse is different; see handle_math_nan.
+    // With two NaNs, a quiet one is chosen over a signaling one, then the larger significand, then the positive one.
+
+    const uint64_t quiet_bit = 0x4000000000000000;
+    uint64_t siga = f80_significand( a );
+    uint64_t sigb = f80_significand( b );
+    bool signa = ( 0 != ( a.get_bytes()[ 9 ] & 0x80 ) );
+    bool signb = ( 0 != ( b.get_bytes()[ 9 ] & 0x80 ) );
+    bool nana = ( 0xff == a.get_bytes()[ 8 ] && 0x7f == ( a.get_bytes()[ 9 ] & 0x7f ) && 0 != ( siga << 1 ) );
+    bool nanb = ( 0xff == b.get_bytes()[ 8 ] && 0x7f == ( b.get_bytes()[ 9 ] & 0x7f ) && 0 != ( sigb << 1 ) );
+    bool use_a = nana;
+
+    if ( nana && nanb )
+    {
+        if ( siga != sigb )
+            use_a = ( siga > sigb ); // the quiet bit is the highest one that can differ, so this covers the first two rules
+        else
+            use_a = !signa;
+    }
+
+    return use_a ? f80_from_parts( signa, siga | quiet_bit ) : f80_from_parts( signb, sigb | quiet_bit );
+} //handle_f80_math_nan
+
+// Memory operands of x87 math. Unlike fld, a signaling NaN isn't made quiet before the operation chooses between two NaNs.
+
+static float80_t f80_from_m32( uint32_t x )
+{
+    if ( 0x7f800000 == ( x & 0x7f800000 ) && 0 != ( x & 0x007fffff ) )
+        return f80_from_parts( 0 != ( x >> 31 ), 0x8000000000000000 | ( ( (uint64_t) ( x & 0x007fffff ) ) << 40 ) );
+
+    float f;
+    memcpy( &f, &x, sizeof( f ) );
+    return f80_from_f( f );
+} //f80_from_m32
+
+static float80_t f80_from_m64( uint64_t x )
+{
+    if ( 0x7ff0000000000000 == ( x & 0x7ff0000000000000 ) && 0 != ( x & 0x000fffffffffffff ) )
+        return f80_from_parts( 0 != ( x >> 63 ), 0x8000000000000000 | ( ( x & 0x000fffffffffffff ) << 11 ) );
+
+    double d;
+    memcpy( &d, &x, sizeof( d ) );
+    return f80_from_d( d );
+} //f80_from_m64
 
 double float_to_double( float f ) // platforms including RISC-V 64 don't have the notion of -nan. They convert a float 0xffc00000 (-nan) to 0x7ff8000000000000 (nan).
 {
@@ -3996,33 +4028,21 @@ static double quiet_nan( double d )
     return d;
 } //quiet_nan
 
-#if NATIVE_X87_LONG_DOUBLE
-static long double quiet_nan( long double ld )
-{
-    ( (uint8_t *) &ld )[ 7 ] |= 0x40; // bit 62. Bit 63 is the explicit integer bit
-    return ld;
-} //quiet_nan
-#endif
-
-template <typename T> T x64::handle_math_nan( T a, T b, bool x87 )
+template <typename T> T x64::handle_math_nan( T a, T b ) // sse returns the first operand if it's a NaN
 {
     if ( my_isnan( a ) )
-    {
-        if ( x87 && my_isnan( b ) ) // sse always returns the first operand if it's a NaN
-        {
-            if ( signbit( a ) && signbit( b ) )
-                return (T) -MY_NAN;
-            if ( mode32 )    // an interesting difference between 32 and 64 bit when math on an x87 (but not sse2)
-                return (T) MY_NAN;
-            return quiet_nan( a );
-        }
-        else
-            return quiet_nan( a );
-    }
+        return quiet_nan( a );
 
     assert( my_isnan( b ) );
     return quiet_nan( b );
 } //handle_math_nan
+
+#if NATIVE_X87_LONG_DOUBLE
+long double x64::handle_math_nan( long double a, long double b )
+{
+    return handle_f80_math_nan( f80_from_ld( a ), f80_from_ld( b ) ).getld();
+} //handle_math_nan
+#endif
 
 float80_t do_f80_chs( float80_t x ) // change the sign of the number
 {
@@ -4180,7 +4200,7 @@ float80_t do_f80_round( float80_t x, uint16_t rmode )
 float80_t x64::do_f80_add( float80_t a, float80_t b )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fadd( a.getld(), b.getld(), true ) );
+        return f80_from_ld( do_fadd( a.getld(), b.getld() ) );
     #else
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
         ext80 eb = ext80::from_bytes_le( b.get_bytes() );
@@ -4213,7 +4233,7 @@ float80_t x64::do_f80_add( float80_t a, float80_t b )
 float80_t x64::do_f80_sub( float80_t a, float80_t b )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fsub( a.getld(), b.getld(), true ) );
+        return f80_from_ld( do_fsub( a.getld(), b.getld() ) );
     #else
         float80_t r;
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
@@ -4244,7 +4264,7 @@ float80_t x64::do_f80_sub( float80_t a, float80_t b )
 float80_t x64::do_f80_mul( float80_t a, float80_t b )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fmul( a.getld(), b.getld(), true ) );
+        return f80_from_ld( do_fmul( a.getld(), b.getld() ) );
     #else
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
         ext80 eb = ext80::from_bytes_le( b.get_bytes() );
@@ -4285,7 +4305,7 @@ float80_t x64::do_f80_mul( float80_t a, float80_t b )
 float80_t x64::do_f80_div( float80_t a, float80_t b )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fdiv( a.getld(), b.getld(), true ) );
+        return f80_from_ld( do_fdiv( a.getld(), b.getld() ) );
     #else
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
         ext80 eb = ext80::from_bytes_le( b.get_bytes() );
@@ -4329,7 +4349,7 @@ float80_t x64::do_f80_div( float80_t a, float80_t b )
     #endif
 } //do_f80_div
 
-template <typename T> T x64::do_fadd( T a, T b, bool x87 )
+template <typename T> T x64::do_fadd( T a, T b )
 {
     T finite = a + b;
     if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
@@ -4346,7 +4366,7 @@ template <typename T> T x64::do_fadd( T a, T b, bool x87 )
     }
 
     if ( my_isnan( a ) || my_isnan( b ) )
-        return handle_math_nan( a, b, x87 );
+        return handle_math_nan( a, b );
 
     if ( ainf )
         return a;
@@ -4357,7 +4377,7 @@ template <typename T> T x64::do_fadd( T a, T b, bool x87 )
     return a + b;
 } //do_fadd
 
-template <typename T> T x64::do_fsub( T a, T b, bool x87 )
+template <typename T> T x64::do_fsub( T a, T b )
 {
     T finite = a - b;
     if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
@@ -4371,7 +4391,7 @@ template <typename T> T x64::do_fsub( T a, T b, bool x87 )
     }
 
     if ( my_isnan( a ) || my_isnan( b ) )
-        return handle_math_nan( a, b, x87 );
+        return handle_math_nan( a, b );
 
     T result = a - b;
     if ( my_isnan( result ) ) // never return -NAN
@@ -4380,14 +4400,14 @@ template <typename T> T x64::do_fsub( T a, T b, bool x87 )
     return result;
 } //do_fsub
 
-template <typename T> T x64::do_fmul( T a, T b, bool x87 )
+template <typename T> T x64::do_fmul( T a, T b )
 {
     T finite = a * b;
     if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
         return finite;
 
     if ( my_isnan( a ) || my_isnan( b ) )
-        return handle_math_nan( a, b, x87 );
+        return handle_math_nan( a, b );
 
     bool ainf = isinf( a );
     bool binf = isinf( b );
@@ -4406,14 +4426,14 @@ template <typename T> T x64::do_fmul( T a, T b, bool x87 )
     return a * b;
 } //do_fmul
 
-template <typename T> T x64::do_fdiv( T a, T b, bool x87 )
+template <typename T> T x64::do_fdiv( T a, T b )
 {
     T finite = a / b;
     if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
         return finite;
 
     if ( my_isnan( a ) || my_isnan( b ) )
-        return handle_math_nan( a, b, x87 );
+        return handle_math_nan( a, b );
 
     bool ainf = isinf( a );
     bool binf = isinf( b );
@@ -9811,21 +9831,21 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fadd m32fp
-                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
+                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
                     else if ( 1 == _reg ) // fmul m32fp
-                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
+                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
                     else if ( 2 == _reg ) // fcom m32fp
                         set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
                     else if ( 3 == _reg ) // fcomp m32fp
                         set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_f( get_rmfloat() ) ) );
                     else if ( 4 == _reg ) // fsub m32fp
-                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
+                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
                     else if ( 5 == _reg ) // fsubr m32fp
-                        poke_fp( 0, do_f80_sub( f80_from_f( get_rmfloat() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_sub( f80_from_m32( get_rm32() ), peek_fp( 0 ) ) );
                     else if ( 6 == _reg ) // fdiv m32fp
-                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
+                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
                     else if ( 7 == _reg ) // fdivr m32fp
-                        poke_fp( 0, do_f80_div( f80_from_f( get_rmfloat() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_div( f80_from_m32( get_rm32() ), peek_fp( 0 ) ) );
                     else
                         unhandled();
                 }
@@ -10137,21 +10157,21 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fadd m64fp
-                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
+                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
                     else if ( 1 == _reg ) // fmul m64fp
-                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
+                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
                     else if ( 2 == _reg ) // fcom m64fp
                         set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
                     else if ( 3 == _reg ) // fcomp m64fp
                         set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_d( get_rmdouble() ) ) );
                     else if ( 4 == _reg ) // fsub m64fp
-                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
+                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
                     else if ( 5 == _reg ) // fsubr m64fp
-                        poke_fp( 0, do_f80_sub( f80_from_d( get_rmdouble() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_sub( f80_from_m64( get_rm64() ), peek_fp( 0 ) ) );
                     else if ( 6 == _reg ) // fdiv m64fp
-                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
+                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
                     else if ( 7 == _reg ) // fdivr m64fp
-                        poke_fp( 0, do_f80_div( f80_from_d( get_rmdouble() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_div( f80_from_m64( get_rm64() ), peek_fp( 0 ) ) );
                     else
                         unhandled();
                 }

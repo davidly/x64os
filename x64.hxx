@@ -856,15 +856,15 @@ private:
     float80_t peek_fp( uint8_t offset );
     void poke_fp( uint8_t offset, float80_t f80 );
 
-    // all of these math do_ and handle_ functions must be members because of differences between 32 and 64 bit nan handling for x87 instructions
+    template <typename T> T handle_math_nan( T a, T b );
+    #if NATIVE_X87_LONG_DOUBLE
+        long double handle_math_nan( long double a, long double b ); // x87 chooses between two NaNs differently than sse
+    #endif
+    template <typename T> T do_fadd( T a, T b );
+    template <typename T> T do_fsub( T a, T b );
+    template <typename T> T do_fmul( T a, T b );
+    template <typename T> T do_fdiv( T a, T b );
 
-    template <typename T> T handle_math_nan( T a, T b, bool x87 = false );
-    template <typename T> T do_fadd( T a, T b, bool x87 = false );
-    template <typename T> T do_fsub( T a, T b, bool x87 = false );
-    template <typename T> T do_fmul( T a, T b, bool x87 = false );
-    template <typename T> T do_fdiv( T a, T b, bool x87 = false );
-
-    float80_t handle_f80_math_nan( float80_t a, float80_t b );
     float80_t do_f80_add( float80_t a, float80_t b );
     float80_t do_f80_sub( float80_t a, float80_t b );
     float80_t do_f80_mul( float80_t a, float80_t b );
