@@ -430,6 +430,12 @@ available. To test a nested build, set `X32_SYSCALL_COMMAND` to a JSON argv arra
 with absolute paths for the outer emulator and its `bin/x32os` guest (plus their
 arguments). This exercises big-endian hosts directly, without changing baselines.
 
+`tests/test_fast_tier.py` runs random x64 and x32 programs through the fast
+instruction loop and the original switch, and requires identical registers, flags,
+memory, and instruction counts. `FAST_TIER_PROGRAMS` and `FAST_TIER_SEED` change the
+number of programs and the seed. `tests/fast_tier_fuzz.cxx` describes how to replay
+the same programs on big-endian hosts.
+
 `tests/test_x86_rounding.py` checks x87 FRNDINT and SSE float/double-to-integer
 conversions in all four rounding modes, with independent x87 and MXCSR settings.
 Vectors cover ties to even, signed zero, 80-bit precision, subnormals, and infinity;

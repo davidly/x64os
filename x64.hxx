@@ -157,6 +157,14 @@ typedef struct float80_t // 10-byte x87 floating point register
         };
 } float80_t;
 
+// The fast tier of the interpreter is for release builds. See the comment in x64.cxx
+
+#if defined( NDEBUG ) && !defined( X64_NO_FAST_TIER )
+    #define X64_FAST_TIER 1
+    struct lazy_flags;
+    struct fast_rm;
+#endif
+
 struct x64
 {
     static const size_t rax =  0;
@@ -931,6 +939,49 @@ private:
             return 0xffffffff & a;
         return a;
     } //lower32_address
+
+    #ifdef X64_FAST_TIER
+        static uint64_t lazy_rflags( uint32_t kind, uint32_t sh, uint64_t a, uint64_t b, uint64_t flags );
+        always_inlined void settle_flags( lazy_flags & lf );
+        always_inlined bool lazy_carry( lazy_flags & lf );
+        always_inlined bool lazy_condition( lazy_flags & lf, uint8_t condition );
+
+        template <typename T> always_inlined T fast_get( uint32_t r );
+        always_inlined void fast_set( uint32_t r, uint16_t val );
+        always_inlined void fast_set( uint32_t r, uint32_t val );
+        always_inlined void fast_set( uint32_t r, uint64_t val );
+        always_inlined uint8_t * fast_reg8( uint32_t r, uint32_t rex );
+
+        template <bool m32> always_inlined uint64_t fast_ea( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes );
+        template <bool m32> always_inlined fast_rm fast_decode( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes );
+        template <bool m32> always_inlined uint8_t * fast_decode8( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes );
+        template <typename T> always_inlined T fast_read( const fast_rm & rm );
+        template <typename T> always_inlined void fast_write( const fast_rm & rm, T val );
+        template <bool m32> always_inlined vec16_t fast_read_xmm( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes );
+        template <bool m32> always_inlined void fast_write_xmm( uint8_t * & ip, uint32_t modrm, uint32_t rex );
+        template <bool m32> always_inlined uint64_t fast_read_xmm64( uint8_t * & ip, uint32_t modrm, uint32_t rex );
+        template <bool m32> always_inlined uint32_t fast_read_xmm32( uint8_t * & ip, uint32_t modrm, uint32_t rex );
+        template <bool m32> always_inlined void fast_push( uint64_t val );
+        template <bool m32> always_inlined uint64_t fast_pop();
+
+        template <typename T> always_inlined T fast_math( lazy_flags & lf, uint32_t math, T a, T b );
+        template <typename T, bool m32> always_inlined void fast_math_rm_r( uint8_t * & ip, uint32_t rex, lazy_flags & lf, uint32_t math );
+        template <typename T, bool m32> always_inlined void fast_math_r_rm( uint8_t * & ip, uint32_t rex, lazy_flags & lf, uint32_t math );
+        template <typename T> always_inlined void fast_math_a_imm( uint8_t * & ip, lazy_flags & lf, uint32_t math );
+        template <typename T, bool m32, bool imm8> always_inlined void fast_math_rm_imm( uint8_t * & ip, uint32_t rex, lazy_flags & lf );
+        template <typename T, bool m32> always_inlined void fast_test_rm_r( uint8_t * & ip, uint32_t rex, lazy_flags & lf );
+        template <typename T, bool m32> always_inlined void fast_mov_rm_r( uint8_t * & ip, uint32_t rex );
+        template <typename T, bool m32> always_inlined void fast_mov_r_rm( uint8_t * & ip, uint32_t rex );
+        template <typename T> always_inlined T fast_shift_value( lazy_flags & lf, uint32_t operation, T val, uint32_t shift );
+        template <typename T, bool m32, int source> always_inlined bool fast_shift_rm( uint8_t * & ip, uint32_t rex, lazy_flags & lf );
+        template <typename T> always_inlined void fast_incdec( lazy_flags & lf, const fast_rm & rm, bool dec );
+        template <typename T, bool m32> always_inlined bool fast_f7( uint8_t * & ip, uint32_t rex, lazy_flags & lf );
+        always_inlined uint32_t fast_imul( lazy_flags & lf, uint32_t a, uint32_t b );
+        always_inlined uint64_t fast_imul( lazy_flags & lf, uint64_t a, uint64_t b );
+        template <typename T> always_inlined void fast_ucomi( lazy_flags & lf, T a, T b );
+
+        template <bool m32> uint64_t run_fast();
+    #endif
 
     void force_trace_xregs();
     void force_trace_xreg( uint32_t i );

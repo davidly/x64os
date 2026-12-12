@@ -3021,11 +3021,6 @@ template <typename T> T gen_bitmask( T n )
     return ( ~ (T) 0 ) >> ( ( 8 * sizeof( T ) ) - n );
 } //gen_bitmask
 
-template <typename T> T top2bits( T x )
-{
-    return ( 3 & ( x >> ( 6 + ( sizeof( T ) - 1 ) * 8 ) ) );
-} //top2bits
-
 void x64::op_stos( uint8_t width )
 {
     uint64_t address = mode32 ? ( 0x67 == _prefix.address_size ? regs[ rdi ].w : regs[ rdi ].d )
@@ -3241,21 +3236,21 @@ template <typename T> T x64::op_add( T a, T b, bool carry )
 template <typename T> T x64::op_xor( T a, T b )
 {
     a ^= b;
-    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | psz_flags( a ); // A is undefined. clear it like QEMU does
     return a;
 } //op_xor
 
 template <typename T> T x64::op_and( T a, T b )
 {
     a &= b;
-    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | psz_flags( a ); // A is undefined. clear it like QEMU does
     return a;
 } //op_and
 
 template <typename T> T x64::op_or( T a, T b )
 {
     a |= b;
-    rflags = ( rflags & ~(uint64_t) 0x8c5 ) | psz_flags( a );
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | psz_flags( a ); // A is undefined. clear it like QEMU does
     return a;
 } //op_or
 
@@ -3409,21 +3404,19 @@ template <typename T> void x64::op_rcr( T * pval, uint8_t shift )
     setflag_c( new_cf );
 } //op_rcr
 
+// For shl, shr, and sar O is only defined for shifts of 1 and A is never defined. Do what QEMU does: O is based on
+// shifting just the last bit and A is cleared.
+
 template <typename T> void x64::op_sal( T * pval, uint8_t shift ) // aka shl
 {
     assert( 0 != shift );
-    T original = *pval;
-    if ( 1 == shift )
-        setflag_o( 3 == top2bits( original ) );
-
     const size_t bitWidth = sizeof ( T ) * 8;
+    T last = ( shift <= bitWidth ) ? (T) ( *pval << ( shift - 1 ) ) : 0; // the value prior to shifting the last bit
+    T result = (T) ( last << 1 );
     if ( shift <= bitWidth )
-    {
-        T mask = (T) 1 << ( bitWidth - shift );
-        setflag_c( 0 != ( original & mask) );
-    }
-
-    T result = ( shift < bitWidth ) ? (T) ( original << shift ) : 0;
+        setflag_c( highest_bit( last ) );
+    setflag_o( highest_bit( last ) != highest_bit( result ) );
+    setflag_a( false );
     *pval = result;
     set_PSZ( result );
 } //op_sal
@@ -3431,19 +3424,13 @@ template <typename T> void x64::op_sal( T * pval, uint8_t shift ) // aka shl
 template <typename T> void x64::op_shr( T * pval, uint8_t shift )
 {
     assert( 0 != shift );
-    T original = *pval;
-    if ( 1 == shift )
-        setflag_o( highest_bit( original ) );
     const size_t bitWidth = sizeof ( T ) * 8;
-    T result;
+    T last = ( shift <= bitWidth ) ? (T) ( *pval >> ( shift - 1 ) ) : 0;
+    T result = last >> 1;
     if ( shift <= bitWidth )
-    {
-        result = original >> ( shift - 1 );
-        setflag_c( 0 != ( result & 1 ) );
-        result >>= 1;
-    }
-    else
-        result = 0;
+        setflag_c( 0 != ( last & 1 ) );
+    setflag_o( highest_bit( last ) );
+    setflag_a( false );
     *pval = result;
     set_PSZ( result );
 } //op_shr
@@ -3453,8 +3440,6 @@ template <typename T> void x64::op_sar( T * pval, uint8_t shift )
     assert( 0 != shift );
     using ST = std::make_signed_t<T>;
     ST original = *pval;
-    if ( 1 == shift )
-        setflag_o( false );
     const size_t bitWidth = sizeof ( T ) * 8;
     ST result;
     if ( shift <= bitWidth )
@@ -3468,6 +3453,8 @@ template <typename T> void x64::op_sar( T * pval, uint8_t shift )
         setflag_c( original < 0 );
         result = ( original < 0 ) ? (ST) -1 : 0;
     }
+    setflag_o( false );
+    setflag_a( false );
     *pval = result;
     set_PSZ( result );
 } //op_sar
@@ -4310,6 +4297,10 @@ float80_t x64::do_f80_div( float80_t a, float80_t b )
 
 template <typename T> T x64::do_fadd( T a, T b, bool x87 )
 {
+    T finite = a + b;
+    if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
+        return finite;
+
     bool ainf = isinf( a );
     bool binf = isinf( b );
 
@@ -4334,6 +4325,10 @@ template <typename T> T x64::do_fadd( T a, T b, bool x87 )
 
 template <typename T> T x64::do_fsub( T a, T b, bool x87 )
 {
+    T finite = a - b;
+    if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
+        return finite;
+
     if ( isinf( a ) && isinf( b ) )
     {
         if ( signbit( a ) != signbit( b ) )
@@ -4353,6 +4348,10 @@ template <typename T> T x64::do_fsub( T a, T b, bool x87 )
 
 template <typename T> T x64::do_fmul( T a, T b, bool x87 )
 {
+    T finite = a * b;
+    if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
+        return finite;
+
     if ( my_isnan( a ) || my_isnan( b ) )
         return handle_math_nan( a, b, x87 );
 
@@ -4375,6 +4374,10 @@ template <typename T> T x64::do_fmul( T a, T b, bool x87 )
 
 template <typename T> T x64::do_fdiv( T a, T b, bool x87 )
 {
+    T finite = a / b;
+    if ( isfinite( finite ) ) // the common case. None of the special cases below apply.
+        return finite;
+
     if ( my_isnan( a ) || my_isnan( b ) )
         return handle_math_nan( a, b, x87 );
 
@@ -4570,6 +4573,1325 @@ void x64::set_eflags_from_fcc( uint32_t fcc )
     setflag_c( false );
 } //set_eflags_from_fcc
 
+#ifdef X64_FAST_TIER
+
+/*
+    The fast tier: a compact interpreter loop for the instructions that dominate most apps. It's purely an optimization.
+
+    run() calls run_fast(), which executes instructions until it reaches one it doesn't implement. It then stores rip and
+    rflags and returns so run() can execute that one instruction (and report it if it's invalid), after which the fast tier resumes.
+    Only run() handles tracing, ending emulation, and syscalls, so g_State can't change while the fast tier is running.
+
+    It's faster than the main loop for these reasons:
+        * rip lives in a host register as a host pointer. In the main loop each instruction waits on prior stores to the rip member.
+        * Arithmetic flags are lazy. Most are overwritten before they're read, so just remember the operands. See lazy_flags.
+        * Operand width is resolved by the switch because REX.W is folded into the opcode.
+        * Instructions are decoded into locals instead of the _rm, _reg, _mod, _sib*, _rex, and _prefix members.
+
+    There is nothing here that isn't also in run(). To add an instruction, implement it there first. Build with -DX64_NO_FAST_TIER
+    to check whether the fast tier is responsible for a bug. Debug builds don't use it, so they validate memory references and
+    the stack for every instruction.
+*/
+
+// Guest memory and immediate values are little-endian and may be unaligned
+
+#ifdef TARGET_BIG_ENDIAN
+    static always_inlined uint8_t guest_endian( uint8_t x ) { return x; }
+    static always_inlined uint16_t guest_endian( uint16_t x ) { return flip_endian16( x ); }
+    static always_inlined uint32_t guest_endian( uint32_t x ) { return flip_endian32( x ); }
+    static always_inlined uint64_t guest_endian( uint64_t x ) { return flip_endian64( x ); }
+#else
+    template <typename T> static always_inlined T guest_endian( T x ) { return x; }
+#endif
+
+template <typename T> static always_inlined T ld( const uint8_t * p ) { T x; memcpy( &x, p, sizeof( x ) ); return guest_endian( x ); }
+template <typename T> static always_inlined void st( uint8_t * p, T x ) { x = guest_endian( x ); memcpy( p, &x, sizeof( x ) ); }
+
+// consume an immediate value from the instruction stream
+
+template <typename T> static always_inlined T fetch( uint8_t * & ip ) { T x = ld<T>( ip ); ip += sizeof( T ); return x; }
+
+// imm32 for 64-bit operands is sign-extended. Other operands have immediates of their own width.
+
+template <typename T> static always_inlined T fetch_imm( uint8_t * & ip ) { return fetch<T>( ip ); }
+template <> always_inlined uint64_t fetch_imm<uint64_t>( uint8_t * & ip ) { return (uint64_t) (int64_t) (int32_t) fetch<uint32_t>( ip ); }
+template <typename T> struct imm_size { static const int value = ( 8 == sizeof( T ) ) ? 4 : (int) sizeof( T ); };
+
+// Operands are shifted left so their sign bit is bit 63. That makes evaluation of every flag but A and P independent of width.
+
+enum lazy_kind
+{
+    lazyNone = 0,   // rflags is current
+    lazySub,        // a - b. Also and/or/xor/test as result - 0, which clears C, O, and A
+    lazyAdd,        // a + b
+    lazyInc,        // a + 1. b is the carry flag, which isn't modified
+    lazyDec,        // a - 1. b is the carry flag, which isn't modified
+    lazyShl,        // a is the value shifted by all but the last bit, b is the result
+    lazyShr,        // ditto, and for sar
+};
+
+struct lazy_flags
+{
+    uint32_t kind;
+    uint32_t sh;    // 64 - operand width in bits
+    uint64_t a;
+    uint64_t b;
+
+    template <typename T> always_inlined void set( lazy_kind k, T a_, T b_ )
+    {
+        kind = k;
+        sh = 64 - 8 * (uint32_t) sizeof( T );
+        a = (uint64_t) a_ << sh;
+        b = (uint64_t) b_ << sh;
+    } //set
+
+    template <typename T> always_inlined void set_incdec( lazy_kind k, T a_, bool carry )
+    {
+        kind = k;
+        sh = 64 - 8 * (uint32_t) sizeof( T );
+        a = (uint64_t) a_ << sh;
+        b = carry;
+    } //set_incdec
+};
+
+not_inlined uint64_t x64::lazy_rflags( uint32_t kind, uint32_t sh, uint64_t a, uint64_t b, uint64_t flags )
+{
+    uint64_t result, c, o, aux;
+
+    switch ( kind )
+    {
+        case lazySub:
+            result = a - b;
+            c = ( a < b );
+            o = ( a ^ b ) & ( a ^ result );
+            aux = a ^ b ^ result;
+            break;
+        case lazyAdd:
+            result = a + b;
+            c = ( result < a );
+            o = ~( a ^ b ) & ( a ^ result );
+            aux = a ^ b ^ result;
+            break;
+        case lazyInc:
+        {
+            uint64_t one = 1ull << sh;
+            result = a + one;
+            c = b;
+            o = ~a & result;
+            aux = a ^ one ^ result;
+            break;
+        }
+        case lazyDec:
+        {
+            uint64_t one = 1ull << sh;
+            result = a - one;
+            c = b;
+            o = a & ~result;
+            aux = a ^ one ^ result;
+            break;
+        }
+        case lazyShl:
+            result = b;
+            c = a >> 63;
+            o = a ^ b;
+            aux = 0;
+            break;
+        case lazyShr:
+            result = b;
+            c = ( a >> sh ) & 1;
+            o = a ^ b;
+            aux = 0;
+            break;
+        default:
+            return flags;
+    }
+
+    return ( flags & ~(uint64_t) 0x8d5 ) | c | parity_flag( result >> sh ) | ( ( aux >> sh ) & 0x10 ) |
+           ( ( 0 == result ) ? 0x40 : 0 ) | ( ( result >> 63 ) << 7 ) | ( ( o >> 63 ) << 11 );
+} //lazy_rflags
+
+// make rflags current
+
+always_inlined void x64::settle_flags( lazy_flags & lf )
+{
+    if ( lazyNone != lf.kind )
+    {
+        rflags = lazy_rflags( lf.kind, lf.sh, lf.a, lf.b, rflags );
+        lf.kind = lazyNone;
+    }
+} //settle_flags
+
+always_inlined bool x64::lazy_carry( lazy_flags & lf )
+{
+    if ( lazySub == lf.kind )
+        return ( lf.a < lf.b );
+    settle_flags( lf );
+    return flag_c();
+} //lazy_carry
+
+always_inlined bool x64::lazy_condition( lazy_flags & lf, uint8_t condition )
+{
+    if ( lazySub != lf.kind )
+    {
+        settle_flags( lf );
+        return check_condition( condition );
+    }
+
+    uint64_t a = lf.a;
+    uint64_t b = lf.b;
+    bool r;
+    switch ( condition >> 1 )
+    {
+        case 0: r = ( 0 != ( ( ( a ^ b ) & ( a ^ ( a - b ) ) ) >> 63 ) ); break;  // o
+        case 1: r = ( a < b ); break;                                             // b
+        case 2: r = ( a == b ); break;                                            // e
+        case 3: r = ( a <= b ); break;                                            // be
+        case 4: r = ( 0 != ( ( a - b ) >> 63 ) ); break;                          // s
+        case 5: r = ( 0 != parity_flag( ( a - b ) >> lf.sh ) ); break;            // p
+        case 6: r = ( (int64_t) a < (int64_t) b ); break;                         // l
+        default: r = ( (int64_t) a <= (int64_t) b ); break;                       // le
+    }
+    return ( r != ( 0 != ( condition & 1 ) ) ); // odd conditions are the inverse of even conditions
+} //lazy_condition
+
+// Registers by width. 32-bit writes clear the upper half of the register. 8-bit registers are handled by fast_reg8.
+
+template <> always_inlined uint16_t x64::fast_get<uint16_t>( uint32_t r ) { return regs[ r ].w; }
+template <> always_inlined uint32_t x64::fast_get<uint32_t>( uint32_t r ) { return regs[ r ].d; }
+template <> always_inlined uint64_t x64::fast_get<uint64_t>( uint32_t r ) { return regs[ r ].q; }
+always_inlined void x64::fast_set( uint32_t r, uint16_t val ) { regs[ r ].w = val; }
+always_inlined void x64::fast_set( uint32_t r, uint32_t val ) { regs[ r ].q = val; }
+always_inlined void x64::fast_set( uint32_t r, uint64_t val ) { regs[ r ].q = val; }
+
+always_inlined uint8_t * x64::fast_reg8( uint32_t r, uint32_t rex )
+{
+    if ( ( 0 == rex ) && ( r >= 4 ) )
+        return & regs[ r & 3 ].h; // ah, ch, dh, bh
+    return & regs[ r ].b;
+} //fast_reg8
+
+static always_inlined uint32_t modrm_reg( uint32_t modrm, uint32_t rex ) { return ( ( modrm >> 3 ) & 7 ) | ( ( rex & 4 ) << 1 ); }
+static always_inlined uint32_t modrm_rm( uint32_t modrm, uint32_t rex ) { return ( modrm & 7 ) | ( ( rex & 1 ) << 3 ); }
+
+// Compute the guest address for a modrm that refers to memory, consuming the SIB and displacement. imm_bytes is the size of an
+// immediate that follows since rip-relative addresses are relative to the next instruction.
+
+template <bool m32> always_inlined uint64_t x64::fast_ea( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes )
+{
+    uint64_t ea;
+    uint32_t rm = modrm & 7;
+    if ( 4 != rm )
+    {
+        if ( modrm >= 0x80 )
+            ea = regs[ modrm_rm( modrm, rex ) ].q + (int64_t) (int32_t) fetch<uint32_t>( ip );
+        else if ( modrm >= 0x40 )
+            ea = regs[ modrm_rm( modrm, rex ) ].q + (int64_t) (int8_t) fetch<uint8_t>( ip );
+        else if ( 5 != rm )
+            ea = regs[ modrm_rm( modrm, rex ) ].q;
+        else
+        {
+            ea = (uint64_t) (int64_t) (int32_t) fetch<uint32_t>( ip );
+            if ( !m32 )
+                ea += (uint64_t) ( ip - membase ) + imm_bytes;
+        }
+    }
+    else
+    {
+        uint32_t sib = fetch<uint8_t>( ip );
+        uint32_t index = ( ( sib >> 3 ) & 7 ) | ( ( rex & 2 ) << 2 );
+        uint32_t base_reg = ( sib & 7 ) | ( ( rex & 1 ) << 3 );
+        if ( modrm >= 0x80 )
+            ea = regs[ base_reg ].q + (int64_t) (int32_t) fetch<uint32_t>( ip );
+        else if ( modrm >= 0x40 )
+            ea = regs[ base_reg ].q + (int64_t) (int8_t) fetch<uint8_t>( ip );
+        else if ( 5 != ( sib & 7 ) )
+            ea = regs[ base_reg ].q;
+        else
+            ea = (uint64_t) (int64_t) (int32_t) fetch<uint32_t>( ip );
+        if ( 4 != index )
+            ea += regs[ index ].q << ( sib >> 6 );
+    }
+
+    return m32 ? (uint32_t) ea : ea;
+} //fast_ea
+
+// An r/m operand. Decode it once, then read and/or write it.
+
+struct fast_rm
+{
+    uint8_t * p;    // host address when in memory
+    uint32_t r;     // otherwise the register
+    bool is_reg;
+};
+
+template <bool m32> always_inlined fast_rm x64::fast_decode( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes )
+{
+    fast_rm rm;
+    rm.is_reg = ( modrm >= 0xc0 );
+    if ( rm.is_reg )
+    {
+        rm.p = 0;
+        rm.r = modrm_rm( modrm, rex );
+    }
+    else
+    {
+        rm.p = membase + fast_ea<m32>( ip, modrm, rex, imm_bytes );
+        rm.r = 0;
+    }
+    return rm;
+} //fast_decode
+
+template <bool m32> always_inlined uint8_t * x64::fast_decode8( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes )
+{
+    if ( modrm >= 0xc0 )
+        return fast_reg8( modrm_rm( modrm, rex ), rex );
+    return membase + fast_ea<m32>( ip, modrm, rex, imm_bytes );
+} //fast_decode8
+
+template <typename T> always_inlined T x64::fast_read( const fast_rm & rm ) { return rm.is_reg ? fast_get<T>( rm.r ) : ld<T>( rm.p ); }
+
+template <typename T> always_inlined void x64::fast_write( const fast_rm & rm, T val )
+{
+    if ( rm.is_reg )
+        fast_set( rm.r, val );
+    else
+        st<T>( rm.p, val );
+} //fast_write
+
+template <bool m32> always_inlined vec16_t x64::fast_read_xmm( uint8_t * & ip, uint32_t modrm, uint32_t rex, int imm_bytes )
+{
+    if ( modrm >= 0xc0 )
+        return xregs[ modrm_rm( modrm, rex ) ];
+    vec16_t v; // guest byte order is also the byte order of vec16_t
+    memcpy( (void *) &v, membase + fast_ea<m32>( ip, modrm, rex, imm_bytes ), sizeof( v ) );
+    return v;
+} //fast_read_xmm
+
+template <bool m32> always_inlined void x64::fast_write_xmm( uint8_t * & ip, uint32_t modrm, uint32_t rex )
+{
+    const vec16_t & src = xregs[ modrm_reg( modrm, rex ) ];
+    if ( modrm >= 0xc0 )
+        xregs[ modrm_rm( modrm, rex ) ] = src;
+    else
+        memcpy( membase + fast_ea<m32>( ip, modrm, rex, 0 ), (const void *) &src, sizeof( src ) );
+} //fast_write_xmm
+
+// read the low element of an xmm register or memory
+
+template <bool m32> always_inlined uint64_t x64::fast_read_xmm64( uint8_t * & ip, uint32_t modrm, uint32_t rex )
+{
+    return ( modrm >= 0xc0 ) ? xregs[ modrm_rm( modrm, rex ) ].get64( 0 ) : ld<uint64_t>( membase + fast_ea<m32>( ip, modrm, rex, 0 ) );
+} //fast_read_xmm64
+
+template <bool m32> always_inlined uint32_t x64::fast_read_xmm32( uint8_t * & ip, uint32_t modrm, uint32_t rex )
+{
+    return ( modrm >= 0xc0 ) ? xregs[ modrm_rm( modrm, rex ) ].get32( 0 ) : ld<uint32_t>( membase + fast_ea<m32>( ip, modrm, rex, 0 ) );
+} //fast_read_xmm32
+
+static always_inlined double raw_to_double( uint64_t x ) { double d; memcpy( &d, &x, sizeof( d ) ); return d; }
+static always_inlined float raw_to_float( uint32_t x ) { float f; memcpy( &f, &x, sizeof( f ) ); return f; }
+
+template <typename T> always_inlined void x64::fast_ucomi( lazy_flags & lf, T a, T b )
+{
+    static const uint8_t fcc_flags[ 4 ] = { 0, 1, 0x40, 0x45 }; // G: none, L: C, E: Z, U: ZPC
+    uint32_t flags = fcc_flags[ compare_floating( a, b ) ];     // it checks for NaN first since not all hosts compare them correctly
+    rflags = ( rflags & ~(uint64_t) 0x8d5 ) | flags;
+    lf.kind = lazyNone;
+} //fast_ucomi
+
+template <bool m32> always_inlined void x64::fast_push( uint64_t val )
+{
+    if ( m32 )
+    {
+        regs[ rsp ].q -= 4;
+        st<uint32_t>( membase + regs[ rsp ].q, (uint32_t) val );
+    }
+    else
+    {
+        regs[ rsp ].q -= 8;
+        st<uint64_t>( membase + regs[ rsp ].q, val );
+    }
+} //fast_push
+
+template <bool m32> always_inlined uint64_t x64::fast_pop()
+{
+    uint8_t * p = membase + regs[ rsp ].q;
+    regs[ rsp ].q += ( m32 ? 4 : 8 );
+    return m32 ? ld<uint32_t>( p ) : ld<uint64_t>( p );
+} //fast_pop
+
+// returns the result of the operation. The result of cmp (7) should be ignored.
+
+template <typename T> always_inlined T x64::fast_math( lazy_flags & lf, uint32_t math, T a, T b )
+{
+    T r;
+    switch ( math )
+    {
+        case 0: r = (T) ( a + b ); lf.set<T>( lazyAdd, a, b ); break;
+        case 1: r = a | b; lf.set<T>( lazySub, r, 0 ); break;
+        case 2: { bool c = lazy_carry( lf ); r = op_add<T>( a, b, c ); lf.kind = lazyNone; break; }
+        case 3: { bool c = lazy_carry( lf ); r = op_sub<T>( a, b, c ); lf.kind = lazyNone; break; }
+        case 4: r = a & b; lf.set<T>( lazySub, r, 0 ); break;
+        case 6: r = a ^ b; lf.set<T>( lazySub, r, 0 ); break;
+        default: r = (T) ( a - b ); lf.set<T>( lazySub, a, b ); break; // 5 sub, 7 cmp
+    }
+    return r;
+} //fast_math
+
+template <typename T, bool m32> always_inlined void x64::fast_math_rm_r( uint8_t * & ip, uint32_t rex, lazy_flags & lf, uint32_t math )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+    T r = fast_math<T>( lf, math, fast_read<T>( rm ), fast_get<T>( modrm_reg( modrm, rex ) ) );
+    if ( 7 != math )
+        fast_write<T>( rm, r );
+} //fast_math_rm_r
+
+template <typename T, bool m32> always_inlined void x64::fast_math_r_rm( uint8_t * & ip, uint32_t rex, lazy_flags & lf, uint32_t math )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+    uint32_t reg = modrm_reg( modrm, rex );
+    T r = fast_math<T>( lf, math, fast_get<T>( reg ), fast_read<T>( rm ) );
+    if ( 7 != math )
+        fast_set( reg, r );
+} //fast_math_r_rm
+
+template <typename T> always_inlined void x64::fast_math_a_imm( uint8_t * & ip, lazy_flags & lf, uint32_t math )
+{
+    T r = fast_math<T>( lf, math, fast_get<T>( rax ), fetch_imm<T>( ip ) );
+    if ( 7 != math )
+        fast_set( rax, r );
+} //fast_math_a_imm
+
+template <typename T, bool m32, bool imm8> always_inlined void x64::fast_math_rm_imm( uint8_t * & ip, uint32_t rex, lazy_flags & lf ) // 0x81 and 0x83
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, imm8 ? 1 : imm_size<T>::value );
+    T imm = imm8 ? (T) (int64_t) (int8_t) fetch<uint8_t>( ip ) : fetch_imm<T>( ip );
+    uint32_t math = ( modrm >> 3 ) & 7;
+    T r = fast_math<T>( lf, math, fast_read<T>( rm ), imm );
+    if ( 7 != math )
+        fast_write<T>( rm, r );
+} //fast_math_rm_imm
+
+template <typename T, bool m32> always_inlined void x64::fast_test_rm_r( uint8_t * & ip, uint32_t rex, lazy_flags & lf )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+    lf.set<T>( lazySub, fast_read<T>( rm ) & fast_get<T>( modrm_reg( modrm, rex ) ), 0 );
+} //fast_test_rm_r
+
+template <typename T, bool m32> always_inlined void x64::fast_mov_rm_r( uint8_t * & ip, uint32_t rex )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+    fast_write<T>( rm, fast_get<T>( modrm_reg( modrm, rex ) ) );
+} //fast_mov_rm_r
+
+template <typename T, bool m32> always_inlined void x64::fast_mov_r_rm( uint8_t * & ip, uint32_t rex )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+    fast_set( modrm_reg( modrm, rex ), fast_read<T>( rm ) );
+} //fast_mov_r_rm
+
+// shl, shr, and sar of a non-zero count less than the operand width
+
+template <typename T> always_inlined T x64::fast_shift_value( lazy_flags & lf, uint32_t operation, T val, uint32_t shift )
+{
+    using ST = std::make_signed_t<T>;
+    T last, r; // the value prior to shifting the last bit, and the result
+    if ( 4 == operation )
+    {
+        last = (T) ( val << ( shift - 1 ) );
+        r = (T) ( last << 1 );
+        lf.set<T>( lazyShl, last, r );
+    }
+    else if ( 5 == operation )
+    {
+        last = (T) ( val >> ( shift - 1 ) );
+        r = (T) ( last >> 1 );
+        lf.set<T>( lazyShr, last, r );
+    }
+    else
+    {
+        last = (T) ( (ST) val >> ( shift - 1 ) );
+        r = (T) ( (ST) last >> 1 );
+        lf.set<T>( lazyShr, last, r );
+    }
+    return r;
+} //fast_shift_value
+
+static always_inlined bool is_fast_shift( uint32_t modrm ) { uint32_t operation = ( modrm >> 3 ) & 7; return ( operation >= 4 && operation != 6 ); }
+
+// For 0xc1, 0xd1, and 0xd3: shift by an immediate, 1, and cl. Returns false if run() must execute the instruction.
+
+enum shift_source { shiftImm, shiftOne, shiftCL };
+
+template <typename T, bool m32, int source> always_inlined bool x64::fast_shift_rm( uint8_t * & ip, uint32_t rex, lazy_flags & lf )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    if ( !is_fast_shift( modrm ) )
+        return false;
+    fast_rm rm = fast_decode<m32>( ip, modrm, rex, ( shiftImm == source ) ? 1 : 0 );
+    uint32_t shift = ( shiftImm == source ) ? fetch<uint8_t>( ip ) : ( shiftOne == source ) ? 1 : regs[ rcx ].b;
+    shift &= ( 8 == sizeof( T ) ) ? 0x3f : 0x1f;
+    if ( ( 2 == sizeof( T ) ) && ( shift >= 16 ) )
+        return false;
+    T val = fast_read<T>( rm );
+    if ( 0 != shift )
+        val = fast_shift_value<T>( lf, ( modrm >> 3 ) & 7, val, shift );
+    fast_write<T>( rm, val ); // even when shift is 0 since this clears the upper half of 32-bit registers
+    return true;
+} //fast_shift_rm
+
+// The rest of 0xff and 0xf7 that's common
+
+template <typename T> always_inlined void x64::fast_incdec( lazy_flags & lf, const fast_rm & rm, bool dec )
+{
+    T val = fast_read<T>( rm );
+    bool carry = lazy_carry( lf );
+    lf.set_incdec<T>( dec ? lazyDec : lazyInc, val, carry );
+    fast_write<T>( rm, (T) ( dec ? ( val - 1 ) : ( val + 1 ) ) );
+} //fast_incdec
+
+template <typename T, bool m32> always_inlined bool x64::fast_f7( uint8_t * & ip, uint32_t rex, lazy_flags & lf )
+{
+    uint32_t modrm = fetch<uint8_t>( ip );
+    uint32_t operation = ( modrm >> 3 ) & 7;
+    if ( 0 == operation ) // test r/m, imm
+    {
+        fast_rm rm = fast_decode<m32>( ip, modrm, rex, imm_size<T>::value );
+        T imm = fetch_imm<T>( ip );
+        lf.set<T>( lazySub, fast_read<T>( rm ) & imm, 0 );
+        return true;
+    }
+    if ( 2 == operation ) // not
+    {
+        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+        fast_write<T>( rm, (T) ~fast_read<T>( rm ) );
+        return true;
+    }
+    if ( 3 == operation ) // neg
+    {
+        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+        T val = fast_read<T>( rm );
+        lf.set<T>( lazySub, 0, val );
+        fast_write<T>( rm, (T) ( 0 - val ) );
+        return true;
+    }
+    return false;
+} //fast_f7
+
+// Signed multiply updates just C and O. The other flags are undefined and left alone, as in run()
+
+always_inlined uint32_t x64::fast_imul( lazy_flags & lf, uint32_t a, uint32_t b )
+{
+    int64_t result = (int64_t) (int32_t) a * (int64_t) (int32_t) b;
+    settle_flags( lf );
+    setflag_CO( result != (int64_t) (int32_t) result );
+    return (uint32_t) result;
+} //fast_imul
+
+always_inlined uint64_t x64::fast_imul( lazy_flags & lf, uint64_t a, uint64_t b )
+{
+    int64_t high = 0;
+    uint64_t low = CMultiply128::mul_s64_s64( (int64_t) a, (int64_t) b, &high );
+    settle_flags( lf );
+    setflag_CO( high != ( ( (int64_t) low < 0 ) ? -1 : 0 ) );
+    return low;
+} //fast_imul
+
+template <bool m32> not_inlined uint64_t x64::run_fast()
+{
+    // Operand-size and repeat prefixes select among instructions after 0x0f
+    const uint32_t pfx66 = 0x100;
+    const uint32_t pfxf3 = 0x200;
+    const uint32_t pfxf2 = 0x300;
+    const uint32_t W = 0x100; // REX.W is folded into the opcode as this bit
+
+    uint8_t * const mbase = membase;
+    uint8_t * ip = mbase + rip;
+    uint8_t * start;            // of the current instruction
+    uint64_t count = 0;         // instructions started here, including the one that's left for run()
+    uint32_t op, rex, modrm, pfx;
+    lazy_flags lf = { lazyNone, 0, 0, 0 };
+
+    for ( ;; )
+    {
+        start = ip;
+        count++;
+        op = *ip++;
+        rex = 0;
+        if ( !m32 && ( 0x40 == ( op & 0xf0 ) ) )
+        {
+            rex = op;
+            op = *ip++ | ( ( rex & 8 ) << 5 );
+        }
+
+        switch ( op )
+        {
+            #define FAST_MATH_CASES( opcode, math ) \
+                case opcode: /* r/m8, r8 */ \
+                { \
+                    modrm = *ip++; \
+                    uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 0 ); \
+                    uint8_t r = fast_math<uint8_t>( lf, math, *p, *fast_reg8( modrm_reg( modrm, rex ), rex ) ); \
+                    if ( 7 != math ) \
+                        *p = r; \
+                    break; \
+                } \
+                case opcode + 1: { fast_math_rm_r<uint32_t, m32>( ip, rex, lf, math ); break; } \
+                case ( opcode + 1 ) | W: { fast_math_rm_r<uint64_t, m32>( ip, rex, lf, math ); break; } \
+                case opcode + 2: /* r8, r/m8 */ \
+                { \
+                    modrm = *ip++; \
+                    uint8_t src = *fast_decode8<m32>( ip, modrm, rex, 0 ); \
+                    uint8_t * p = fast_reg8( modrm_reg( modrm, rex ), rex ); \
+                    uint8_t r = fast_math<uint8_t>( lf, math, *p, src ); \
+                    if ( 7 != math ) \
+                        *p = r; \
+                    break; \
+                } \
+                case opcode + 3: { fast_math_r_rm<uint32_t, m32>( ip, rex, lf, math ); break; } \
+                case ( opcode + 3 ) | W: { fast_math_r_rm<uint64_t, m32>( ip, rex, lf, math ); break; } \
+                case opcode + 4: /* al, imm8 */ \
+                { \
+                    uint8_t r = fast_math<uint8_t>( lf, math, regs[ rax ].b, *ip++ ); \
+                    if ( 7 != math ) \
+                        regs[ rax ].b = r; \
+                    break; \
+                } \
+                case opcode + 5: { fast_math_a_imm<uint32_t>( ip, lf, math ); break; } \
+                case ( opcode + 5 ) | W: { fast_math_a_imm<uint64_t>( ip, lf, math ); break; }
+
+            FAST_MATH_CASES( 0x00, 0 )
+            FAST_MATH_CASES( 0x08, 1 )
+            FAST_MATH_CASES( 0x10, 2 )
+            FAST_MATH_CASES( 0x18, 3 )
+            FAST_MATH_CASES( 0x20, 4 )
+            FAST_MATH_CASES( 0x28, 5 )
+            FAST_MATH_CASES( 0x30, 6 )
+            FAST_MATH_CASES( 0x38, 7 )
+
+            case 0x2e: case 0x3e: { break; } // branch prediction hints and notrack. counted as an instruction in run() too
+
+            case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: // inc. just 32-bit mode gets here
+            case 0x48: case 0x49: case 0x4a: case 0x4b: case 0x4c: case 0x4d: case 0x4e: case 0x4f: // dec
+            {
+                if ( !m32 )
+                    goto leave; // more than one REX prefix
+                fast_rm rm = { 0, op & 7, true };
+                fast_incdec<uint32_t>( lf, rm, ( op >= 0x48 ) );
+                break;
+            }
+
+            case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56: case 0x57: // push
+            {
+                fast_push<m32>( regs[ modrm_rm( op, rex ) ].q );
+                break;
+            }
+            case 0x58: case 0x59: case 0x5a: case 0x5b: case 0x5c: case 0x5d: case 0x5e: case 0x5f: // pop
+            {
+                uint64_t val = fast_pop<m32>();
+                regs[ modrm_rm( op, rex ) ].q = val;
+                break;
+            }
+            case 0x63 | W: // movsxd
+            {
+                modrm = *ip++;
+                fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                regs[ modrm_reg( modrm, rex ) ].q = (uint64_t) (int64_t) (int32_t) fast_read<uint32_t>( rm );
+                break;
+            }
+            case 0x68: { uint32_t imm = fetch<uint32_t>( ip ); fast_push<m32>( (uint64_t) (int64_t) (int32_t) imm ); break; }
+            case 0x6a: { uint8_t imm = *ip++; fast_push<m32>( (uint64_t) (int64_t) (int8_t) imm ); break; }
+
+            #define FAST_IMUL_IMM( opcode, T, imm_bytes, imm ) \
+                case opcode: \
+                { \
+                    modrm = *ip++; \
+                    fast_rm rm = fast_decode<m32>( ip, modrm, rex, imm_bytes ); \
+                    T val = (T) (int64_t) imm; \
+                    fast_set( modrm_reg( modrm, rex ), fast_imul( lf, fast_read<T>( rm ), val ) ); \
+                    break; \
+                }
+
+            FAST_IMUL_IMM( 0x69, uint32_t, 4, (int32_t) fetch<uint32_t>( ip ) )
+            FAST_IMUL_IMM( 0x69 | W, uint64_t, 4, (int32_t) fetch<uint32_t>( ip ) )
+            FAST_IMUL_IMM( 0x6b, uint32_t, 1, (int8_t) *ip++ )
+            FAST_IMUL_IMM( 0x6b | W, uint64_t, 1, (int8_t) *ip++ )
+
+            // Use a case for each condition so each is evaluated without another switch at runtime
+
+            #define FAST_JCC8( cc ) \
+                case 0x70 + cc: { int64_t offset = (int8_t) *ip++; if ( lazy_condition( lf, cc ) ) ip += offset; break; }
+
+            FAST_JCC8( 0 )  FAST_JCC8( 1 )  FAST_JCC8( 2 )  FAST_JCC8( 3 )  FAST_JCC8( 4 )  FAST_JCC8( 5 )  FAST_JCC8( 6 )  FAST_JCC8( 7 )
+            FAST_JCC8( 8 )  FAST_JCC8( 9 )  FAST_JCC8( 10 ) FAST_JCC8( 11 ) FAST_JCC8( 12 ) FAST_JCC8( 13 ) FAST_JCC8( 14 ) FAST_JCC8( 15 )
+
+            case 0x80: // math r/m8, imm8
+            {
+                modrm = *ip++;
+                uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 1 );
+                uint32_t math = ( modrm >> 3 ) & 7;
+                uint8_t r = fast_math<uint8_t>( lf, math, *p, *ip++ );
+                if ( 7 != math )
+                    *p = r;
+                break;
+            }
+            case 0x81: { fast_math_rm_imm<uint32_t, m32, false>( ip, rex, lf ); break; }
+            case 0x81 | W: { fast_math_rm_imm<uint64_t, m32, false>( ip, rex, lf ); break; }
+            case 0x83: { fast_math_rm_imm<uint32_t, m32, true>( ip, rex, lf ); break; }
+            case 0x83 | W: { fast_math_rm_imm<uint64_t, m32, true>( ip, rex, lf ); break; }
+            case 0x84: // test r/m8, r8
+            {
+                modrm = *ip++;
+                uint8_t val = *fast_decode8<m32>( ip, modrm, rex, 0 );
+                lf.set<uint8_t>( lazySub, val & *fast_reg8( modrm_reg( modrm, rex ), rex ), 0 );
+                break;
+            }
+            case 0x85: { fast_test_rm_r<uint32_t, m32>( ip, rex, lf ); break; }
+            case 0x85 | W: { fast_test_rm_r<uint64_t, m32>( ip, rex, lf ); break; }
+            case 0x88: // mov r/m8, r8
+            {
+                modrm = *ip++;
+                uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 0 );
+                *p = *fast_reg8( modrm_reg( modrm, rex ), rex );
+                break;
+            }
+            case 0x89: { fast_mov_rm_r<uint32_t, m32>( ip, rex ); break; }
+            case 0x89 | W: { fast_mov_rm_r<uint64_t, m32>( ip, rex ); break; }
+            case 0x8a: // mov r8, r/m8
+            {
+                modrm = *ip++;
+                uint8_t val = *fast_decode8<m32>( ip, modrm, rex, 0 );
+                *fast_reg8( modrm_reg( modrm, rex ), rex ) = val;
+                break;
+            }
+            case 0x8b: { fast_mov_r_rm<uint32_t, m32>( ip, rex ); break; }
+            case 0x8b | W: { fast_mov_r_rm<uint64_t, m32>( ip, rex ); break; }
+            case 0x8d: // lea
+            case 0x8d | W:
+            {
+                modrm = *ip++;
+                if ( modrm >= 0xc0 )
+                    goto leave;
+                uint64_t ea = fast_ea<m32>( ip, modrm, rex, 0 );
+                regs[ modrm_reg( modrm, rex ) ].q = ( op & W ) ? ea : (uint32_t) ea;
+                break;
+            }
+            case 0x90: { if ( 0 != rex ) goto leave; break; } // nop. with rex it's xchg
+            case 0x98: { regs[ rax ].q = (uint32_t) (int32_t) (int16_t) regs[ rax ].w; break; } // cwde
+            case 0x98 | W: { regs[ rax ].q = (uint64_t) (int64_t) (int32_t) regs[ rax ].d; break; } // cdqe
+            case 0x99: { regs[ rdx ].q = (uint32_t) ( (int32_t) regs[ rax ].d >> 31 ); break; } // cdq
+            case 0x99 | W: { regs[ rdx ].q = (uint64_t) ( (int64_t) regs[ rax ].q >> 63 ); break; } // cqo
+
+            // mov between al/eax and an absolute address. In 64-bit mode the address is 8 bytes and the instructions are rare
+
+            case 0xa0: { if ( !m32 ) goto leave; regs[ rax ].b = mbase[ fetch<uint32_t>( ip ) ]; break; }
+            case 0xa1: { if ( !m32 ) goto leave; regs[ rax ].q = ld<uint32_t>( mbase + fetch<uint32_t>( ip ) ); break; }
+            case 0xa2: { if ( !m32 ) goto leave; mbase[ fetch<uint32_t>( ip ) ] = regs[ rax ].b; break; }
+            case 0xa3: { if ( !m32 ) goto leave; st<uint32_t>( mbase + fetch<uint32_t>( ip ), regs[ rax ].d ); break; }
+
+            case 0xa8: { uint8_t imm = *ip++; lf.set<uint8_t>( lazySub, regs[ rax ].b & imm, 0 ); break; } // test al, imm8
+            case 0xa9: { uint32_t imm = fetch<uint32_t>( ip ); lf.set<uint32_t>( lazySub, regs[ rax ].d & imm, 0 ); break; }
+            case 0xa9 | W: { uint64_t imm = fetch_imm<uint64_t>( ip ); lf.set<uint64_t>( lazySub, regs[ rax ].q & imm, 0 ); break; }
+
+            case 0xb0: case 0xb1: case 0xb2: case 0xb3: case 0xb4: case 0xb5: case 0xb6: case 0xb7: // mov r8, imm8
+            {
+                uint8_t imm = *ip++;
+                *fast_reg8( modrm_rm( op, rex ), rex ) = imm;
+                break;
+            }
+            case 0xb8: case 0xb9: case 0xba: case 0xbb: case 0xbc: case 0xbd: case 0xbe: case 0xbf: // mov r32, imm32
+            {
+                regs[ modrm_rm( op, rex ) ].q = fetch<uint32_t>( ip );
+                break;
+            }
+            case 0xb8 | W: case 0xb9 | W: case 0xba | W: case 0xbb | W: case 0xbc | W: case 0xbd | W: case 0xbe | W: case 0xbf | W: // mov r64, imm64
+            {
+                regs[ modrm_rm( op, rex ) ].q = fetch<uint64_t>( ip );
+                break;
+            }
+            case 0xc0: case 0xd0: // shift r/m8, imm8 and 1
+            {
+                modrm = *ip++;
+                if ( !is_fast_shift( modrm ) )
+                    goto leave;
+                uint8_t * p = fast_decode8<m32>( ip, modrm, rex, ( 0xc0 == op ) ? 1 : 0 );
+                uint32_t shift = ( 0xc0 == op ) ? ( *ip++ & 0x1f ) : 1;
+                if ( shift >= 8 )
+                    goto leave;
+                if ( 0 != shift )
+                    *p = fast_shift_value<uint8_t>( lf, ( modrm >> 3 ) & 7, *p, shift );
+                break;
+            }
+            case 0xc1: { if ( !fast_shift_rm<uint32_t, m32, shiftImm>( ip, rex, lf ) ) goto leave; break; }
+            case 0xc1 | W: { if ( !fast_shift_rm<uint64_t, m32, shiftImm>( ip, rex, lf ) ) goto leave; break; }
+            case 0xd1: { if ( !fast_shift_rm<uint32_t, m32, shiftOne>( ip, rex, lf ) ) goto leave; break; }
+            case 0xd1 | W: { if ( !fast_shift_rm<uint64_t, m32, shiftOne>( ip, rex, lf ) ) goto leave; break; }
+            case 0xd3: { if ( !fast_shift_rm<uint32_t, m32, shiftCL>( ip, rex, lf ) ) goto leave; break; }
+            case 0xd3 | W: { if ( !fast_shift_rm<uint64_t, m32, shiftCL>( ip, rex, lf ) ) goto leave; break; }
+
+            case 0xc2: { uint16_t imm = fetch<uint16_t>( ip ); ip = mbase + fast_pop<m32>(); regs[ rsp ].q += imm; break; } // ret imm16
+            case 0xc3: { ip = mbase + fast_pop<m32>(); break; } // ret
+            case 0xc6: // mov r/m8, imm8
+            {
+                modrm = *ip++;
+                if ( 0 != ( modrm & 0x38 ) )
+                    goto leave;
+                uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 1 );
+                *p = *ip++;
+                break;
+            }
+            case 0xc7: // mov r/m32, imm32
+            {
+                modrm = *ip++;
+                fast_rm rm = fast_decode<m32>( ip, modrm, rex, 4 );
+                fast_write<uint32_t>( rm, fetch<uint32_t>( ip ) );
+                break;
+            }
+            case 0xc7 | W: // mov r/m64, sign-extended imm32
+            {
+                modrm = *ip++;
+                fast_rm rm = fast_decode<m32>( ip, modrm, rex, 4 );
+                fast_write<uint64_t>( rm, fetch_imm<uint64_t>( ip ) );
+                break;
+            }
+            case 0xc9: // leave
+            {
+                regs[ rsp ].q = regs[ rbp ].q;
+                uint64_t val = fast_pop<m32>();
+                regs[ rbp ].q = val;
+                break;
+            }
+            case 0xe8: // call
+            {
+                int64_t offset = (int32_t) fetch<uint32_t>( ip );
+                fast_push<m32>( (uint64_t) ( ip - mbase ) );
+                ip += offset;
+                break;
+            }
+            case 0xe9: { int64_t offset = (int32_t) fetch<uint32_t>( ip ); ip += offset; break; } // jmp
+            case 0xeb: { int64_t offset = (int8_t) *ip++; ip += offset; break; } // jmp
+
+            case 0xf6:
+            {
+                modrm = *ip++;
+                if ( 0 != ( modrm & 0x38 ) )
+                    goto leave;
+                uint8_t val = *fast_decode8<m32>( ip, modrm, rex, 1 ); // test r/m8, imm8
+                uint8_t imm = *ip++;
+                lf.set<uint8_t>( lazySub, val & imm, 0 );
+                break;
+            }
+            case 0xf7: { if ( !fast_f7<uint32_t, m32>( ip, rex, lf ) ) goto leave; break; }
+            case 0xf7 | W: { if ( !fast_f7<uint64_t, m32>( ip, rex, lf ) ) goto leave; break; }
+            case 0xfe: // inc and dec r/m8
+            {
+                modrm = *ip++;
+                if ( modrm & 0x30 )
+                    goto leave;
+                uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 0 );
+                uint8_t val = *p;
+                bool dec = ( 0 != ( modrm & 8 ) );
+                bool carry = lazy_carry( lf );
+                lf.set_incdec<uint8_t>( dec ? lazyDec : lazyInc, val, carry );
+                *p = (uint8_t) ( dec ? ( val - 1 ) : ( val + 1 ) );
+                break;
+            }
+            case 0xff:
+            case 0xff | W:
+            {
+                modrm = *ip++;
+                uint32_t operation = ( modrm >> 3 ) & 7;
+                if ( operation <= 1 ) // inc and dec
+                {
+                    fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                    if ( op & W )
+                        fast_incdec<uint64_t>( lf, rm, ( 1 == operation ) );
+                    else
+                        fast_incdec<uint32_t>( lf, rm, ( 1 == operation ) );
+                    break;
+                }
+
+                if ( 2 != operation && 4 != operation && 6 != operation )
+                    goto leave;
+
+                fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                uint64_t val = m32 ? fast_read<uint32_t>( rm ) : fast_read<uint64_t>( rm );
+                if ( 6 == operation ) // push
+                    fast_push<m32>( val );
+                else
+                {
+                    if ( 2 == operation ) // call. otherwise jmp
+                        fast_push<m32>( (uint64_t) ( ip - mbase ) );
+                    ip = mbase + val;
+                }
+                break;
+            }
+
+            case 0x0f:
+            case 0x0f | W:
+            {
+                op = *ip++ | ( op & W );
+                switch ( op )
+                {
+                    case 0x10: case 0x28: // movups, movaps xmm, xmm/m128
+                    {
+                        modrm = *ip++;
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        xregs[ modrm_reg( modrm, rex ) ] = src;
+                        break;
+                    }
+                    case 0x11: case 0x29: { modrm = *ip++; fast_write_xmm<m32>( ip, modrm, rex ); break; } // movups, movaps xmm/m128, xmm
+                    case 0x1f: // nop
+                    {
+                        modrm = *ip++;
+                        if ( ( modrm >= 0xc0 ) || ( 0 != ( modrm & 0x38 ) ) )
+                            goto leave;
+                        fast_ea<m32>( ip, modrm, rex, 0 );
+                        break;
+                    }
+
+                    #define FAST_CMOV_CASES( cc ) case 0x40 + cc: case ( 0x40 + cc ) | W:
+
+                    FAST_CMOV_CASES( 0 )  FAST_CMOV_CASES( 1 )  FAST_CMOV_CASES( 2 )  FAST_CMOV_CASES( 3 )
+                    FAST_CMOV_CASES( 4 )  FAST_CMOV_CASES( 5 )  FAST_CMOV_CASES( 6 )  FAST_CMOV_CASES( 7 )
+                    FAST_CMOV_CASES( 8 )  FAST_CMOV_CASES( 9 )  FAST_CMOV_CASES( 10 ) FAST_CMOV_CASES( 11 )
+                    FAST_CMOV_CASES( 12 ) FAST_CMOV_CASES( 13 ) FAST_CMOV_CASES( 14 ) FAST_CMOV_CASES( 15 )
+                    {
+                        modrm = *ip++;
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        uint32_t reg = modrm_reg( modrm, rex );
+                        bool move = lazy_condition( lf, op & 0xf );
+                        if ( op & W )
+                        {
+                            if ( move )
+                                regs[ reg ].q = fast_read<uint64_t>( rm );
+                        }
+                        else
+                            regs[ reg ].q = move ? fast_read<uint32_t>( rm ) : regs[ reg ].d; // zero-extends even when not moved
+                        break;
+                    }
+
+                    case 0x57: // xorps
+                    {
+                        modrm = *ip++;
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        vec16_t & dst = xregs[ modrm_reg( modrm, rex ) ];
+                        dst.set64( 0, dst.get64( 0 ) ^ src.get64( 0 ) );
+                        dst.set64( 1, dst.get64( 1 ) ^ src.get64( 1 ) );
+                        break;
+                    }
+                    case 0x2e: case 0x2f: // ucomiss, comiss
+                    {
+                        modrm = *ip++;
+                        float b = raw_to_float( fast_read_xmm32<m32>( ip, modrm, rex ) );
+                        fast_ucomi<float>( lf, xregs[ modrm_reg( modrm, rex ) ].getf( 0 ), b );
+                        break;
+                    }
+
+                    #define FAST_JCC32( cc ) \
+                        case 0x80 + cc: { int64_t offset = (int32_t) fetch<uint32_t>( ip ); if ( lazy_condition( lf, cc ) ) ip += offset; break; }
+
+                    FAST_JCC32( 0 )  FAST_JCC32( 1 )  FAST_JCC32( 2 )  FAST_JCC32( 3 )  FAST_JCC32( 4 )  FAST_JCC32( 5 )
+                    FAST_JCC32( 6 )  FAST_JCC32( 7 )  FAST_JCC32( 8 )  FAST_JCC32( 9 )  FAST_JCC32( 10 ) FAST_JCC32( 11 )
+                    FAST_JCC32( 12 ) FAST_JCC32( 13 ) FAST_JCC32( 14 ) FAST_JCC32( 15 )
+
+                    case 0x90: case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97: // setcc
+                    case 0x98: case 0x99: case 0x9a: case 0x9b: case 0x9c: case 0x9d: case 0x9e: case 0x9f:
+                    {
+                        modrm = *ip++;
+                        uint8_t * p = fast_decode8<m32>( ip, modrm, rex, 0 );
+                        *p = lazy_condition( lf, op & 0xf );
+                        break;
+                    }
+
+                    #define FAST_IMUL( opcode, T ) \
+                        case opcode: \
+                        { \
+                            modrm = *ip++; \
+                            fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 ); \
+                            uint32_t reg = modrm_reg( modrm, rex ); \
+                            fast_set( reg, fast_imul( lf, fast_get<T>( reg ), fast_read<T>( rm ) ) ); \
+                            break; \
+                        }
+
+                    #define FAST_BT( opcode, T ) \
+                        case opcode: \
+                        { \
+                            modrm = *ip++; \
+                            if ( modrm < 0xc0 ) \
+                                goto leave; /* the bit may be outside of the operand */ \
+                            uint32_t bit = regs[ modrm_reg( modrm, rex ) ].b & ( 8 * sizeof( T ) - 1 ); \
+                            settle_flags( lf ); \
+                            setflag_c( 0 != ( ( fast_get<T>( modrm_rm( modrm, rex ) ) >> bit ) & 1 ) ); \
+                            break; \
+                        }
+
+                    FAST_BT( 0xa3, uint32_t )
+                    FAST_BT( 0xa3 | W, uint64_t )
+                    FAST_IMUL( 0xaf, uint32_t )
+                    FAST_IMUL( 0xaf | W, uint64_t )
+
+                    case 0xb6: case 0xb6 | W: // movzx r, r/m8
+                    {
+                        modrm = *ip++;
+                        uint8_t val = *fast_decode8<m32>( ip, modrm, rex, 0 );
+                        regs[ modrm_reg( modrm, rex ) ].q = val;
+                        break;
+                    }
+                    case 0xb7: case 0xb7 | W: // movzx r, r/m16
+                    {
+                        modrm = *ip++;
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        regs[ modrm_reg( modrm, rex ) ].q = fast_read<uint16_t>( rm );
+                        break;
+                    }
+                    case 0xbe: case 0xbe | W: // movsx r, r/m8
+                    {
+                        modrm = *ip++;
+                        int64_t val = (int8_t) *fast_decode8<m32>( ip, modrm, rex, 0 );
+                        regs[ modrm_reg( modrm, rex ) ].q = ( op & W ) ? (uint64_t) val : (uint32_t) val;
+                        break;
+                    }
+                    case 0xbf: case 0xbf | W: // movsx r, r/m16
+                    {
+                        modrm = *ip++;
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        int64_t val = (int16_t) fast_read<uint16_t>( rm );
+                        regs[ modrm_reg( modrm, rex ) ].q = ( op & W ) ? (uint64_t) val : (uint32_t) val;
+                        break;
+                    }
+                    case 0xc8: case 0xc9: case 0xca: case 0xcb: case 0xcc: case 0xcd: case 0xce: case 0xcf: // bswap r32
+                    {
+                        uint32_t r = modrm_rm( op, rex );
+                        regs[ r ].q = flip_endian32( regs[ r ].d );
+                        break;
+                    }
+                    case 0xc8 | W: case 0xc9 | W: case 0xca | W: case 0xcb | W: case 0xcc | W: case 0xcd | W: case 0xce | W: case 0xcf | W: // bswap r64
+                    {
+                        uint32_t r = modrm_rm( op, rex );
+                        regs[ r ].q = flip_endian64( regs[ r ].q );
+                        break;
+                    }
+                    default: goto leave;
+                }
+                break;
+            }
+
+            case 0x66: // 16-bit operands and packed integer/double SSE2
+            {
+                op = *ip++;
+                if ( 0 == rex && !m32 && ( 0x40 == ( op & 0xf0 ) ) )
+                {
+                    rex = op;
+                    op = *ip++;
+                }
+
+                if ( 0x0f == op )
+                {
+                    pfx = pfx66;
+                    goto prefixed_0f;
+                }
+
+                if ( rex & 8 )
+                    goto leave;
+
+                switch ( op )
+                {
+                    #define FAST_MATH16_CASES( opcode, math ) \
+                        case opcode + 1: { fast_math_rm_r<uint16_t, m32>( ip, rex, lf, math ); break; } \
+                        case opcode + 3: { fast_math_r_rm<uint16_t, m32>( ip, rex, lf, math ); break; } \
+                        case opcode + 5: { fast_math_a_imm<uint16_t>( ip, lf, math ); break; }
+
+                    FAST_MATH16_CASES( 0x00, 0 )
+                    FAST_MATH16_CASES( 0x08, 1 )
+                    FAST_MATH16_CASES( 0x20, 4 )
+                    FAST_MATH16_CASES( 0x28, 5 )
+                    FAST_MATH16_CASES( 0x30, 6 )
+                    FAST_MATH16_CASES( 0x38, 7 )
+
+                    case 0x2e: { break; }
+                    case 0x81: { fast_math_rm_imm<uint16_t, m32, false>( ip, rex, lf ); break; }
+                    case 0x83: { fast_math_rm_imm<uint16_t, m32, true>( ip, rex, lf ); break; }
+                    case 0x85: { fast_test_rm_r<uint16_t, m32>( ip, rex, lf ); break; }
+                    case 0x89: { fast_mov_rm_r<uint16_t, m32>( ip, rex ); break; }
+                    case 0x8b: { fast_mov_r_rm<uint16_t, m32>( ip, rex ); break; }
+                    case 0x90: { if ( 0 != rex ) goto leave; break; }
+                    case 0xc1:
+                    {
+                        modrm = *ip;
+                        if ( ( modrm >= 0xc0 ) && ( 0 == ( modrm & 0x30 ) ) && ( 8 == ip[ 1 ] ) ) // rol and ror by 8 swap bytes
+                        {
+                            ip += 2;
+                            uint32_t r = modrm_rm( modrm, rex );
+                            uint16_t val = flip_endian16( regs[ r ].w );
+                            regs[ r ].w = val;
+                            settle_flags( lf );
+                            setflag_c( 0 != ( ( modrm & 8 ) ? ( val >> 15 ) : ( val & 1 ) ) );
+                            break;
+                        }
+                        if ( !fast_shift_rm<uint16_t, m32, shiftImm>( ip, rex, lf ) )
+                            goto leave;
+                        break;
+                    }
+                    case 0xd1: { if ( !fast_shift_rm<uint16_t, m32, shiftOne>( ip, rex, lf ) ) goto leave; break; }
+                    case 0xc7:
+                    {
+                        modrm = *ip++;
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 2 );
+                        fast_write<uint16_t>( rm, fetch<uint16_t>( ip ) );
+                        break;
+                    }
+                    case 0xf7: { if ( !fast_f7<uint16_t, m32>( ip, rex, lf ) ) goto leave; break; }
+                    default: goto leave;
+                }
+                break;
+            }
+
+            case 0xf2:
+            case 0xf3:
+            {
+                pfx = ( 0xf3 == op ) ? pfxf3 : pfxf2;
+                op = *ip++;
+                if ( 0 == rex && !m32 && ( 0x40 == ( op & 0xf0 ) ) )
+                {
+                    rex = op;
+                    op = *ip++;
+                }
+                if ( 0x0f != op )
+                    goto leave;
+
+prefixed_0f:
+                op = *ip++;
+                modrm = *ip++; // everything handled here has one. endbr is checked specially
+                uint32_t reg = modrm_reg( modrm, rex );
+
+                switch ( op | pfx )
+                {
+                    case 0x10 | pfx66: case 0x28 | pfx66: case 0x6f | pfx66: case 0x6f | pfxf3: // movupd, movapd, movdqa, movdqu
+                    {
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        xregs[ reg ] = src;
+                        break;
+                    }
+                    case 0x11 | pfx66: case 0x29 | pfx66: case 0x7f | pfx66: case 0x7f | pfxf3: { fast_write_xmm<m32>( ip, modrm, rex ); break; }
+                    case 0xe7 | pfx66: // movntdq
+                    {
+                        if ( modrm >= 0xc0 )
+                            goto leave;
+                        fast_write_xmm<m32>( ip, modrm, rex );
+                        break;
+                    }
+                    case 0x10 | pfxf2: // movsd xmm, xmm/m64
+                    {
+                        uint64_t val = fast_read_xmm64<m32>( ip, modrm, rex );
+                        xregs[ reg ].set64( 0, val );
+                        if ( modrm < 0xc0 )
+                            xregs[ reg ].set64( 1, 0 );
+                        break;
+                    }
+                    case 0x10 | pfxf3: // movss xmm, xmm/m32
+                    {
+                        uint32_t val = fast_read_xmm32<m32>( ip, modrm, rex );
+                        xregs[ reg ].set32( 0, val );
+                        if ( modrm < 0xc0 )
+                        {
+                            xregs[ reg ].set32( 1, 0 );
+                            xregs[ reg ].set64( 1, 0 );
+                        }
+                        break;
+                    }
+                    case 0x11 | pfxf2: // movsd xmm/m64, xmm
+                    {
+                        uint64_t val = xregs[ reg ].get64( 0 );
+                        if ( modrm >= 0xc0 )
+                            xregs[ modrm_rm( modrm, rex ) ].set64( 0, val );
+                        else
+                            st<uint64_t>( mbase + fast_ea<m32>( ip, modrm, rex, 0 ), val );
+                        break;
+                    }
+                    case 0x11 | pfxf3: // movss xmm/m32, xmm
+                    {
+                        uint32_t val = xregs[ reg ].get32( 0 );
+                        if ( modrm >= 0xc0 )
+                            xregs[ modrm_rm( modrm, rex ) ].set32( 0, val );
+                        else
+                            st<uint32_t>( mbase + fast_ea<m32>( ip, modrm, rex, 0 ), val );
+                        break;
+                    }
+                    case 0x1e | pfxf3: // endbr64 and endbr32
+                    {
+                        if ( 0xfa != modrm && 0xfb != modrm )
+                            goto leave;
+                        break;
+                    }
+                    case 0xbe | pfx66: // movsx r16, r/m8
+                    {
+                        if ( rex & 8 )
+                            goto leave;
+                        int8_t val = (int8_t) *fast_decode8<m32>( ip, modrm, rex, 0 );
+                        regs[ reg ].w = (uint16_t) (int16_t) val;
+                        break;
+                    }
+                    case 0x1f | pfx66: // nop
+                    {
+                        if ( ( modrm >= 0xc0 ) || ( 0 != ( modrm & 0x38 ) ) )
+                            goto leave;
+                        fast_ea<m32>( ip, modrm, rex, 0 );
+                        break;
+                    }
+                    case 0x2a | pfxf2: // cvtsi2sd
+                    case 0x2a | pfxf3: // cvtsi2ss
+                    {
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        int64_t val = ( rex & 8 ) ? (int64_t) fast_read<uint64_t>( rm ) : (int64_t) (int32_t) fast_read<uint32_t>( rm );
+                        if ( pfxf2 == pfx )
+                            xregs[ reg ].setd( 0, (double) val );
+                        else
+                            xregs[ reg ].setf( 0, (float) val );
+                        break;
+                    }
+                    case 0x2e | pfx66: case 0x2f | pfx66: // ucomisd, comisd
+                    {
+                        double b = raw_to_double( fast_read_xmm64<m32>( ip, modrm, rex ) );
+                        fast_ucomi<double>( lf, xregs[ reg ].getd( 0 ), b );
+                        break;
+                    }
+
+                    #define FAST_SCALAR_MATH( opcode, func ) \
+                        case opcode | pfxf2: \
+                        { \
+                            double b = raw_to_double( fast_read_xmm64<m32>( ip, modrm, rex ) ); \
+                            xregs[ reg ].setd( 0, func( xregs[ reg ].getd( 0 ), b ) ); \
+                            break; \
+                        } \
+                        case opcode | pfxf3: \
+                        { \
+                            float b = raw_to_float( fast_read_xmm32<m32>( ip, modrm, rex ) ); \
+                            xregs[ reg ].setf( 0, func( xregs[ reg ].getf( 0 ), b ) ); \
+                            break; \
+                        }
+
+                    FAST_SCALAR_MATH( 0x58, do_fadd )
+                    FAST_SCALAR_MATH( 0x59, do_fmul )
+                    FAST_SCALAR_MATH( 0x5c, do_fsub )
+                    FAST_SCALAR_MATH( 0x5e, do_fdiv )
+
+                    #define FAST_XMM_OP( opcode, e0, e1 ) \
+                        case opcode | pfx66: \
+                        { \
+                            vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 ); \
+                            vec16_t & dst = xregs[ reg ]; \
+                            uint64_t d0 = dst.get64( 0 ), d1 = dst.get64( 1 ), s0 = src.get64( 0 ), s1 = src.get64( 1 ); \
+                            (void) d0; (void) d1; (void) s0; (void) s1; \
+                            dst.set64( 0, e0 ); \
+                            dst.set64( 1, e1 ); \
+                            break; \
+                        }
+
+                    FAST_XMM_OP( 0x54, d0 & s0, d1 & s1 ) // andpd
+                    FAST_XMM_OP( 0x57, d0 ^ s0, d1 ^ s1 ) // xorpd
+                    FAST_XMM_OP( 0x6c, d0, s0 )           // punpcklqdq
+                    FAST_XMM_OP( 0xdb, d0 & s0, d1 & s1 ) // pand
+                    FAST_XMM_OP( 0xeb, d0 | s0, d1 | s1 ) // por
+                    FAST_XMM_OP( 0xef, d0 ^ s0, d1 ^ s1 ) // pxor
+
+                    case 0x6e | pfx66: // movd, movq xmm, r/m
+                    {
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        uint64_t val = ( rex & 8 ) ? fast_read<uint64_t>( rm ) : fast_read<uint32_t>( rm );
+                        xregs[ reg ].set64( 0, val );
+                        xregs[ reg ].set64( 1, 0 );
+                        break;
+                    }
+                    case 0x7e | pfx66: // movd, movq r/m, xmm
+                    {
+                        fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
+                        if ( rex & 8 )
+                            fast_write<uint64_t>( rm, xregs[ reg ].get64( 0 ) );
+                        else
+                            fast_write<uint32_t>( rm, xregs[ reg ].get32( 0 ) );
+                        break;
+                    }
+                    case 0x7e | pfxf3: // movq xmm, xmm/m64
+                    {
+                        uint64_t val = fast_read_xmm64<m32>( ip, modrm, rex );
+                        xregs[ reg ].set64( 0, val );
+                        xregs[ reg ].set64( 1, 0 );
+                        break;
+                    }
+                    case 0xd6 | pfx66: // movq m64, xmm
+                    {
+                        if ( modrm >= 0xc0 )
+                            goto leave;
+                        st<uint64_t>( mbase + fast_ea<m32>( ip, modrm, rex, 0 ), xregs[ reg ].get64( 0 ) );
+                        break;
+                    }
+
+                    // The strlen/strchr/memcmp family
+
+                    case 0x74 | pfx66: // pcmpeqb
+                    {
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        vec16_t dst = xregs[ reg ];
+                        for ( uint32_t e = 0; e < 16; e++ )
+                            dst.set8( e, ( dst.get8( e ) == src.get8( e ) ) ? 0xff : 0 );
+                        xregs[ reg ] = dst;
+                        break;
+                    }
+                    case 0x76 | pfx66: // pcmpeqd
+                    {
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        vec16_t dst = xregs[ reg ];
+                        for ( uint32_t e = 0; e < 4; e++ )
+                            dst.set32( e, ( dst.get32( e ) == src.get32( e ) ) ? 0xffffffff : 0 );
+                        xregs[ reg ] = dst;
+                        break;
+                    }
+                    case 0xda | pfx66: // pminub
+                    {
+                        vec16_t src = fast_read_xmm<m32>( ip, modrm, rex, 0 );
+                        vec16_t dst = xregs[ reg ];
+                        for ( uint32_t e = 0; e < 16; e++ )
+                            dst.set8( e, ( dst.get8( e ) < src.get8( e ) ) ? dst.get8( e ) : src.get8( e ) );
+                        xregs[ reg ] = dst;
+                        break;
+                    }
+                    case 0xd7 | pfx66: // pmovmskb
+                    {
+                        if ( modrm < 0xc0 )
+                            goto leave;
+                        // gather the high bit of each byte of a qword in the top byte of a product
+                        vec16_t & src = xregs[ modrm_rm( modrm, rex ) ];
+                        const uint64_t high_bits = 0x8080808080808080ull;
+                        const uint64_t gather = 0x0002040810204081ull;
+                        uint64_t lo = ( ( src.get64( 0 ) & high_bits ) * gather ) >> 56;
+                        uint64_t hi = ( ( src.get64( 1 ) & high_bits ) * gather ) >> 56;
+                        regs[ reg ].q = lo | ( hi << 8 );
+                        break;
+                    }
+                    default: goto leave;
+                }
+                break;
+            }
+
+            default: goto leave;
+        } //switch
+    } //for
+
+leave:
+    settle_flags( lf );
+    rip = (uint64_t) ( start - mbase );
+    return count - 1;
+} //run_fast
+
+#endif //X64_FAST_TIER
+
 uint64_t x64::run()
 {
     uint64_t instruction_count = 0;
@@ -4581,6 +5903,11 @@ uint64_t x64::run()
 
     for ( ;; )
     {
+        #ifdef X64_FAST_TIER
+            if ( 0 == g_State )     // run as much as possible in the fast tier, then execute the instruction that stopped it here
+                instruction_count += mode32 ? run_fast<true>() : run_fast<false>();
+        #endif
+
         _instruction_start = rip;   // used by diagnostics and tracing. a store is cheaper than reading g_State twice
 
         instruction_count++;        // 14.7% of runtime including _prefix initialization below
@@ -5042,18 +6369,8 @@ _prefix_is_set:
                     }
                     case 0x1f: // nopl
                     {
-                        uint8_t op2 = get_rip8();
-                        if ( 0 == op2 )
-                            { /* do nothing */ }
-                        else if ( 0x40 == op2 )
-                            rip += 1;
-                        else if ( 0x44 == op2 )
-                            rip += 2;
-                        else if ( 0x80 == op2 )
-                            rip += 4;
-                        else if ( 0x84 == op2 )
-                            rip += 5;
-                        else
+                        decode_rm(); // any memory operand is valid. It's decoded but not referenced
+                        if ( 3 == _mod || 0 != _reg )
                             unhandled();
                         break;
                     }
@@ -7291,6 +8608,7 @@ _prefix_is_set:
                         {
                             uint16_t val = 1 + regs[ reg ].w;
                             set_PSZ( val );
+                            setflag_a( 0 == ( val & 0xf ) );
                             setflag_o( 0x8000 == val );
                             regs[ reg ].w = val;
                         }
@@ -7298,6 +8616,7 @@ _prefix_is_set:
                         {
                             uint32_t val = 1 + regs[ reg ].d;
                             set_PSZ( val );
+                            setflag_a( 0 == ( val & 0xf ) );
                             setflag_o( 0x80000000 == val );
                             regs[ reg ].d = val;
                         }
@@ -7308,6 +8627,7 @@ _prefix_is_set:
                         {
                             uint16_t val = regs[ reg ].w - 1;
                             set_PSZ( val );
+                            setflag_a( 0xf == ( val & 0xf ) );
                             setflag_o( 0x7fff == val );
                             regs[ reg ].w = val;
                         }
@@ -7315,6 +8635,7 @@ _prefix_is_set:
                         {
                             uint32_t val = regs[ reg ].d - 1;
                             set_PSZ( val );
+                            setflag_a( 0xf == ( val & 0xf ) );
                             setflag_o( 0x7fffffff == val );
                             regs[ reg ].d = val;
                         }
@@ -7446,22 +8767,25 @@ _prefix_is_set:
 
                 if ( _rex.W ) // 64-bit: imm32 sign-extended to 64
                 {
+                    int64_t imm = (int32_t) get_rip32(); // must read this prior to the get_rm64() call in case it's rip-relative
                     int64_t resultHigh = 0;
-                    uint64_t resultLow = CMultiply128::mul_s64_s64( (int64_t) get_rm64(), (int64_t) (int32_t) get_rip32(), &resultHigh );
+                    uint64_t resultLow = CMultiply128::mul_s64_s64( (int64_t) get_rm64(), imm, &resultHigh );
                     regs[ _reg ].q = resultLow;
                     int64_t expectedHigh = ( (int64_t) resultLow < 0 ) ? -1 : 0;
                     setflag_CO( resultHigh != expectedHigh ); // SF/ZF/AF/PF undefined
                 }
                 else if ( 0x66 == _prefix.size ) // 16-bit: imm16
                 {
-                    int32_t result32 = (int32_t) (int16_t) get_rm16() * (int32_t) (int16_t) get_rip16();
+                    int32_t imm = (int16_t) get_rip16();
+                    int32_t result32 = (int32_t) (int16_t) get_rm16() * imm;
                     uint16_t result16 = (uint16_t) result32;
                     regs[ _reg ].q = ( regs[ _reg ].q & ~ (uint64_t) 0xffff ) | result16;
                     setflag_CO( result32 != (int32_t) (int16_t) result16 ); // SF/ZF/AF/PF undefined
                 }
                 else // 32-bit: imm32
                 {
-                    int64_t result64 = (int64_t) (int32_t) get_rm32() * (int64_t) (int32_t) get_rip32();
+                    int64_t imm = (int32_t) get_rip32();
+                    int64_t result64 = (int64_t) (int32_t) get_rm32() * imm;
                     uint32_t result32 = (uint32_t) result64;
                     regs[ _reg ].q = result32;
                     setflag_CO( result64 != (int64_t) (int32_t) result32 ); // SF/ZF/AF/PF undefined
@@ -7579,20 +8903,18 @@ _prefix_is_set:
             case 0x84: // test r/m8, r8
             {
                 decode_rm();
-                set_PSZ( (uint8_t) ( get_rm8() & get_reg8() ) );
-                reset_CO();
+                op_and( get_rm8(), get_reg8() );
                 break;
             }
             case 0x85: // test r/m, reg
             {
                 decode_rm();
                 if ( _rex.W )
-                    set_PSZ( get_rm64() & regs[ _reg ].q );
+                    op_and( get_rm64(), regs[ _reg ].q );
                 else if ( 0x66 == _prefix.size )
-                    set_PSZ( (uint16_t) ( get_rm16() & regs[ _reg ].w ) );
+                    op_and( get_rm16(), regs[ _reg ].w );
                 else
-                    set_PSZ( get_rm32() & regs[ _reg ].d );
-                reset_CO();
+                    op_and( get_rm32(), regs[ _reg ].d );
                 break;
             }
             case 0x86: // xchg r/m8, r8
@@ -9123,6 +10445,7 @@ _prefix_is_set:
                     uint8_t val = get_rm8();
                     setflag_c( 0 != val );
                     uint8_t result = (uint8_t) ( 0 - val );
+                    setflag_a( 0 != ( val & 0xf ) );
                     setflag_o( 0x80 == val );
                     set_rm8( result );
                     set_PSZ( result );
@@ -9231,6 +10554,7 @@ _prefix_is_set:
                         uint64_t val = get_rm64();
                         setflag_c( 0 != val );
                         uint64_t result = 0 - val;
+                        setflag_a( 0 != ( val & 0xf ) );
                         setflag_o( 0x8000000000000000ULL == val );
                         set_PSZ( result );
                         set_rm64( result );
@@ -9240,6 +10564,7 @@ _prefix_is_set:
                         uint16_t val = get_rm16();
                         setflag_c( 0 != val );
                         uint16_t result = (uint16_t) ( 0 - val );
+                        setflag_a( 0 != ( val & 0xf ) );
                         setflag_o( 0x8000 == val );
                         set_PSZ( result );
                         set_rm16( result );
@@ -9249,6 +10574,7 @@ _prefix_is_set:
                         uint32_t val = get_rm32();
                         setflag_c( 0 != val );
                         uint32_t result = 0 - val;
+                        setflag_a( 0 != ( val & 0xf ) );
                         setflag_o( 0x80000000U == val );
                         set_PSZ( result );
                         set_rm32( result );
@@ -9472,6 +10798,7 @@ _prefix_is_set:
                         uint8_t * pdst = get_rm_ptr8();
                         *pdst = *pdst + 1;
                         set_PSZ( *pdst );
+                        setflag_a( 0 == ( *pdst & 0xf ) );
                         setflag_o( 0x80 == *pdst );
                         break;
                     }
@@ -9480,6 +10807,7 @@ _prefix_is_set:
                         uint8_t * pdst = get_rm_ptr8();
                         *pdst = *pdst - 1;
                         set_PSZ( *pdst );
+                        setflag_a( 0xf == ( *pdst & 0xf ) );
                         setflag_o( 0x7f == *pdst );
                         break;
                     }
@@ -9498,6 +10826,7 @@ _prefix_is_set:
                         {
                             uint64_t val = 1 + get_rm64();
                             set_PSZ( val );
+                            setflag_a( 0 == ( val & 0xf ) );
                             setflag_o( val == ( 1ull << 63 ) );
                             set_rm64( val );
                         }
@@ -9505,6 +10834,7 @@ _prefix_is_set:
                         {
                             uint16_t val = 1 + get_rm16();
                             set_PSZ( val );
+                            setflag_a( 0 == ( val & 0xf ) );
                             setflag_o( val == ( 1u << 15 ) );
                             set_rm16( val );
                         }
@@ -9512,6 +10842,7 @@ _prefix_is_set:
                         {
                             uint32_t val = 1 + get_rm32();
                             set_PSZ( val );
+                            setflag_a( 0 == ( val & 0xf ) );
                             setflag_o( val == ( 1u << 31 ) );
                             set_rm32( val );
                         }
@@ -9523,6 +10854,7 @@ _prefix_is_set:
                         {
                             uint64_t val = get_rm64() - 1;
                             set_PSZ( val );
+                            setflag_a( 0xf == ( val & 0xf ) );
                             setflag_o( val == ( ( 1ull << 63 ) - 1 ) );
                             set_rm64( val );
                         }
@@ -9530,6 +10862,7 @@ _prefix_is_set:
                         {
                             uint16_t val = get_rm16() - 1;
                             set_PSZ( val );
+                            setflag_a( 0xf == ( val & 0xf ) );
                             setflag_o( val == ( ( 1u << 15 ) - 1 ) );
                             set_rm16( val );
                         }
@@ -9537,6 +10870,7 @@ _prefix_is_set:
                         {
                             uint32_t val = get_rm32() - 1;
                             set_PSZ( val );
+                            setflag_a( 0xf == ( val & 0xf ) );
                             setflag_o( val == ( ( 1u << 31 ) - 1 ) );
                             set_rm32( val );
                         }
