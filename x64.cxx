@@ -4008,11 +4008,11 @@ template <typename T> T x64::handle_math_nan( T a, T b, bool x87 )
 {
     if ( my_isnan( a ) )
     {
-        if ( my_isnan( b ) )
+        if ( x87 && my_isnan( b ) ) // sse always returns the first operand if it's a NaN
         {
             if ( signbit( a ) && signbit( b ) )
                 return (T) -MY_NAN;
-            if ( mode32 && x87 )    // an interesting difference between 32 and 64 bit when math on an x87 (but not sse2)
+            if ( mode32 )    // an interesting difference between 32 and 64 bit when math on an x87 (but not sse2)
                 return (T) MY_NAN;
             return quiet_nan( a );
         }

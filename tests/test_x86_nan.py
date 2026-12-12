@@ -28,12 +28,14 @@ static const Case64 doubles[] = {
     {0x7ff0000000000001, 0x7ff0000000000002, 0x7ff8000000000001}, {0x7ff8000000000005, 0x7ff0000000000002, 0x7ff8000000000005},
     {0x7ff0000000000001, 0x7ff8000000000005, 0x7ff8000000000001}, {0x7ff0000000000001, 0x7ff0000000000000, 0x7ff8000000000001},
     {0x7ff8000000000005, 0x3ff0000000000000, 0x7ff8000000000005},
+    {0xfff0000000000001, 0xfff8000000000005, 0xfff8000000000001}, {0xfff8000000000005, 0xfff8000000000002, 0xfff8000000000005},
 };
 struct Case32 { uint32_t a, b, expected; };
 static const Case32 floats[] = {
     {0x7f8bc868, 0x3f800000, 0x7fcbc868}, {0x3f800000, 0x7f8bc868, 0x7fcbc868},
     {0xff800001, 0x40000000, 0xffc00001}, {0x7f800001, 0x7f800002, 0x7fc00001},
     {0x7fc00005, 0x7f800002, 0x7fc00005}, {0x7f800001, 0x7f800000, 0x7fc00001},
+    {0xffc00005, 0xff800002, 0xffc00005},
 };
 // the memory operands stay integers so that the compiler never loads them with x87 instructions, which would quiet them
 #define SSE(op, load, type, c) { type r; \
@@ -82,7 +84,7 @@ class NanTests(unittest.TestCase):
             p = subprocess.run([str(compiler), '-O1', '-msse2', '-static', str(source), '-o', str(binary)],
                                capture_output=True, text=True, timeout=120)
             self.assertEqual(p.returncode, 0, p.stdout+p.stderr)
-            programs = [(command, [], 94)]
+            programs = [(command, [], 112)]
             qemu = shutil.which('qemu-i386' if mode == 32 else 'qemu-x86_64')
             if qemu: programs.insert(0, ([qemu], ['one-nan'], 64))
             for executable, arguments, count in programs:
