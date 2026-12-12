@@ -2,8 +2,9 @@
 
 This folder measures how x86 implementations round floating-point results and set exception flags. It runs the same
 908 cases on each implementation and compares every result with a reference computed from the Intel SDM rules using
-exact rational arithmetic. Implementations covered so far: x64os, x32os, QEMU and Windows Prism. Results from Intel
-hardware and Rosetta 2 are still needed: see "Adding results from other machines" below.
+exact rational arithmetic. Implementations covered so far: Intel hardware (Linux), x64os, x32os, QEMU, Rosetta 2 and
+Windows Prism. Results from Intel hardware running Windows are still needed: see "Adding results from other machines"
+below.
 
 The cases cover:
 - SSE add/sub/mul/div/sqrt (double and float) under each MXCSR rounding mode, with FTZ and DAZ.
@@ -37,7 +38,8 @@ If Intel hardware disagrees with expected.txt anywhere, the hardware is right: f
 
 ## Adding results from other machines
 
-Two machines still need to add results. Each needs:
+The Intel machine's Windows results are still needed. The Intel Linux and Apple silicon results are done; the steps for
+them are kept for rerunning. Each machine needs:
 - Python 3.
 - A C++ compiler: Xcode's clang on macOS, LLVM clang++ with the Windows SDK on Windows, g++ on Linux.
 - The x86 Linux cross toolchains in toolchains/, for the x64os and x32os runs. `tests/x86_toolchain.py` says where
@@ -101,9 +103,14 @@ Questions the new results should answer:
 
 ## Findings so far (2026-12-12)
 
-- **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm) and the
-  native long-double x87 (x86-64 Linux build, run under QEMU). They never set exception flags: no MXCSR flags, no x87
-  status-word exception bits, no C1. Their CPUID doesn't report SSE4.1, so the ROUNDSD cases print `skip`.
+- **Intel hardware (Linux):** matches expected.txt exactly, values and flags, in 64-bit and 32-bit code.
+- **Rosetta 2 (macOS 27.2.1, Apple M5 Pro):** identical to the Intel hardware in all 908 cases. It computes x87 at the
+  full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
+  rules for FTZ, DAZ, tininess and default NaNs, flags included.
+- **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm, macOS) and
+  the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). They never set exception
+  flags: no MXCSR flags, no x87 status-word exception bits, no C1. Their CPUID doesn't report SSE4.1, so the ROUNDSD
+  cases print `skip`.
   - Bugs fixed by the commit that added this folder:
     - SSE arithmetic and CVTSD2SS ignored the MXCSR rounding mode, FTZ and DAZ.
     - x87 arithmetic ignored the rounding mode and rounded twice under reduced precision control.
