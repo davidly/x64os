@@ -3911,6 +3911,12 @@ double set_double_sign( double d, bool sign )
         ext80::control_word_ref() = cw;
     } //set_x87_control_word
 
+    static float80_t quiet_f80_nan( float80_t x ) // see quiet_nan()
+    {
+        x.get_bytes()[ 7 ] |= 0x40; // bit 62. Bit 63 is the explicit integer bit
+        return x;
+    } //quiet_f80_nan
+
     float80_t x64::handle_f80_math_nan( float80_t a, float80_t b )
     {
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
@@ -3931,14 +3937,14 @@ double set_double_sign( double d, bool sign )
                     double_to_ieee80( MY_NAN, r.get_bytes() );
                     return r;
                 }
-                return a;
+                return quiet_f80_nan( a );
             }
             else
-                return a;
+                return quiet_f80_nan( a );
         }
 
         assert( eb.is_nan() );
-        return b;
+        return quiet_f80_nan( b );
     } //handle_f80_math_nan
 
     inline float80_t ext80_to_float80_t( ext80 er )
@@ -3970,6 +3976,34 @@ float double_to_float( double d ) // platforms including RISC-V 64 don't have th
     return (float) d; // casting works for other cases
 } //double_to_float
 
+// x86 math never returns a signaling NaN. It sets the top fraction bit, which makes the NaN quiet, and keeps the rest of the value.
+
+static float quiet_nan( float f )
+{
+    uint32_t x;
+    memcpy( &x, &f, sizeof( x ) );
+    x |= 0x00400000;
+    memcpy( &f, &x, sizeof( f ) );
+    return f;
+} //quiet_nan
+
+static double quiet_nan( double d )
+{
+    uint64_t x;
+    memcpy( &x, &d, sizeof( x ) );
+    x |= 0x0008000000000000;
+    memcpy( &d, &x, sizeof( d ) );
+    return d;
+} //quiet_nan
+
+#if NATIVE_X87_LONG_DOUBLE
+static long double quiet_nan( long double ld )
+{
+    ( (uint8_t *) &ld )[ 7 ] |= 0x40; // bit 62. Bit 63 is the explicit integer bit
+    return ld;
+} //quiet_nan
+#endif
+
 template <typename T> T x64::handle_math_nan( T a, T b, bool x87 )
 {
     if ( my_isnan( a ) )
@@ -3980,14 +4014,14 @@ template <typename T> T x64::handle_math_nan( T a, T b, bool x87 )
                 return (T) -MY_NAN;
             if ( mode32 && x87 )    // an interesting difference between 32 and 64 bit when math on an x87 (but not sse2)
                 return (T) MY_NAN;
-            return a;
+            return quiet_nan( a );
         }
         else
-            return a;
+            return quiet_nan( a );
     }
 
     assert( my_isnan( b ) );
-    return b;
+    return quiet_nan( b );
 } //handle_math_nan
 
 float80_t do_f80_chs( float80_t x ) // change the sign of the number

@@ -436,6 +436,10 @@ memory, and instruction counts. `FAST_TIER_PROGRAMS` and `FAST_TIER_SEED` change
 number of programs and the seed. `tests/fast_tier_fuzz.cxx` describes how to replay
 the same programs on big-endian hosts.
 
+`tests/test_x86_nan.py` checks that SSE and x87 add, subtract, multiply, and divide
+turn signaling NaNs into quiet ones and keep their sign and payload. For nested
+binaries, set `X86_NAN_COMMAND_32` or `X86_NAN_COMMAND_64` as described below.
+
 `tests/test_x86_rounding.py` checks x87 FRNDINT and SSE float/double-to-integer
 conversions in all four rounding modes, with independent x87 and MXCSR settings.
 Vectors cover ties to even, signed zero, 80-bit precision, subnormals, and infinity;
