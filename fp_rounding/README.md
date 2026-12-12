@@ -2,9 +2,8 @@
 
 This folder measures how x86 implementations round floating-point results and set exception flags. It runs the same
 908 cases on each implementation and compares every result with a reference computed from the Intel SDM rules using
-exact rational arithmetic. Implementations covered so far: Intel hardware (Linux), x64os, x32os, QEMU, Rosetta 2 and
-Windows Prism. Results from Intel hardware running Windows are still needed: see "Adding results from other machines"
-below.
+exact rational arithmetic. Implementations covered so far: Intel hardware (Windows and Linux), x64os, x32os, QEMU,
+Rosetta 2 and Windows Prism. To add or rerun a machine, see "Adding results from other machines" below.
 
 The cases cover:
 - SSE add/sub/mul/div/sqrt (double and float) under each MXCSR rounding mode, with FTZ and DAZ.
@@ -38,8 +37,7 @@ If Intel hardware disagrees with expected.txt anywhere, the hardware is right: f
 
 ## Adding results from other machines
 
-The Intel machine's Windows results are still needed. The Intel Linux and Apple silicon results are done; the steps for
-them are kept for rerunning. Each machine needs:
+Every machine listed below has results; these steps rerun them or add another machine. Each machine needs:
 - Python 3.
 - A C++ compiler: Xcode's clang on macOS, LLVM clang++ with the Windows SDK on Windows, g++ on Linux.
 - The x86 Linux cross toolchains in toolchains/, for the x64os and x32os runs. `tests/x86_toolchain.py` says where
@@ -94,7 +92,7 @@ python3 fp_rounding/compare.py --detail rosetta-macos --kind x87        # values
 python3 fp_rounding/compare.py --diff intel64-linux rosetta-macos
 ```
 
-Questions the new results should answer:
+Questions the results answered (see Findings):
 - Does Intel hardware match expected.txt exactly?
 - Does Rosetta compute x87 at the full 64-bit precision, honour precision control, and set the x87 exception flags and
   C1? Prism does none of these.
@@ -103,7 +101,7 @@ Questions the new results should answer:
 
 ## Findings so far (2026-12-12)
 
-- **Intel hardware (Linux):** matches expected.txt exactly, values and flags, in 64-bit and 32-bit code.
+- **Intel hardware (Windows and Linux):** matches expected.txt exactly, values and flags, in 64-bit and 32-bit code.
 - **Rosetta 2 (macOS 27.2.1, Apple M5 Pro):** identical to the Intel hardware in all 908 cases. It computes x87 at the
   full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
   rules for FTZ, DAZ, tininess and default NaNs, flags included.
