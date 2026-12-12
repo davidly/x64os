@@ -865,6 +865,22 @@ private:
     template <typename T> T do_fmul( T a, T b );
     template <typename T> T do_fdiv( T a, T b );
 
+    // sse math honors the MXCSR rounding mode, FTZ, and DAZ. The default MXCSR takes the fast path.
+    enum { sse_op_add, sse_op_sub, sse_op_mul, sse_op_div, sse_op_sqrt };
+    template <typename T> T sse_compute( uint8_t op, T a, T b );
+    template <typename T> T sse_compute_rounded( uint8_t op, T a, T b, uint32_t rc );
+    template <typename T> T sse_math_mxcsr( uint8_t op, T a, T b );
+    template <typename T> T sse_math( uint8_t op, T a, T b )
+    {
+        return ( 0 == ( mxcsr & 0xe040 ) ) ? sse_compute( op, a, b ) : sse_math_mxcsr( op, a, b );
+    }
+    template <typename T> T sse_fadd( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fadd( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_add, a, b ); }
+    template <typename T> T sse_fsub( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fsub( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_sub, a, b ); }
+    template <typename T> T sse_fmul( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fmul( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_mul, a, b ); }
+    template <typename T> T sse_fdiv( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fdiv( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_div, a, b ); }
+    template <typename T> T sse_fsqrt( T a ) { return sse_math( (uint8_t) sse_op_sqrt, a, a ); }
+    float sse_cvtsd2ss( double d );
+
     float80_t do_f80_add( float80_t a, float80_t b );
     float80_t do_f80_sub( float80_t a, float80_t b );
     float80_t do_f80_mul( float80_t a, float80_t b );

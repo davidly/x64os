@@ -1435,9 +1435,9 @@ struct ext80 {
   static X87_EXT80_FORCEINLINE ext80 sqrt(const ext80& x) {
     ext80 a = x; a.canonicalize();
     if (a.is_nan()) return quiet_nan(a);
-    if (a.is_inf()) return a.sign ? make_qnan(1) : a;
+    if (a.is_inf()) return a.sign ? make_indefinite() : a;
     if (a.is_zero()) return a; // preserve -0
-    if (a.sign) return make_qnan(1);
+    if (a.sign) return make_indefinite();
 
     // Normalize even the smallest extended subnormal without converting to double.
     int e = (a.exp ? int(a.exp) : 1) - EXP_BIAS;
@@ -1668,6 +1668,45 @@ private:
     out_sig64 = m64;
   } //round_from_extra
 
+  // Rounds v, whose most significant bit is at bit (63 + EXTRA), once: to the precision and rounding mode of
+  // the control word. Rounding to 64 bits first and then to the precision would round twice and ignore the mode.
+  static X87_EXT80_FORCEINLINE void round_from_extra_cw(const u128& v, int EXTRA, bool sign,
+                                                        uint64_t& out_sig64, int& exp_adjust) {
+    const int P = pc_to_Pbits(get_pc_bits());
+    const int drop = (64 - P) + EXTRA;
+    exp_adjust = 0;
+
+    uint64_t main = u128_lo(shr(v, drop));
+    bool guard = (u128_lo(shr(v, drop - 1)) & 1ull) != 0;
+    bool sticky = (drop > 1) && !u128_is_zero(shl(v, 128 - (drop - 1)));
+
+    if (should_round_up(sign, guard, sticky, (main & 1ull) != 0, get_rc_bits())) {
+      main += 1;
+      if (P == 64 ? (main == 0) : (main == (1ull << P))) { // carry out of the significand
+        main = 1ull << (P - 1);
+        exp_adjust = 1;
+      }
+    }
+
+    out_sig64 = main << (64 - P);
+  } //round_from_extra_cw
+
+  // A finite result too large for the format: infinity, or the largest finite value when rounding toward zero
+  // or away from the sign of the result.
+  static X87_EXT80_FORCEINLINE ext80 overflow_result(bool sign) {
+    const uint16_t rc = get_rc_bits();
+    if (rc == CW_RC_NEAR || (rc == CW_RC_UP && !sign) || (rc == CW_RC_DOWN && sign)) return make_inf(sign);
+    const int P = pc_to_Pbits(get_pc_bits());
+    ext80 r;
+    r.sign = sign;
+    r.exp = EXP_INF_NAN - 1;
+    r.sig = (P == 64) ? ~0ull : (((1ull << P) - 1) << (64 - P));
+    return r;
+  } //overflow_result
+
+  // An exact zero sum of nonzero values is +0, except when rounding down.
+  static X87_EXT80_FORCEINLINE ext80 exact_zero_sum() { return make_zero(get_rc_bits() == CW_RC_DOWN); }
+
   public:
   // Intel-style floating compare condition codes
   // fccG = 0  (greater)
@@ -1734,11 +1773,11 @@ private:
     if (subop) b.sign = !b.sign;
 
     if (a.is_inf() || b.is_inf()) {
-      if (a.is_inf() && b.is_inf() && a.sign != b.sign) return make_qnan(1);
+      if (a.is_inf() && b.is_inf() && a.sign != b.sign) return make_indefinite();
       return a.is_inf() ? a : b;
     }
 
-    if (a.is_zero() && b.is_zero()) return make_zero(a.sign && b.sign);
+    if (a.is_zero() && b.is_zero()) return a.sign == b.sign ? make_zero(a.sign) : exact_zero_sum();
     if (a.is_zero()) return b;
     if (b.is_zero()) return a;
 
@@ -1776,11 +1815,11 @@ private:
   #if defined(X87_HAS_NATIVE_U128)
       if ((u128)sa >= (u128)sb) { mag = (u128)sa - (u128)sb; out_sign = a.sign; }
       else                      { mag = (u128)sb - (u128)sa; out_sign = b.sign; }
-      if (mag == 0) return make_zero(false);
+      if (mag == 0) return exact_zero_sum();
   #else
       if (ge(sa, sb)) { mag = sub(sa, sb); out_sign = a.sign; }
       else            { mag = sub(sb, sa); out_sign = b.sign; }
-      if (u128_is_zero(mag)) return make_zero(false);
+      if (u128_is_zero(mag)) return exact_zero_sum();
   #endif
     }
 
@@ -1791,17 +1830,17 @@ private:
     if (sh > 0) { mag = shr_sticky(mag, sh); e += sh; }
     else if (sh < 0) { mag = shl(mag, -sh); e += sh; }
 
-    // Round down to 64-bit sig
+    // Round once to the precision and rounding mode of the control word
     uint64_t sig64 = 0;
     int exp_adj = 0;
-    round_from_extra(mag, EXTRA, sig64, exp_adj);
+    round_from_extra_cw(mag, EXTRA, out_sign, sig64, exp_adj);
     e += exp_adj;
 
     ext80 r;
     r.sign = out_sign;
 
     int exp_biased = e + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return make_inf(out_sign);
+    if (exp_biased >= EXP_INF_NAN) return overflow_result(out_sign);
     if (exp_biased <= 0) {
       int rshift = 1 - exp_biased;
       u128 m = u128_from64(sig64);
@@ -1815,8 +1854,7 @@ private:
     r.exp = (uint16_t)exp_biased;
     r.sig = sig64;
     r.normalize();
-    ext80::apply_fp_control(r);
-    return r;
+    return r; // already rounded once; rounding again would round twice
   } //addsub
 
   // ---- multiply (fixed rounding: keep EXTRA bits during normalization) ----
@@ -1847,7 +1885,7 @@ private:
 
     uint64_t sig64 = 0;
     int exp_adj = 0;
-    round_from_extra(v, EXTRA, sig64, exp_adj);
+    round_from_extra_cw(v, EXTRA, a.sign ^ b.sign, sig64, exp_adj);
 
     // Exponent derivation:
     // value = (sa * 2^(ea-63)) * (sb * 2^(eb-63)) = (sa*sb) * 2^(ea+eb-126)
@@ -1860,7 +1898,7 @@ private:
     r.sign = a.sign ^ b.sign;
 
     int exp_biased = e_out + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return make_inf(r.sign);
+    if (exp_biased >= EXP_INF_NAN) return overflow_result(r.sign);
     if (exp_biased <= 0) {
       int rshift = 1 - exp_biased;
       u128 m = u128_from64(sig64);
@@ -1874,8 +1912,7 @@ private:
     r.exp = (uint16_t)exp_biased;
     r.sig = sig64;
     r.normalize();
-    apply_fp_control(r);
-    return r;
+    return r; // already rounded once
   } //mul
 
   // ---- divide (correct: avoids >128-bit numerator; keeps EXTRA bits via remainder) ----
@@ -1934,7 +1971,7 @@ private:
 
     uint64_t sig64 = 0;
     int exp_adj = 0;
-    round_from_extra(v, EXTRA, sig64, exp_adj);
+    round_from_extra_cw(v, EXTRA, a.sign ^ b.sign, sig64, exp_adj);
 
     // Exponent:
     // q0 computed with scale 2^63, then we appended EXTRA bits => overall scale 2^(63+EXTRA).
@@ -1955,7 +1992,7 @@ private:
     r.sign = a.sign ^ b.sign;
 
     int exp_biased = e_out + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return make_inf(r.sign);
+    if (exp_biased >= EXP_INF_NAN) return overflow_result(r.sign);
     if (exp_biased <= 0) {
       int rshift = 1 - exp_biased;
       u128 m = u128_from64(sig64);
@@ -1969,8 +2006,7 @@ private:
     r.exp = (uint16_t)exp_biased;
     r.sig = sig64;
     r.normalize();
-    apply_fp_control(r);
-    return r;
+    return r; // already rounded once
   } //div
 }; //ext80
 

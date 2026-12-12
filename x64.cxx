@@ -46,6 +46,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
+#include <cfenv>
 #include <limits>
 #include <bitset>
 #include <type_traits>
@@ -2930,7 +2931,7 @@ template <typename T> T round_i_from_double( double d, uint8_t rm )
     if ( my_isnan( d ) || isinf( d ) )
         return indefinite;
 
-    if ( d > (double) std::numeric_limits<T>::max() )
+    if ( d >= -(double) std::numeric_limits<T>::min() ) // 2^(bits-1). (double) max() rounds up to it for int64_t
         return indefinite;
 
     if ( d < (double) std::numeric_limits<T>::min() )
@@ -4455,6 +4456,164 @@ template <typename T> T x64::do_fdiv( T a, T b )
     return a / b;
 } //do_fdiv
 
+template <typename T> static T do_fsqrt( T a )
+{
+    if ( my_isnan( a ) )
+        return quiet_nan( a );
+    if ( a < 0 ) // the default NaN is negative on x86. -0 isn't less than 0, and its root is -0.
+        return (T) -MY_NAN;
+    return std::sqrt( a );
+} //do_fsqrt
+
+// SSE math follows MXCSR: its rounding mode (RC), flush to zero (FTZ) and denormals are zero (DAZ). With the
+// default MXCSR, the host's default rounding gives the same results. Otherwise the host computes in the guest's
+// rounding mode, and FTZ and DAZ are applied here: Arm's flush-to-zero mode differs from x86. It flushes inputs and
+// results together, and it decides that a result is tiny before rounding, where x86 decides after rounding.
+
+const uint32_t mxcsr_daz = 0x40;
+const uint32_t mxcsr_ftz = 0x8000;
+const uint32_t mxcsr_nondefault_math = 0xe040; // DAZ, RC, FTZ
+static const int host_rounding_modes[ 4 ] = { FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO };
+
+template <typename T> static T flush_denormal( T x )
+{
+    return ( 0 != x && std::fabs( x ) < std::numeric_limits<T>::min() ) ? std::copysign( (T) 0, x ) : x;
+} //flush_denormal
+
+template <typename T> T x64::sse_compute( uint8_t op, T a, T b )
+{
+    switch ( op )
+    {
+        case sse_op_add: return do_fadd( a, b );
+        case sse_op_sub: return do_fsub( a, b );
+        case sse_op_mul: return do_fmul( a, b );
+        case sse_op_div: return do_fdiv( a, b );
+        default: return do_fsqrt( a );
+    }
+} //sse_compute
+
+template <typename T> T x64::sse_compute_rounded( uint8_t op, T a, T b, uint32_t rc )
+{
+    if ( 0 == rc )
+        return sse_compute( op, a, b );
+
+    // The volatile operands and result keep the compiler from computing outside the guest's rounding mode
+    int previous = fegetround();
+    fesetround( host_rounding_modes[ rc ] );
+    volatile T va = a, vb = b;
+    volatile T result = sse_compute( op, (T) va, (T) vb );
+    fesetround( previous );
+    return result;
+} //sse_compute_rounded
+
+template <typename T> T x64::sse_math_mxcsr( uint8_t op, T a, T b )
+{
+    if ( mxcsr & mxcsr_daz )
+    {
+        a = flush_denormal( a );
+        b = flush_denormal( b );
+    }
+
+    uint32_t rc = ( mxcsr >> 13 ) & 3;
+    T result = sse_compute_rounded( op, a, b, rc );
+
+    // FTZ flushes a result that's tiny after rounding: below the smallest normal when rounded with an unbounded
+    // exponent. A subnormal result is tiny. A result rounded up to the smallest normal may be tiny too: scaling
+    // an operand by 2^64 keeps the scaled result clear of the subnormal range, so it rounds as if unbounded.
+    if ( ( mxcsr & mxcsr_ftz ) && 0 != result && std::fabs( result ) <= std::numeric_limits<T>::min() )
+    {
+        bool tiny = ( std::fabs( result ) < std::numeric_limits<T>::min() );
+        if ( !tiny && ( sse_op_mul == op || sse_op_div == op ) ) // exact sums and differences are never tiny here
+        {
+            const T scale = (T) 18446744073709551616.0; // 2^64
+            T sa = a, sb = b;
+            if ( std::fabs( a ) <= 1 )
+                sa = a * scale;
+            else if ( sse_op_mul == op )
+                sb = b * scale;
+            else
+                sb = b / scale;
+            tiny = ( std::fabs( sse_compute_rounded( op, sa, sb, rc ) ) < std::numeric_limits<T>::min() * scale );
+        }
+        if ( tiny )
+            result = std::copysign( (T) 0, result );
+    }
+    return result;
+} //sse_math_mxcsr
+
+float x64::sse_cvtsd2ss( double d )
+{
+    if ( 0 == ( mxcsr & mxcsr_nondefault_math ) )
+        return double_to_float( d );
+
+    if ( mxcsr & mxcsr_daz )
+        d = flush_denormal( d );
+
+    uint32_t rc = ( mxcsr >> 13 ) & 3;
+    int previous = fegetround();
+    fesetround( host_rounding_modes[ rc ] );
+    volatile double vd = d;
+    volatile float result = double_to_float( vd );
+    volatile float scaled = 0;
+    if ( ( mxcsr & mxcsr_ftz ) && 0 != result && std::fabs( result ) == std::numeric_limits<float>::min() )
+        scaled = double_to_float( vd * 18446744073709551616.0 ); // as in sse_math_mxcsr, 2^64 makes the exponent unbounded
+    fesetround( previous );
+
+    float r = result;
+    if ( ( mxcsr & mxcsr_ftz ) && 0 != r && std::fabs( r ) <= std::numeric_limits<float>::min() &&
+         ( std::fabs( r ) < std::numeric_limits<float>::min() ||
+           std::fabs( (float) scaled ) < std::numeric_limits<float>::min() * 18446744073709551616.0f ) )
+        r = std::copysign( 0.0f, r );
+    return r;
+} //sse_cvtsd2ss
+
+// x87 stores to m32fp and m64fp round once, in the x87 rounding mode. Converting through double would round to
+// nearest, and would round a float twice. Native long doubles convert with the host x87, which does the same.
+
+static double f80_to_m64( float80_t x, uint8_t rm )
+{
+    #if NATIVE_X87_LONG_DOUBLE
+        (void) rm;
+        return x.getd();
+    #else
+        uint64_t bits;
+        if ( !ieee80_round_to_ieee( x.get_bytes(), 53, 11, (i80_round_mode) rm, &bits ) )
+            return x.getd(); // NaN, infinity, or zero
+        double d;
+        memcpy( &d, &bits, sizeof( d ) );
+        return d;
+    #endif
+} //f80_to_m64
+
+static float f80_to_m32( float80_t x, uint8_t rm )
+{
+    #if NATIVE_X87_LONG_DOUBLE
+        (void) rm;
+        return x.getf();
+    #else
+        uint64_t bits;
+        if ( !ieee80_round_to_ieee( x.get_bytes(), 24, 8, (i80_round_mode) rm, &bits ) )
+            return x.getf(); // NaN, infinity, or zero
+        uint32_t b32 = (uint32_t) bits;
+        float f;
+        memcpy( &f, &b32, sizeof( f ) );
+        return f;
+    #endif
+} //f80_to_m32
+
+// fist, fistp, and fisttp convert the 80-bit value directly. Going through double would round values that have
+// more than 53 significant bits. Values out of range, infinities, and NaNs store the integer indefinite value.
+
+template <typename T> static T f80_to_int( float80_t x, uint8_t rm )
+{
+    int64_t i = 0;
+    i80_to_i64_status status = ieee80_to_int64( x.get_bytes(), &i, (i80_round_mode) rm );
+    if ( I80I64_INVALID == status || I80I64_OVERFLOW == status ||
+         i < std::numeric_limits<T>::min() || i > std::numeric_limits<T>::max() )
+        return std::numeric_limits<T>::min();
+    return (T) i;
+} //f80_to_int
+
 const uint8_t ccB = 2;
 const uint8_t ccNB = 3;
 const uint8_t ccE = 4;
@@ -5831,10 +5990,10 @@ prefixed_0f:
                             break; \
                         }
 
-                    FAST_SCALAR_MATH( 0x58, do_fadd )
-                    FAST_SCALAR_MATH( 0x59, do_fmul )
-                    FAST_SCALAR_MATH( 0x5c, do_fsub )
-                    FAST_SCALAR_MATH( 0x5e, do_fdiv )
+                    FAST_SCALAR_MATH( 0x58, sse_fadd )
+                    FAST_SCALAR_MATH( 0x59, sse_fmul )
+                    FAST_SCALAR_MATH( 0x5c, sse_fsub )
+                    FAST_SCALAR_MATH( 0x5e, sse_fdiv )
 
                     #define FAST_XMM_OP( opcode, e0, e1 ) \
                         case opcode | pfx66: \
@@ -6572,18 +6731,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & dst = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // sqrtsd xmm1, xmm2/m64  sqrt of low double
-                            dst.setd( 0, sqrt( get_rmxdouble( 0 ) ) );
+                            dst.setd( 0, sse_fsqrt( get_rmxdouble( 0 ) ) );
                         else if ( 0xf3 == _prefix.sse2_repeat ) // sqrtss xmm1 / xmm2/m32  sqrt of low float
-                            dst.setf( 0, sqrtf( get_rmxfloat( 0 ) ) );
+                            dst.setf( 0, sse_fsqrt( get_rmxfloat( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // sqrtpd xmm1, xmm2/m128  compute sqrt of packed doubles
                         {
                             for ( uint32_t e = 0; e < 2; e++ )
-                                dst.setd( e, sqrt( get_rmxdouble( e ) ) );
+                                dst.setd( e, sse_fsqrt( get_rmxdouble( e ) ) );
                         }
                         else if ( 0 == _prefix.sse2_repeat && 0 == _prefix.size ) // sqrtps xmm1, xmm2/m128. compute sqrt of packed singles
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                dst.setf( e, sqrtf( get_rmxfloat( e ) ) );
+                                dst.setf( e, sse_fsqrt( get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -6695,18 +6854,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // addsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fadd( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_fadd( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // addpd xmm1, xmm2/m128   add packed double values
                         {
-                            xmm1.setd( 0, do_fadd( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fadd( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_fadd( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_fadd( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // addss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fadd( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_fadd( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // addps xmm1, xmm2/m128   add packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fadd( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_fadd( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -6718,18 +6877,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // mulsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fmul( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_fmul( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // mulpd xmm1, xmm2/m128   multiply packed double values
                         {
-                            xmm1.setd( 0, do_fmul( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fmul( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_fmul( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_fmul( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // mulss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fmul( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_fmul( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // mulps xmm1, xmm2/m128   multiply packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fmul( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_fmul( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -6743,13 +6902,13 @@ _prefix_is_set:
                         {
                             double val0 = get_rmxdouble( 0 );
                             double val1 = get_rmxdouble( 1 );
-                            xregs[ _reg ].setf( 0, double_to_float( val0 ) );
-                            xregs[ _reg ].setf( 1, double_to_float( val1 ) );
+                            xregs[ _reg ].setf( 0, sse_cvtsd2ss( val0 ) );
+                            xregs[ _reg ].setf( 1, sse_cvtsd2ss( val1 ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvtss2sd xmm1, xmm2/m32   convert scalar float to scalar double
                             xregs[ _reg ].setd( 0, float_to_double( get_rmxfloat( 0 ) ) );
                         else if ( 0xf2 == _prefix.sse2_repeat ) // cvtsd2ss xmm1, xmm2/m32   convert scalar double to scalar float
-                            xregs[ _reg ].setf( 0, double_to_float( get_rmxdouble( 0 ) ) );
+                            xregs[ _reg ].setf( 0, sse_cvtsd2ss( get_rmxdouble( 0 ) ) );
                         else // cvtps2pd xmm1, xmm2/m64 convert two packed floats in 2 to two packed doubles in 1
                         {
                             float val0 = get_rmxfloat( 0 );
@@ -6790,18 +6949,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // subsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fsub( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_fsub( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // subpd xmm1, xmm2/m128   subtract packed double values
                         {
-                            xmm1.setd( 0, do_fsub( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fsub( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_fsub( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_fsub( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // subss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fsub( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_fsub( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // subps xmm1, xmm2/m128   subtract packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fsub( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_fsub( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -6836,18 +6995,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // divsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fdiv( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_fdiv( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // divpd xmm1, xmm2/m128   divide packed double values
                         {
-                            xmm1.setd( 0, do_fdiv( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fdiv( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_fdiv( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_fdiv( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // divss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fdiv( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_fdiv( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // divps xmm1, xmm2/m128   divide packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fdiv( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_fdiv( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -9976,9 +10135,9 @@ _prefix_is_set:
                     if ( 0 == _reg ) // fld m32fp. pushes m32fp onto the fpu register stack
                         push_fp( float_to_double( getfloat( effective_address() ) ) );
                     else if ( 2 == _reg ) // fst m32fp copy st to m32fp
-                        set_rmfloat( peek_fp( 0 ).getf() );
+                        set_rmfloat( f80_to_m32( peek_fp( 0 ), get_x87_rounding_mode() ) );
                     else if ( 3 == _reg ) // fstp m32fp copy st to m32fp and pop register stack
-                        set_rmfloat( pop_fp().getf() );
+                        set_rmfloat( f80_to_m32( pop_fp(), get_x87_rounding_mode() ) );
                     else if ( 4 == _reg ) // fnldenv m14/28byte  loads fpu status info from memory
                     {
                         // 32-bit protected-mode format packs each 16-bit field into its own 4-byte
@@ -10109,11 +10268,11 @@ _prefix_is_set:
                     if ( 0 == _reg ) // fild m32int
                         push_fp( (double) (int32_t) get_rm32() );
                     else if ( 1 == _reg ) // fisttp m32int
-                        set_rm32( round_i_from_double<int32_t>( pop_fp().getd(), ROUNDING_MODE_TRUNCATE ) );
+                        set_rm32( f80_to_int<int32_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
                     else if ( 2 == _reg ) // fstp m32int   store st(0) in m32int
-                        set_rm32( round_i_from_double<int32_t>( peek_fp( 0 ).getd(), get_x87_rounding_mode() ) );
+                        set_rm32( f80_to_int<int32_t>( peek_fp( 0 ), get_x87_rounding_mode() ) );
                     else if ( 3 == _reg ) // fistp m32int
-                        set_rm32( round_i_from_double<int32_t>( pop_fp().getd(), get_x87_rounding_mode() ) );
+                        set_rm32( f80_to_int<int32_t>( pop_fp(), get_x87_rounding_mode() ) );
                     else if ( 4 == _reg ) // nop, clear exceptions, init fp unit
                     {
                         x87_fpu_control_word = 0x37f;
@@ -10205,14 +10364,12 @@ _prefix_is_set:
                         push_fp( get_rmdouble() );
                     else if ( 1 == _reg ) // fisttp m64int
                     {
-                        int64_t i64 = 0;
-                        ieee80_to_int64( pop_fp().get_bytes(), & i64, (i80_round_mode) ROUNDING_MODE_TRUNCATE );
-                        set_rm64( i64 );
+                        set_rm64( f80_to_int<int64_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
                     }
                     else if ( 2 == _reg ) // fst m64fp  copy st(0) to m64fp
-                        set_rmdouble( peek_fp( 0 ).getd() );
+                        set_rmdouble( f80_to_m64( peek_fp( 0 ), get_x87_rounding_mode() ) );
                     else if ( 3 == _reg ) // fstp m64fp  copy st(0) to m64fp and pop register stack
-                        set_rmdouble( pop_fp().getd() );
+                        set_rmdouble( f80_to_m64( pop_fp(), get_x87_rounding_mode() ) );
                     else if ( 4 == _reg ) // frstor m108byte  restore fpu state
                     {
                         uint64_t ea = effective_address();
@@ -10335,11 +10492,11 @@ _prefix_is_set:
                     if ( 0 == _reg ) // fild m64int
                         push_fp( (double) (int16_t) get_rm16() );
                     else if ( 1 == _reg ) // fisttp m16int
-                        set_rm16( round_i_from_double<int16_t>( pop_fp().getd(), ROUNDING_MODE_TRUNCATE ) );
+                        set_rm16( f80_to_int<int16_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
                     else if ( 2 == _reg ) // fistp m16int   store st(0) in m16int
-                        set_rm16( round_i_from_double<int16_t>( peek_fp( 0 ).getd(), get_x87_rounding_mode() ) );
+                        set_rm16( f80_to_int<int16_t>( peek_fp( 0 ), get_x87_rounding_mode() ) );
                     else if ( 3 == _reg ) // fistp m16int   store st(0) in m16int and pop register stack
-                        set_rm16( round_i_from_double<int16_t>( pop_fp().getd(), get_x87_rounding_mode() ) );
+                        set_rm16( f80_to_int<int16_t>( pop_fp(), get_x87_rounding_mode() ) );
                     else if ( 4 == _reg ) // fbld m80bcd  load a packed bcd integer from memory to the fpu stack
                     {
                         uint8_t * p = (uint8_t *) getmem( effective_address() );
@@ -10382,10 +10539,7 @@ _prefix_is_set:
                     }
                     else if ( 7 == _reg ) // fistp m64int store st(0) as an m64int and pop fp stack
                     {
-                        float80_t f = pop_fp();
-                        int64_t i = 0;
-                        ieee80_to_int64( f.get_bytes(), &i, (i80_round_mode) get_x87_rounding_mode() );
-                        set_rm64( i );
+                        set_rm64( f80_to_int<int64_t>( pop_fp(), get_x87_rounding_mode() ) );
                     }
                     else
                         unhandled();

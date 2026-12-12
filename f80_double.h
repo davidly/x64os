@@ -467,6 +467,10 @@ inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
             *out = 1;
             return I80I64_INEXACT;
         }
+        if (mode == I80_RNE && e_unb == -1 && sig > 0x8000000000000000ULL) { /* 0.5 < |value| < 1 rounds to +/-1 */
+            *out = sign ? -1 : 1;
+            return I80I64_INEXACT;
+        }
         *out = 0;
         return has_frac ? I80I64_INEXACT : I80I64_OK;
     }
@@ -520,6 +524,65 @@ inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
     }
 
     return inexact ? I80I64_INEXACT : I80I64_OK;
+}
+
+/* Round x87 80-bit (10 bytes LE) to an IEEE binary format with p significand bits (counting the implicit bit) and
+   ebits exponent bits, such as 53 and 11 for double or 24 and 8 for float, in the given rounding mode. The result
+   is rounded once, including subnormal results and overflow. Returns 0 and leaves *out unchanged for NaN, infinity
+   and zero, which convert without rounding. */
+inline int ieee80_round_to_ieee(const unsigned char in[10], int p, int ebits, i80_round_mode mode, uint64_t *out)
+{
+    uint64_t sig = u64_from_le(in + 0);
+    uint16_t se  = u16_from_le(in + 8);
+    int sign     = (se >> 15) & 1;
+    int e80      = se & 0x7FFF;
+    if (e80 == 0x7FFF || sig == 0) return 0;
+
+    /* value = sig * 2^(e - 63) with bit 63 of sig set */
+    int32_t e = (e80 == 0) ? (1 - EXT80_EXP_BIAS) : (e80 - EXT80_EXP_BIAS);
+    int lz = clz64(sig);
+    sig <<= lz;
+    e -= lz;
+
+    const int bias = (1 << (ebits - 1)) - 1;
+    const int emin = 1 - bias;
+    const int emax = bias;
+
+    /* Keep p bits for a normal result; fewer for a subnormal one */
+    int32_t shift = 64 - p + ((e < emin) ? (emin - e) : 0);
+    uint64_t main, guard, sticky;
+    if (shift > 64) { main = 0; guard = 0; sticky = 1; }
+    else if (shift == 64) { main = 0; guard = sig >> 63; sticky = (sig << 1) != 0; }
+    else {
+        main = sig >> shift;
+        guard = (sig >> (shift - 1)) & 1;
+        sticky = (shift > 1) && ((sig << (65 - shift)) != 0);
+    }
+
+    int up = 0;
+    if (guard || sticky) {
+        if (mode == I80_RNE) up = guard && (sticky || (main & 1));
+        else if (mode == I80_FLOOR) up = sign;
+        else if (mode == I80_CEIL) up = !sign;
+    }
+    if (up) main++;
+
+    int32_t E = (e < emin) ? emin : e; /* exponent of bit (p - 1) of main */
+    if (main >> p) { main >>= 1; E++; } /* rounding carried out of the significand */
+
+    const uint64_t frac_mask = (1ULL << (p - 1)) - 1;
+    const uint64_t sign_bit = (uint64_t)sign << (p - 1 + ebits);
+    if (E > emax) {
+        int to_inf = (mode == I80_RNE) || (mode == I80_CEIL && !sign) || (mode == I80_FLOOR && sign);
+        *out = sign_bit | (to_inf ? ((uint64_t)((1 << ebits) - 1) << (p - 1))
+                                  : (((uint64_t)(2 * bias) << (p - 1)) | frac_mask));
+        return 1;
+    }
+
+    /* Without bit (p - 1) the result is subnormal or zero */
+    uint64_t biased = (main >> (p - 1)) ? (uint64_t)(E + bias) : 0;
+    *out = sign_bit | (biased << (p - 1)) | (main & frac_mask);
+    return 1;
 }
 
 #ifdef __cplusplus
