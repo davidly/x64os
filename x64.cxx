@@ -46,7 +46,6 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <cfenv>
 #include <limits>
 #include <bitset>
 #include <type_traits>
@@ -4466,19 +4465,203 @@ template <typename T> static T do_fsqrt( T a )
 } //do_fsqrt
 
 // SSE math follows MXCSR: its rounding mode (RC), flush to zero (FTZ) and denormals are zero (DAZ). With the
-// default MXCSR, the host's default rounding gives the same results. Otherwise the host computes in the guest's
-// rounding mode, and FTZ and DAZ are applied here: Arm's flush-to-zero mode differs from x86. It flushes inputs and
-// results together, and it decides that a result is tiny before rounding, where x86 decides after rounding.
+// default MXCSR, the host's default rounding gives the same results. The other rounding modes are computed with
+// integers because not every host can change its rounding mode: m68 and sparc builds have no fesetround(), and it has no
+// effect on math in guests of armos, rvos, and x32os. FTZ and DAZ are applied here too: Arm's flush-to-zero mode
+// differs from x86. It flushes inputs and results together, and it decides that a result is tiny before rounding, where
+// x86 decides after rounding.
 
 const uint32_t mxcsr_daz = 0x40;
 const uint32_t mxcsr_ftz = 0x8000;
 const uint32_t mxcsr_nondefault_math = 0xe040; // DAZ, RC, FTZ
-static const int host_rounding_modes[ 4 ] = { FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO };
+
+template <typename T> static T signed_zero( bool negative ) { return (T) set_double_sign( 0.0, negative ); }
 
 template <typename T> static T flush_denormal( T x )
 {
-    return ( 0 != x && std::fabs( x ) < std::numeric_limits<T>::min() ) ? std::copysign( (T) 0, x ) : x;
+    return ( 0 != x && std::fabs( x ) < std::numeric_limits<T>::min() ) ? signed_zero<T>( signbit( x ) ) : x;
 } //flush_denormal
+
+// A finite, nonzero value: sig * 2^(e - 63), with bit 63 of sig set. Bit 0 is also set if any lower bits were lost
+// (round to odd). A float or double has at least 11 fewer bits, so rounding that to one is the same as rounding the
+// exact value.
+
+struct exact_fp
+{
+    bool sign;
+    int32_t e;
+    uint64_t sig;
+
+    void normalize()
+    {
+        int lz = clz64( sig );
+        sig <<= lz;
+        e -= lz;
+    } //normalize
+
+    static exact_fp from_double( double d ) // every float is exactly a double
+    {
+        uint64_t x = double_to_bits( d );
+        int32_t biased = (int32_t) ( ( x >> 52 ) & 0x7ff );
+        exact_fp r;
+        r.sign = ( 0 != ( x >> 63 ) );
+        r.sig = ( x & 0x000fffffffffffff ) << 11;
+        if ( biased )
+            r.sig |= 0x8000000000000000;
+        r.e = ( biased ? biased : 1 ) - DBL_EXP_BIAS;
+        r.normalize();
+        return r;
+    } //from_double
+};
+
+static uint64_t shift_right_odd( uint64_t x, int32_t shift )
+{
+    if ( 0 == shift )
+        return x;
+    if ( shift > 63 )
+        return ( 0 != x );
+    return ( x >> shift ) | ( 0 != ( x << ( 64 - shift ) ) );
+} //shift_right_odd
+
+static bool exact_add( exact_fp a, exact_fp b, exact_fp & r ) // returns false if the sum is exactly 0
+{
+    if ( a.e < b.e || ( a.e == b.e && a.sig < b.sig ) )
+    {
+        exact_fp swap = a;
+        a = b;
+        b = swap;
+    }
+
+    uint64_t small = shift_right_odd( b.sig, a.e - b.e );
+    r = a;
+    if ( a.sign == b.sign )
+    {
+        r.sig = a.sig + small;
+        if ( r.sig < a.sig ) // carry
+        {
+            r.sig = 0x8000000000000000 | ( r.sig >> 1 ) | ( r.sig & 1 );
+            r.e++;
+        }
+        return true;
+    }
+
+    r.sig = a.sig - small;
+    if ( 0 == r.sig )
+        return false;
+    r.normalize();
+    return true;
+} //exact_add
+
+static exact_fp exact_mul( const exact_fp & a, const exact_fp & b )
+{
+    uint64_t al = (uint32_t) a.sig, ah = a.sig >> 32, bl = (uint32_t) b.sig, bh = b.sig >> 32;
+    uint64_t ll = al * bl, lh = al * bh, hl = ah * bl, hh = ah * bh;
+    uint64_t mid = ( ll >> 32 ) + (uint32_t) lh + (uint32_t) hl;
+    uint64_t hi = hh + ( lh >> 32 ) + ( hl >> 32 ) + ( mid >> 32 );
+    uint64_t lo = ( mid << 32 ) | (uint32_t) ll;
+
+    exact_fp r;
+    r.sign = ( a.sign != b.sign );
+    r.e = a.e + b.e + 1;
+    if ( 0 == ( hi >> 63 ) )
+    {
+        hi = ( hi << 1 ) | ( lo >> 63 );
+        lo <<= 1;
+        r.e--;
+    }
+    r.sig = hi | ( 0 != lo );
+    return r;
+} //exact_mul
+
+static exact_fp exact_div( const exact_fp & a, const exact_fp & b )
+{
+    exact_fp r;
+    r.sign = ( a.sign != b.sign );
+    r.e = a.e - b.e;
+    r.sig = 0;
+    uint64_t rem = a.sig >> 1, div = b.sig >> 1; // the low bits are 0. this leaves room to shift the remainder
+    if ( rem < div )
+    {
+        rem <<= 1;
+        r.e--;
+    }
+    for ( int i = 63; i >= 0; i-- )
+    {
+        if ( rem >= div )
+        {
+            rem -= div;
+            r.sig |= ( (uint64_t) 1 ) << i;
+        }
+        rem <<= 1;
+    }
+    r.sig |= ( 0 != rem );
+    return r;
+} //exact_div
+
+static exact_fp exact_sqrt( const exact_fp & a ) // a is positive
+{
+    // Find the root one bit at a time. 56 bits and a sticky bit are enough for a double, and everything fits in 64 bits.
+    // The radicand is a.sig scaled to be in [1,4), two bits at a time, followed by zeroes.
+    const int bits = 56;
+    bool odd = ( 0 != ( a.e & 1 ) );
+    uint64_t radicand = odd ? a.sig : ( a.sig >> 1 ); // the low bit is 0. The binary point is after the top two bits.
+    uint64_t root = 0, rem = 0;
+    for ( int i = 0; i < bits; i++ )
+    {
+        rem = ( rem << 2 ) | ( radicand >> 62 );
+        radicand <<= 2;
+        uint64_t trial = ( root << 2 ) | 1;
+        root <<= 1;
+        if ( rem >= trial )
+        {
+            rem -= trial;
+            root |= 1;
+        }
+    }
+
+    exact_fp r;
+    r.sign = false;
+    r.e = ( a.e - ( odd ? 1 : 0 ) ) / 2;
+    r.sig = ( root << ( 64 - bits ) ) | ( 0 != rem || 0 != radicand );
+    return r;
+} //exact_sqrt
+
+// Round to a float or double, once, then apply FTZ
+
+template <typename T> static T round_exact( const exact_fp & x, uint32_t rc, bool ftz )
+{
+    const bool is_float = ( sizeof( T ) == sizeof( float ) );
+    const int p = is_float ? 24 : 53;
+    const int ebits = is_float ? 8 : 11;
+    const int32_t emin = is_float ? -126 : -1022;
+    uint8_t ext[ 10 ];
+    uint64_t bits = 0;
+    u64_to_le( x.sig, ext );
+
+    if ( ftz && x.e < emin )
+    {
+        // A result is tiny if it's below the smallest normal when rounded with an unbounded exponent. Only a value that
+        // rounds up to the next power of two can avoid that. 2^0 is far from the limits, so round there to find out.
+        u16_to_le( (uint16_t) ( ( x.sign ? 0x8000 : 0 ) | EXT80_EXP_BIAS ), ext + 8 );
+        ieee80_round_to_ieee( ext, p, ebits, (i80_round_mode) rc, &bits );
+        int32_t rounded_e = (int32_t) ( ( bits >> ( p - 1 ) ) & ( ( 1 << ebits ) - 1 ) ) - ( ( 1 << ( ebits - 1 ) ) - 1 );
+        if ( x.e + rounded_e < emin )
+            return signed_zero<T>( x.sign );
+    }
+
+    u16_to_le( (uint16_t) ( ( x.sign ? 0x8000 : 0 ) | ( x.e + EXT80_EXP_BIAS ) ), ext + 8 );
+    ieee80_round_to_ieee( ext, p, ebits, (i80_round_mode) rc, &bits );
+
+    T result;
+    if ( is_float )
+    {
+        uint32_t b32 = (uint32_t) bits;
+        memcpy( &result, &b32, sizeof( result ) );
+    }
+    else
+        memcpy( &result, &bits, sizeof( result ) );
+    return result;
+} //round_exact
 
 template <typename T> T x64::sse_compute( uint8_t op, T a, T b )
 {
@@ -4492,20 +4675,6 @@ template <typename T> T x64::sse_compute( uint8_t op, T a, T b )
     }
 } //sse_compute
 
-template <typename T> T x64::sse_compute_rounded( uint8_t op, T a, T b, uint32_t rc )
-{
-    if ( 0 == rc )
-        return sse_compute( op, a, b );
-
-    // The volatile operands and result keep the compiler from computing outside the guest's rounding mode
-    int previous = fegetround();
-    fesetround( host_rounding_modes[ rc ] );
-    volatile T va = a, vb = b;
-    volatile T result = sse_compute( op, (T) va, (T) vb );
-    fesetround( previous );
-    return result;
-} //sse_compute_rounded
-
 template <typename T> T x64::sse_math_mxcsr( uint8_t op, T a, T b )
 {
     if ( mxcsr & mxcsr_daz )
@@ -4515,30 +4684,46 @@ template <typename T> T x64::sse_math_mxcsr( uint8_t op, T a, T b )
     }
 
     uint32_t rc = ( mxcsr >> 13 ) & 3;
-    T result = sse_compute_rounded( op, a, b, rc );
+    bool ftz = ( 0 != ( mxcsr & mxcsr_ftz ) );
+    T result = sse_compute( op, a, b );
 
-    // FTZ flushes a result that's tiny after rounding: below the smallest normal when rounded with an unbounded
-    // exponent. A subnormal result is tiny. A result rounded up to the smallest normal may be tiny too: scaling
-    // an operand by 2^64 keeps the scaled result clear of the subnormal range, so it rounds as if unbounded.
-    if ( ( mxcsr & mxcsr_ftz ) && 0 != result && std::fabs( result ) <= std::numeric_limits<T>::min() )
+    // The host's result is right when rounding to nearest, unless FTZ may flush it
+    if ( 0 == rc && !( ftz && std::fabs( result ) <= std::numeric_limits<T>::min() ) )
+        return result;
+
+    // NaNs, infinities, and zeroes aren't rounded
+    if ( !isfinite( a ) || !isfinite( b ) )
+        return result;
+
+    bool sum = ( sse_op_add == op || sse_op_sub == op );
+    if ( 0 == a || 0 == b )
     {
-        bool tiny = ( std::fabs( result ) < std::numeric_limits<T>::min() );
-        if ( !tiny && ( sse_op_mul == op || sse_op_div == op ) ) // exact sums and differences are never tiny here
-        {
-            const T scale = (T) 18446744073709551616.0; // 2^64
-            T sa = a, sb = b;
-            if ( std::fabs( a ) <= 1 )
-                sa = a * scale;
-            else if ( sse_op_mul == op )
-                sb = b * scale;
-            else
-                sb = b / scale;
-            tiny = ( std::fabs( sse_compute_rounded( op, sa, sb, rc ) ) < std::numeric_limits<T>::min() * scale );
-        }
-        if ( tiny )
-            result = std::copysign( (T) 0, result );
+        if ( !sum )
+            return result;
+        if ( 0 == a && 0 == b ) // zeroes with different signs add to +0, except when rounding down
+            return ( 1 == rc && ( signbit( a ) || ( signbit( b ) != ( sse_op_sub == op ) ) ) ) ? signed_zero<T>( true ) : result;
+        return ftz ? flush_denormal( result ) : result; // the sum is the other operand
     }
-    return result;
+    if ( sse_op_sqrt == op && a < 0 )
+        return result;
+
+    exact_fp x = exact_fp::from_double( (double) a );
+    exact_fp y = exact_fp::from_double( (double) b );
+    exact_fp r;
+    if ( sum )
+    {
+        if ( sse_op_sub == op )
+            y.sign = !y.sign;
+        if ( !exact_add( x, y, r ) )
+            return signed_zero<T>( 1 == rc );
+    }
+    else if ( sse_op_mul == op )
+        r = exact_mul( x, y );
+    else if ( sse_op_div == op )
+        r = exact_div( x, y );
+    else
+        r = exact_sqrt( x );
+    return round_exact<T>( r, rc, ftz );
 } //sse_math_mxcsr
 
 float x64::sse_cvtsd2ss( double d )
@@ -4549,22 +4734,9 @@ float x64::sse_cvtsd2ss( double d )
     if ( mxcsr & mxcsr_daz )
         d = flush_denormal( d );
 
-    uint32_t rc = ( mxcsr >> 13 ) & 3;
-    int previous = fegetround();
-    fesetround( host_rounding_modes[ rc ] );
-    volatile double vd = d;
-    volatile float result = double_to_float( vd );
-    volatile float scaled = 0;
-    if ( ( mxcsr & mxcsr_ftz ) && 0 != result && std::fabs( result ) == std::numeric_limits<float>::min() )
-        scaled = double_to_float( vd * 18446744073709551616.0 ); // as in sse_math_mxcsr, 2^64 makes the exponent unbounded
-    fesetround( previous );
-
-    float r = result;
-    if ( ( mxcsr & mxcsr_ftz ) && 0 != r && std::fabs( r ) <= std::numeric_limits<float>::min() &&
-         ( std::fabs( r ) < std::numeric_limits<float>::min() ||
-           std::fabs( (float) scaled ) < std::numeric_limits<float>::min() * 18446744073709551616.0f ) )
-        r = std::copysign( 0.0f, r );
-    return r;
+    if ( 0 == d || !isfinite( d ) )
+        return double_to_float( d );
+    return round_exact<float>( exact_fp::from_double( d ), ( mxcsr >> 13 ) & 3, 0 != ( mxcsr & mxcsr_ftz ) );
 } //sse_cvtsd2ss
 
 // x87 stores to m32fp and m64fp round once, in the x87 rounding mode. Converting through double would round to
@@ -7576,8 +7748,9 @@ _prefix_is_set:
                             const uint32_t bitTSC = 1 << 4;         // rdtsc
                             const uint32_t bitCX8 = 1 << 8;         // cpmxchg8b
                             const uint32_t bitCMOV = 1 << 15;       // cmov
+                            const uint32_t bitSSE = 1 << 25;        // sse. glibc's fesetround() only sets the rounding mode in mxcsr if this is set
                             const uint32_t bitSSE2 = 1 << 26;       // sse2. for 32-bit string operations in the emulator, sse2 is about 50% faster realtime and executes about half the instructions.
-                            regs[ rdx ].q = bitFPU | bitTSC | bitCX8 | bitCMOV | bitSSE2;
+                            regs[ rdx ].q = bitFPU | bitTSC | bitCX8 | bitCMOV | bitSSE | bitSSE2;
                         }
                         else if ( 7 == regs[ rax ].d )
                         {
