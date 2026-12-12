@@ -5,15 +5,13 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-TARGET = 'i686-buildroot-linux-gnu'
+import x86_toolchain
 
 
 class X32ThreadCreationTests(unittest.TestCase):
     def test_pthread_create_reports_permission_denied(self):
-        prefix = Path(os.environ.get('X32OS_TOOLCHAIN', ROOT / 'toolchains' / (TARGET + '-linux')))
-        compiler = prefix / 'bin' / (TARGET + '-gcc')
-        emulator = Path(os.environ.get('X32OS_EMULATOR', ROOT / 'x32os'))
+        compiler = x86_toolchain.compiler(32, 'gcc')
+        emulator = Path(os.environ.get('X32OS_EMULATOR', x86_toolchain.emulator(32)))
         if not compiler.is_file() or not emulator.is_file():
             self.skipTest('The x32os emulator and Linux i686 cross-compiler are required')
 

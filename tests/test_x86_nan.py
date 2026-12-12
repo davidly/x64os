@@ -2,13 +2,13 @@
 import json
 import os
 from pathlib import Path
-import platform
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+import x86_toolchain
+
 SOURCE = r'''
 #include <stdint.h>
 #include <stdio.h>
@@ -129,13 +129,9 @@ int main(int argc, char **) {
 
 class NanTests(unittest.TestCase):
     def check_mode(self, mode):
-        name = 'x32os' if mode == 32 else 'x64os'
-        target = ('i686' if mode == 32 else 'x86_64') + '-buildroot-linux-gnu'
-        folder = (('x86-i686' if mode == 32 else 'x86-64') + '-gcc-14.3.0-macos'
-                  if platform.system() == 'Darwin' else target + '-linux')
-        prefix = Path(os.environ.get(name.upper() + '_TOOLCHAIN', str(ROOT/'toolchains'/folder)))
-        compiler = prefix/'bin'/(target + '-g++')
-        command = json.loads(os.environ.get('X86_NAN_COMMAND_' + str(mode), json.dumps([str(ROOT/name)])))
+        name = x86_toolchain.emulator_name(mode)
+        compiler = x86_toolchain.compiler(mode, 'g++')
+        command = json.loads(os.environ.get('X86_NAN_COMMAND_' + str(mode), json.dumps([str(x86_toolchain.emulator(mode))])))
         if not compiler.is_file(): self.skipTest('Install the ' + name + ' test toolchain')
         with tempfile.TemporaryDirectory(prefix='x86-nan-') as temp:
             source = Path(temp)/'nan.cxx'; binary = Path(temp)/'nan.elf'

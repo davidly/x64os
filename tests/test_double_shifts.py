@@ -1,13 +1,12 @@
 """Execute SHLD/SHRD and check every architecturally defined result/flag bit."""
 import os
 from pathlib import Path
-import platform
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-ROOT=Path(__file__).resolve().parents[1]
+import x86_toolchain
 
 
 def program(mode):
@@ -53,12 +52,8 @@ def program(mode):
 class DoubleShiftTests(unittest.TestCase):
     def check_mode(self,mode):
         name='x32os' if mode==32 else 'x64os'
-        target='i686-buildroot-linux-gnu' if mode==32 else 'x86_64-buildroot-linux-gnu'
-        host='x86-i686' if mode==32 else 'x86-64'
-        suffix='-gcc-14.3.0-macos' if platform.system()=='Darwin' else None
-        prefix=Path(os.environ.get(name.upper()+'_TOOLCHAIN',str(ROOT/'toolchains'/(host+suffix if suffix else target+'-linux'))))
-        compiler=prefix/'bin'/(target+'-gcc')
-        emulator=Path(os.environ.get('X86_SHIFT_EMULATOR_'+str(mode),str(ROOT/name)))
+        compiler=x86_toolchain.compiler(mode,'gcc')
+        emulator=Path(os.environ.get('X86_SHIFT_EMULATOR_'+str(mode),str(x86_toolchain.emulator(mode))))
         if not compiler.is_file() or not emulator.is_file():self.skipTest('Build '+name+' and install its test toolchain')
         with tempfile.TemporaryDirectory(prefix='x86-double-shift-') as temp:
             cwd=Path(temp);source=cwd/'shift.c';binary=cwd/'shift.elf';text,count=program(mode);source.write_text(text)
