@@ -1,7 +1,7 @@
 # host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA)
 # date: 2026-12-12
 # command: C:\github\x64os\x64os.exe C:\github\x64os\fp_rounding\build\probe64.elf
-# x64os commit: e8187af Shorten the Pascal sleeptm test (with local changes)
+# x64os commit: 0757371 Update x64os and x32os Linux rounding probe outputs
 0 3ff0000000000000 20
 1 3ff0000000000001 20
 2 bff0000000000000 20
