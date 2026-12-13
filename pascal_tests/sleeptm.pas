@@ -81,6 +81,12 @@ begin
   Result := sec_diff * 1000 + (nsec_diff div 1000000);
 end;
 
+const
+  { These are short so the test is fast, but many times longer than a 10ms clock tick }
+  target_sleep_ms = 200;
+  target_busy_ms  = 100;
+  target_total_ms = target_sleep_ms + target_busy_ms;
+
 var
   start_cycles, end_cycles: QWord;
   t_start, t_after_sleep, t_end: TTimeSpec;
@@ -113,8 +119,8 @@ begin
   WriteLn(Format('clk_tck / number of linux ticks per second: %d', [clk_tck]));
 
   fpTimes(tms_start);
-  request.tv_sec := 1;
-  request.tv_nsec := 500000000;
+  request.tv_sec := target_sleep_ms div 1000;
+  request.tv_nsec := (target_sleep_ms mod 1000) * 1000000;
   res := fpNanosleep(@request, nil);
   if res = -1 then
   begin
@@ -137,7 +143,7 @@ begin
   repeat
     cbusy_loop := fpTimes(tms_dummy);
     busy_time := (Int64(cbusy_loop - cend_sleep) * 1000) div clk_tck;
-    if busy_time >= 1000 then
+    if busy_time >= target_busy_ms then
       break;
     busy_work := busy_work * QWord(busy_time);
     busy_work := busy_work - 33;
@@ -174,18 +180,19 @@ begin
   end;
 
   { Allow up to 250 ms for host scheduling delays. }
-  if (sleep_ms < 1480) or (sleep_ms > 1750) or (total_ms < 2480) or (total_ms > 2750) then
-    WriteLn(Format('milliseconds sleeping using chrono (should be ~1500) %d, milliseconds total (should be ~2500): %d',
-      [sleep_ms, total_ms]));
+  if (sleep_ms < target_sleep_ms - 20) or (sleep_ms > target_sleep_ms + 250) or
+     (total_ms < target_total_ms - 20) or (total_ms > target_total_ms + 250) then
+    WriteLn(Format('milliseconds sleeping using chrono (should be ~%d) %d, milliseconds total (should be ~%d): %d',
+      [target_sleep_ms, sleep_ms, target_total_ms, total_ms]));
 
   cgt_sleep_duration := LongWord(timespec_diff_ms(sts_sleep_end, sts_start));
   cgt_duration := LongWord(timespec_diff_ms(sts_end, sts_start));
 
-  if (cgt_sleep_duration < 1480) or (cgt_sleep_duration > 1750) or
-     (cgt_duration < 2480) or (cgt_duration > 2750) then
+  if (cgt_sleep_duration < target_sleep_ms - 20) or (cgt_sleep_duration > target_sleep_ms + 250) or
+     (cgt_duration < target_total_ms - 20) or (cgt_duration > target_total_ms + 250) then
   begin
-    WriteLn(Format('millisecond sleep duration using clock_gettime (should be about 1500 ms): %u', [cgt_sleep_duration]));
-    WriteLn(Format('millisecond duration using clock_gettime (should be about 2500 ms): %u', [cgt_duration]));
+    WriteLn(Format('millisecond sleep duration using clock_gettime (should be about %d ms): %u', [target_sleep_ms, cgt_sleep_duration]));
+    WriteLn(Format('millisecond duration using clock_gettime (should be about %d ms): %u', [target_total_ms, cgt_duration]));
   end;
 
   end_cycles := rdtsc;
