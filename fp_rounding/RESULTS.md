@@ -4,22 +4,22 @@
 
 | kind | cases | intel32-linux | intel32-windows | intel64-linux | intel64-windows | rosetta-macos | x64os-linux-x64 | x64os-linux-x64-on-qemu | x64os-macos-arm64 | x64os-windows-arm64 | x64os-windows-x64 | x32os-linux-x64 | x32os-linux-x64-on-qemu | x32os-macos-arm64 | x32os-windows-arm64 | x32os-windows-x64 | qemu32-10.2 | qemu64-10.2 | prism64 | prism86 |
 |---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| sse_d | 204 | ok | ok | ok | ok | ok | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | ok | ok | ok | 40 / 112 |
-| sse_f | 64 | ok | ok | ok | ok | ok | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | ok | ok | ok | 10 / 50 |
-| x87 | 144 | ok | ok | ok | ok | ok | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 32 | 0 / 32 | 52 / 60 | 76 / 48 |
-| fst64 | 36 | ok | ok | ok | ok | ok | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 14 | 0 / 14 | ok | ok |
-| fst32 | 24 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 8 | 0 / 8 | 1 / 23 | 1 / 23 |
-| fist32 | 44 | ok | ok | ok | ok | ok | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 6 | 0 / 6 | 0 / 25 | 0 / 25 |
-| fist64 | 28 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 4 | 0 / 4 | 2 / 16 | 2 / 16 |
-| fistt32 | 20 | ok | ok | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | ok | ok | 0 / 12 | 0 / 12 |
-| frndint | 24 | ok | ok | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 6 | 0 / 6 | 0 / 20 | 0 / 20 |
-| cvtsd2si | 40 | ok | ok | ok | ok | ok | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | ok | ok | ok | 0 / 25 |
-| cvttsd2si | 28 | ok | ok | ok | ok | ok | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | ok | ok | ok | 0 / 16 |
-| cvtss2si | 24 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | ok | ok | ok | 0 / 16 |
-| cvtsd2si64 | 24 | n/a | n/a | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | n/a | n/a | n/a | n/a | n/a | n/a | ok | ok | n/a |
-| cvtsd2ss | 36 | ok | ok | ok | ok | ok | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | ok | ok | ok | 0 / 36 |
+| sse_d | 204 | ok | ok | ok | ok | ok | 0 / 164 | 0 / 164 | 0 / 164 | ok | 0 / 164 | 0 / 164 | 0 / 164 | 0 / 164 | ok | 0 / 164 | ok | ok | ok | 40 / 112 |
+| sse_f | 64 | ok | ok | ok | ok | ok | 0 / 60 | 0 / 60 | 0 / 60 | ok | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | ok | 0 / 60 | ok | ok | ok | 10 / 50 |
+| x87 | 144 | ok | ok | ok | ok | ok | 0 / 132 | 0 / 132 | 0 / 132 | ok | 0 / 132 | 0 / 132 | 0 / 132 | 0 / 132 | ok | 0 / 132 | 0 / 32 | 0 / 32 | 52 / 60 | 76 / 48 |
+| fst64 | 36 | ok | ok | ok | ok | ok | 0 / 36 | 0 / 36 | 0 / 36 | ok | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | ok | 0 / 36 | 0 / 14 | 0 / 14 | ok | ok |
+| fst32 | 24 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | 0 / 8 | 0 / 8 | 1 / 23 | 1 / 23 |
+| fist32 | 44 | ok | ok | ok | ok | ok | 0 / 44 | 0 / 44 | 0 / 44 | ok | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 44 | ok | 0 / 44 | 0 / 6 | 0 / 6 | 0 / 25 | 0 / 25 |
+| fist64 | 28 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | 0 / 4 | 0 / 4 | 2 / 16 | 2 / 16 |
+| fistt32 | 20 | ok | ok | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | ok | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | ok | 0 / 20 | ok | ok | 0 / 12 | 0 / 12 |
+| frndint | 24 | ok | ok | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | ok | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | ok | 0 / 20 | 0 / 6 | 0 / 6 | 0 / 20 | 0 / 20 |
+| cvtsd2si | 40 | ok | ok | ok | ok | ok | 0 / 40 | 0 / 40 | 0 / 40 | ok | 0 / 40 | 0 / 40 | 0 / 40 | 0 / 40 | ok | 0 / 40 | ok | ok | ok | 0 / 25 |
+| cvttsd2si | 28 | ok | ok | ok | ok | ok | 0 / 28 | 0 / 28 | 0 / 28 | ok | 0 / 28 | 0 / 28 | 0 / 28 | 0 / 28 | ok | 0 / 28 | ok | ok | ok | 0 / 16 |
+| cvtss2si | 24 | ok | ok | ok | ok | ok | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | 0 / 24 | 0 / 24 | 0 / 24 | ok | 0 / 24 | ok | ok | ok | 0 / 16 |
+| cvtsd2si64 | 24 | n/a | n/a | ok | ok | ok | 0 / 20 | 0 / 20 | 0 / 20 | ok | 0 / 20 | n/a | n/a | n/a | n/a | n/a | n/a | ok | ok | n/a |
+| cvtsd2ss | 36 | ok | ok | ok | ok | ok | 0 / 36 | 0 / 36 | 0 / 36 | ok | 0 / 36 | 0 / 36 | 0 / 36 | 0 / 36 | ok | 0 / 36 | ok | ok | ok | 0 / 36 |
 | roundsd | 168 | ok | ok | ok | ok | ok | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | ok | ok | ok | 0 / 128 |
-| total | 908 | ok | ok | ok | ok | ok | 0 / 672 | 0 / 672 | 0 / 672 | 0 / 672 | 0 / 672 | 0 / 652 | 0 / 652 | 0 / 652 | 0 / 652 | 0 / 652 | 0 / 70 | 0 / 70 | 55 / 156 | 129 / 527 |
+| total | 908 | ok | ok | ok | ok | ok | 0 / 672 | 0 / 672 | 0 / 672 | ok | 0 / 672 | 0 / 652 | 0 / 652 | 0 / 652 | ok | 0 / 652 | 0 / 70 | 0 / 70 | 55 / 156 | 129 / 527 |
 
 Cells: cases with a wrong value / cases with the right value but wrong exception flags (or x87 C1). "n/a": not run (ROUNDSD without SSE4.1 in CPUID, 64-bit conversions in 32-bit code).
 
@@ -33,12 +33,12 @@ Cells: cases with a wrong value / cases with the right value but wrong exception
 - **x64os-linux-x64**: host: linux-x64 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 x86_64); date: 2026-12-12; x64os commit: 85f1f76 Describe running the rounding probe on an Intel Windows and Linux machine
 - **x64os-linux-x64-on-qemu**: host: x86-64 Linux build of x64os (native long double x87 path), run under qemu-x86_64 10.2.1 on linux-arm64 (WSL); date: 2026-12-12; x64os commit: 531c84f Run the x86 unit tests on Windows and restore x32 clone3 handling (with local changes)
 - **x64os-macos-arm64**: host: macos-arm64 (macOS-27.2.1-arm64-arm-64bit arm); date: 2026-12-12; x64os commit: ee585b1 Record Intel Linux floating-point rounding results; cpu: Apple M5 Pro
-- **x64os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-12; x64os commit: 531c84f Run the x86 unit tests on Windows and restore x32 clone3 handling (with local changes)
+- **x64os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-12; x64os commit: e8187af Shorten the Pascal sleeptm test (with local changes)
 - **x64os-windows-x64**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-12; x64os commit: d42dd70 Record Rosetta 2 and macOS floating-point rounding results
 - **x32os-linux-x64**: host: linux-x64 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 x86_64); date: 2026-12-12; x64os commit: 85f1f76 Describe running the rounding probe on an Intel Windows and Linux machine
 - **x32os-linux-x64-on-qemu**: host: x86-64 Linux build of x32os (native long double x87 path), run under qemu-x86_64 10.2.1 on linux-arm64 (WSL); date: 2026-12-12; x64os commit: 531c84f Run the x86 unit tests on Windows and restore x32 clone3 handling (with local changes)
 - **x32os-macos-arm64**: host: macos-arm64 (macOS-27.2.1-arm64-arm-64bit arm); date: 2026-12-12; x64os commit: ee585b1 Record Intel Linux floating-point rounding results; cpu: Apple M5 Pro
-- **x32os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-12; x64os commit: 531c84f Run the x86 unit tests on Windows and restore x32 clone3 handling (with local changes)
+- **x32os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-12; x64os commit: e8187af Shorten the Pascal sleeptm test (with local changes)
 - **x32os-windows-x64**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-12; x64os commit: d42dd70 Record Rosetta 2 and macOS floating-point rounding results
 - **qemu32-10.2**: host: linux-arm64 (Linux-6.18.58.1-microsoft-standard-WSL2-aarch64-with-glibc2.43 aarch64); date: 2026-12-12; version: qemu-i386 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
 - **qemu64-10.2**: host: linux-arm64 (Linux-6.18.58.1-microsoft-standard-WSL2-aarch64-with-glibc2.43 aarch64); date: 2026-12-12; version: qemu-x86_64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)

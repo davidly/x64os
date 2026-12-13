@@ -333,6 +333,35 @@ struct ext80 {
     X87_EXT80_FORCEINLINE ~fp_control_guard() { set_control_word(old); }
   };
 
+  // ===================== x87-style status: exception flags and C1 =====================
+  // add, sub, mul, div and sqrt raise the masked responses' exception flags, in status-word bit positions, plus C1
+  // when rounding increased the magnitude. They accumulate until clear_status(). Other functions may raise flags
+  // from their intermediate steps, so clear the status before an operation whose flags matter.
+
+  static constexpr uint16_t SW_IE = 0x0001u; // invalid operation
+  static constexpr uint16_t SW_DE = 0x0002u; // denormal operand
+  static constexpr uint16_t SW_ZE = 0x0004u; // zero divide
+  static constexpr uint16_t SW_OE = 0x0008u; // overflow
+  static constexpr uint16_t SW_UE = 0x0010u; // underflow
+  static constexpr uint16_t SW_PE = 0x0020u; // precision
+  static constexpr uint16_t SW_C1 = 0x0200u; // rounded up
+
+  static X87_EXT80_FORCEINLINE uint16_t& status_ref() {
+    static thread_local uint16_t status = 0;
+    return status;
+  }
+
+  static X87_EXT80_FORCEINLINE void clear_status() { status_ref() = 0; }
+  static X87_EXT80_FORCEINLINE uint16_t get_status() { return status_ref(); }
+  static X87_EXT80_FORCEINLINE void raise(uint16_t flags) { status_ref() |= flags; }
+
+  // Before canonicalize(): a signaling NaN has a clear quiet bit, and a denormal (or pseudo-denormal) has a zero
+  // exponent and a nonzero significand.
+  X87_EXT80_FORCEINLINE bool is_snan() const {
+    return exp == EXP_INF_NAN && (sig & SIG_FRAC_MASK) != 0 && (sig & QNAN_BIT) == 0;
+  }
+  X87_EXT80_FORCEINLINE bool is_denormal() const { return exp == 0 && sig != 0; }
+
   private:
   static X87_EXT80_FORCEINLINE int pc_to_Pbits(uint16_t pc_bits) {
     int pc = (pc_bits >> 8) & 3;
@@ -1433,11 +1462,20 @@ struct ext80 {
   public:
   // ---- correctly rounded sqrt at the requested x87 PC/RC ----
   static X87_EXT80_FORCEINLINE ext80 sqrt(const ext80& x) {
-    ext80 a = x; a.canonicalize();
-    if (a.is_nan()) return quiet_nan(a);
-    if (a.is_inf()) return a.sign ? make_indefinite() : a;
-    if (a.is_zero()) return a; // preserve -0
-    if (a.sign) return make_indefinite();
+    ext80 a = x;
+    const bool snan = a.is_snan();
+    const bool denormal = a.is_denormal();
+    a.canonicalize();
+    if (a.is_nan()) {
+      if (snan) raise(SW_IE);
+      return quiet_nan(a);
+    }
+    if (a.sign && !a.is_zero()) { // including -inf; the root of -0 is -0
+      raise(SW_IE);
+      return make_indefinite();
+    }
+    if (a.is_inf() || a.is_zero()) return a;
+    if (denormal) raise(SW_DE);
 
     // Normalize even the smallest extended subnormal without converting to double.
     int e = (a.exp ? int(a.exp) : 1) - EXP_BIAS;
@@ -1486,7 +1524,9 @@ struct ext80 {
         }
         break;
     }
+    if (inexact) raise(SW_PE);
     if (increment) {
+      raise(SW_C1);
       ++rounded;
       if (P == 64 && rounded == 0) {
         rounded = SIG_INT_BIT;
@@ -1668,28 +1708,69 @@ private:
     out_sig64 = m64;
   } //round_from_extra
 
-  // Rounds v, whose most significant bit is at bit (63 + EXTRA), once: to the precision and rounding mode of
-  // the control word. Rounding to 64 bits first and then to the precision would round twice and ignore the mode.
-  static X87_EXT80_FORCEINLINE void round_from_extra_cw(const u128& v, int EXTRA, bool sign,
-                                                        uint64_t& out_sig64, int& exp_adjust) {
+  // Returns the bits of v above bit drop (1 or more), rounded in mode rc for a result of the given sign. Reports
+  // whether bits were lost and whether the magnitude was rounded up. The increment may carry out of the top.
+  static X87_EXT80_FORCEINLINE uint64_t round_shift(const u128& v, int drop, bool sign, uint16_t rc,
+                                                    bool& inexact, bool& up) {
+    uint64_t main;
+    bool guard, sticky;
+    if (drop >= 128) {
+      main = 0;
+      guard = false;
+      sticky = !u128_is_zero(v);
+    } else {
+      main = u128_lo(shr(v, drop));
+      guard = (u128_lo(shr(v, drop - 1)) & 1ull) != 0;
+      sticky = (drop > 1) && !u128_is_zero(shl(v, 128 - (drop - 1)));
+    }
+    inexact = guard || sticky;
+    up = should_round_up(sign, guard, sticky, (main & 1ull) != 0, rc);
+    return up ? main + 1 : main;
+  } //round_shift
+
+  // Rounds v, whose most significant bit is at bit (63 + EXTRA) with weight 2^e, once: to the precision and
+  // rounding mode of the control word, and to the denormal range when the result is tiny. Rounding to 64 bits
+  // first and then to the precision would round twice and ignore the mode. Raises precision, overflow and
+  // underflow, and C1 when the magnitude was rounded up. Like SSE, the x87 decides tininess after rounding: the
+  // result is tiny when rounding with an unbounded exponent leaves it below the smallest normal.
+  static X87_EXT80_FORCEINLINE ext80 round_pack(const u128& v, int EXTRA, bool sign, int e) {
     const int P = pc_to_Pbits(get_pc_bits());
+    const uint16_t rc = get_rc_bits();
     const int drop = (64 - P) + EXTRA;
-    exp_adjust = 0;
-
-    uint64_t main = u128_lo(shr(v, drop));
-    bool guard = (u128_lo(shr(v, drop - 1)) & 1ull) != 0;
-    bool sticky = (drop > 1) && !u128_is_zero(shl(v, 128 - (drop - 1)));
-
-    if (should_round_up(sign, guard, sticky, (main & 1ull) != 0, get_rc_bits())) {
-      main += 1;
-      if (P == 64 ? (main == 0) : (main == (1ull << P))) { // carry out of the significand
-        main = 1ull << (P - 1);
-        exp_adjust = 1;
-      }
+    bool inexact, up;
+    uint64_t main = round_shift(v, drop, sign, rc, inexact, up);
+    int e_rounded = e;
+    if (P == 64 ? (up && main == 0) : (main == (1ull << P))) { // carry out of the significand
+      main = 1ull << (P - 1);
+      e_rounded++;
     }
 
-    out_sig64 = main << (64 - P);
-  } //round_from_extra_cw
+    ext80 r;
+    r.sign = sign;
+    if (e_rounded < 1 - EXP_BIAS) {
+      // Tiny: round v again so its last bit has the weight of a denormal's, 2^(1 - EXP_BIAS - 63), or more
+      // with reduced precision.
+      const int denormal_drop = (1 - EXP_BIAS) - e + EXTRA;
+      const int d = (drop > denormal_drop) ? drop : denormal_drop;
+      uint64_t m = round_shift(v, d, sign, rc, inexact, up);
+      if (inexact) raise(SW_PE | SW_UE);
+      if (up) raise(SW_C1);
+      r.sig = m << (d - denormal_drop);
+      r.exp = (r.sig >> 63) ? 1 : 0; // a denormal that rounded up to the smallest normal is normal
+      return r;
+    }
+
+    if (inexact) raise(SW_PE);
+    if (e_rounded + EXP_BIAS >= EXP_INF_NAN) {
+      ext80 o = overflow_result(sign);
+      raise((uint16_t)(SW_OE | SW_PE | (o.exp == EXP_INF_NAN ? SW_C1 : 0)));
+      return o;
+    }
+    if (up) raise(SW_C1);
+    r.exp = (uint16_t)(e_rounded + EXP_BIAS);
+    r.sig = main << (64 - P);
+    return r;
+  } //round_pack
 
   // A finite result too large for the format: infinity, or the largest finite value when rounding toward zero
   // or away from the sign of the result.
@@ -1764,18 +1845,25 @@ private:
 
   // ---- add/sub ----
   static X87_EXT80_FORCEINLINE ext80 addsub(ext80 a, ext80 b, bool subop) {
+    const bool snan = a.is_snan() || b.is_snan();
+    const bool denormal = a.is_denormal() || b.is_denormal();
     a.canonicalize(); b.canonicalize();
 
     // Handle NaNs using the *original* operands (do NOT flip b for subtraction here)
-    if (a.is_nan() || b.is_nan()) return nan_binop(a, b);
+    if (a.is_nan() || b.is_nan()) {
+      if (snan) raise(SW_IE);
+      return nan_binop(a, b);
+    }
 
     // For non-NaN values, subtraction is addition with flipped sign on b
     if (subop) b.sign = !b.sign;
 
-    if (a.is_inf() || b.is_inf()) {
-      if (a.is_inf() && b.is_inf() && a.sign != b.sign) return make_indefinite();
-      return a.is_inf() ? a : b;
+    if (a.is_inf() && b.is_inf() && a.sign != b.sign) {
+      raise(SW_IE);
+      return make_indefinite();
     }
+    if (denormal) raise(SW_DE);
+    if (a.is_inf() || b.is_inf()) return a.is_inf() ? a : b;
 
     if (a.is_zero() && b.is_zero()) return a.sign == b.sign ? make_zero(a.sign) : exact_zero_sum();
     if (a.is_zero()) return b;
@@ -1830,39 +1918,24 @@ private:
     if (sh > 0) { mag = shr_sticky(mag, sh); e += sh; }
     else if (sh < 0) { mag = shl(mag, -sh); e += sh; }
 
-    // Round once to the precision and rounding mode of the control word
-    uint64_t sig64 = 0;
-    int exp_adj = 0;
-    round_from_extra_cw(mag, EXTRA, out_sign, sig64, exp_adj);
-    e += exp_adj;
-
-    ext80 r;
-    r.sign = out_sign;
-
-    int exp_biased = e + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return overflow_result(out_sign);
-    if (exp_biased <= 0) {
-      int rshift = 1 - exp_biased;
-      u128 m = u128_from64(sig64);
-      m = shr_sticky(m, rshift);
-      r.exp = 0;
-      r.sig = u128_lo(m) & SIG_FRAC_MASK;
-      if (r.sig == 0) return make_zero(out_sign);
-      return r;
-    }
-
-    r.exp = (uint16_t)exp_biased;
-    r.sig = sig64;
-    r.normalize();
-    return r; // already rounded once; rounding again would round twice
+    return round_pack(mag, EXTRA, out_sign, e);
   } //addsub
 
   // ---- multiply (fixed rounding: keep EXTRA bits during normalization) ----
   static X87_EXT80_FORCEINLINE ext80 mul(ext80 a, ext80 b) {
+    const bool snan = a.is_snan() || b.is_snan();
+    const bool denormal = a.is_denormal() || b.is_denormal();
     a.canonicalize(); b.canonicalize();
 
-    if (a.is_nan() || b.is_nan()) return nan_binop(a, b);
-    if ((a.is_zero() && b.is_inf()) || (b.is_zero() && a.is_inf())) return make_indefinite();
+    if (a.is_nan() || b.is_nan()) {
+      if (snan) raise(SW_IE);
+      return nan_binop(a, b);
+    }
+    if ((a.is_zero() && b.is_inf()) || (b.is_zero() && a.is_inf())) {
+      raise(SW_IE);
+      return make_indefinite();
+    }
+    if (denormal) raise(SW_DE);
     if (a.is_inf() || b.is_inf()) return make_inf(a.sign ^ b.sign);
     if (a.is_zero() || b.is_zero()) return make_zero(a.sign ^ b.sign);
 
@@ -1883,46 +1956,30 @@ private:
     int shift_keep = p - (63 + EXTRA);
     u128 v = (shift_keep > 0) ? shr_sticky(prod, shift_keep) : shl(prod, -shift_keep);
 
-    uint64_t sig64 = 0;
-    int exp_adj = 0;
-    round_from_extra_cw(v, EXTRA, a.sign ^ b.sign, sig64, exp_adj);
-
-    // Exponent derivation:
-    // value = (sa * 2^(ea-63)) * (sb * 2^(eb-63)) = (sa*sb) * 2^(ea+eb-126)
-    // Let sh = p - 63.  We used shift_keep = p - (63+EXTRA) = sh - EXTRA.
-    // So sh = shift_keep + EXTRA.
-    int sh = shift_keep + EXTRA;
-    int e_out = ea + eb - 63 + sh + exp_adj;
-
-    ext80 r;
-    r.sign = a.sign ^ b.sign;
-
-    int exp_biased = e_out + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return overflow_result(r.sign);
-    if (exp_biased <= 0) {
-      int rshift = 1 - exp_biased;
-      u128 m = u128_from64(sig64);
-      m = shr_sticky(m, rshift);
-      r.exp = 0;
-      r.sig = u128_lo(m) & SIG_FRAC_MASK;
-      if (r.sig == 0) return make_zero(r.sign);
-      return r;
-    }
-
-    r.exp = (uint16_t)exp_biased;
-    r.sig = sig64;
-    r.normalize();
-    return r; // already rounded once
+    // value = (sa * 2^(ea-63)) * (sb * 2^(eb-63)) = (sa*sb) * 2^(ea+eb-126), and the product's top bit, bit p,
+    // has weight 2^(p + ea + eb - 126) = 2^(ea + eb - 63 + shift_keep + EXTRA)
+    return round_pack(v, EXTRA, a.sign ^ b.sign, ea + eb - 63 + shift_keep + EXTRA);
   } //mul
 
   // ---- divide (correct: avoids >128-bit numerator; keeps EXTRA bits via remainder) ----
   static X87_EXT80_FORCEINLINE ext80 div(ext80 a, ext80 b) {
+    const bool snan = a.is_snan() || b.is_snan();
+    const bool denormal = a.is_denormal() || b.is_denormal();
     a.canonicalize(); b.canonicalize();
 
-    if (a.is_nan() || b.is_nan()) return nan_binop(a, b);
-    if (a.is_inf() && b.is_inf()) return make_indefinite();
-    if (a.is_zero() && b.is_zero()) return make_indefinite();
-    if (b.is_zero()) return make_inf(a.sign ^ b.sign);
+    if (a.is_nan() || b.is_nan()) {
+      if (snan) raise(SW_IE);
+      return nan_binop(a, b);
+    }
+    if ((a.is_inf() && b.is_inf()) || (a.is_zero() && b.is_zero())) {
+      raise(SW_IE);
+      return make_indefinite();
+    }
+    if (b.is_zero()) {
+      if (!a.is_inf()) raise(SW_ZE); // takes precedence over a denormal operand
+      return make_inf(a.sign ^ b.sign);
+    }
+    if (denormal) raise(SW_DE);
     if (a.is_zero()) return make_zero(a.sign ^ b.sign);
     if (a.is_inf())  return make_inf(a.sign ^ b.sign);
     if (b.is_inf())  return make_zero(a.sign ^ b.sign);
@@ -1969,44 +2026,9 @@ private:
     int shift_keep = p - (63 + EXTRA);
     v = (shift_keep > 0) ? shr_sticky(v, shift_keep) : shl(v, -shift_keep);
 
-    uint64_t sig64 = 0;
-    int exp_adj = 0;
-    round_from_extra_cw(v, EXTRA, a.sign ^ b.sign, sig64, exp_adj);
-
-    // Exponent:
-    // q0 computed with scale 2^63, then we appended EXTRA bits => overall scale 2^(63+EXTRA).
-    // After normalization by shift_keep, value ≈ sig64 * 2^(ea-eb + shift_keep - EXTRA) * 2^0 ??? (careful)
-    //
-    // Cleaner derivation:
-    // Let V = (q0<<EXTRA) + qext ≈ (sa/sb) * 2^(63+EXTRA)
-    // After normalization shift_keep: V_norm = V * 2^(-shift_keep)
-    // round_from_extra takes V_norm and returns sig64 approximating V_norm / 2^EXTRA
-    // i.e., sig64 ≈ (sa/sb) * 2^(63 + EXTRA - shift_keep) / 2^EXTRA
-    // => sig64 ≈ (sa/sb) * 2^(63 - shift_keep)
-    // quotient value = (sa/sb) * 2^(ea-eb)
-    // ext80 packs: value = sig64 * 2^(e_out - 63)
-    // => e_out - 63 = (ea-eb) + shift_keep
-    int e_out = (ea - eb) + shift_keep + exp_adj;
-
-    ext80 r;
-    r.sign = a.sign ^ b.sign;
-
-    int exp_biased = e_out + EXP_BIAS;
-    if (exp_biased >= EXP_INF_NAN) return overflow_result(r.sign);
-    if (exp_biased <= 0) {
-      int rshift = 1 - exp_biased;
-      u128 m = u128_from64(sig64);
-      m = shr_sticky(m, rshift);
-      r.exp = 0;
-      r.sig = u128_lo(m) & SIG_FRAC_MASK;
-      if (r.sig == 0) return make_zero(r.sign);
-      return r;
-    }
-
-    r.exp = (uint16_t)exp_biased;
-    r.sig = sig64;
-    r.normalize();
-    return r; // already rounded once
+    // V = (q0 << EXTRA) + qext ~= (sa/sb) * 2^(63+EXTRA), and the quotient is (sa/sb) * 2^(ea-eb). After
+    // normalizing by shift_keep, the top bit of v has weight 2^(ea - eb + shift_keep).
+    return round_pack(v, EXTRA, a.sign ^ b.sign, (ea - eb) + shift_keep);
   } //div
 }; //ext80
 

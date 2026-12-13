@@ -2958,6 +2958,7 @@ template <typename T> T round_i_from_double( double d, uint8_t rm )
 
 void x64::push_fp( float80_t f80 )
 {
+    x87_fpu_status_word &= ~0x200; // C1 reports a stack overflow, which isn't emulated
     if ( 0 == fp_sp )
         fp_sp = _countof( fregs ) - 1;
     else
@@ -4197,157 +4198,161 @@ float80_t do_f80_round( float80_t x, uint16_t rmode )
     #endif
 } //do_f80_round
 
-float80_t x64::do_f80_add( float80_t a, float80_t b )
+// x87 exceptions are emulated as masked responses: an operation sets the exception flags in the status word, and
+// unmasking an exception doesn't fault. An operation that rounds also sets C1 when it rounded the magnitude up, and
+// clears it otherwise.
+
+void x64::x87_set_flags( uint16_t sw )
 {
-    #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fadd( a.getld(), b.getld() ) );
-    #else
-        ext80 ea = ext80::from_bytes_le( a.get_bytes() );
-        ext80 eb = ext80::from_bytes_le( b.get_bytes() );
+    x87_fpu_status_word = (uint16_t) ( ( x87_fpu_status_word & ~0x200 ) | ( sw & 0x23f ) );
+} //x87_set_flags
 
-        bool ainf = ea.is_inf();
-        bool binf = eb.is_inf();
+static inline uint16_t f80_sign_exponent( float80_t x ) { uint16_t se; memcpy( &se, x.get_bytes() + 8, 2 ); return se; }
 
-        if ( ainf && binf )
-        {
-            if ( ea.signbit() == eb.signbit( ) )
-                return a;
-            float80_t r;
-            double_to_ieee80( -MY_NAN, r.get_bytes() );
-            return r;
-        }
-
-        if ( ea.is_nan() || eb.is_nan() )
-            return handle_f80_math_nan( a, b );
-
-        if ( ainf )
-            return a;
-
-        if ( binf )
-            return b;
-
-        return ext80_to_float80_t( ext80::from_bytes_le( a.get_bytes() ) + ext80::from_bytes_le( b.get_bytes() ) );
-    #endif
-} //do_f80_add
-
-float80_t x64::do_f80_sub( float80_t a, float80_t b )
+static inline bool f80_is_nan_bits( float80_t x )
 {
-    #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fsub( a.getld(), b.getld() ) );
-    #else
-        float80_t r;
-        ext80 ea = ext80::from_bytes_le( a.get_bytes() );
-        ext80 eb = ext80::from_bytes_le( b.get_bytes() );
+    return ( 0x7fff == ( f80_sign_exponent( x ) & 0x7fff ) ) && ( 0 != ( f80_significand( x ) & 0x7fffffffffffffff ) );
+} //f80_is_nan_bits
 
-        if ( ea.is_inf() && eb.is_inf() )
+static inline bool f80_is_snan_bits( float80_t x )
+{
+    return f80_is_nan_bits( x ) && ( 0 == ( f80_significand( x ) & 0x4000000000000000 ) );
+} //f80_is_snan_bits
+
+static inline bool f80_is_denormal_bits( float80_t x )
+{
+    return ( 0 == ( f80_sign_exponent( x ) & 0x7fff ) ) && ( 0 != f80_significand( x ) );
+} //f80_is_denormal_bits
+
+#if NATIVE_X87_LONG_DOUBLE
+
+    // The host's x87 has the guest's control word, with exceptions masked (see set_x87_control_word), so running
+    // the guest's instruction on it gives the result, the exception flags and C1 that the guest's x87 would.
+
+    #define NATIVE_X87_BINOP( insn ) \
+        __asm__ __volatile__( "fnclex; fldt %3; fldt %2; " insn " %%st(1), %%st; fnstsw %1; fstpt %0; fstp %%st(0)" \
+                              : "=m"( r ), "=m"( sw ) : "m"( a ), "m"( b ) : "st", "st(1)", "memory" )
+
+    static long double native_x87_binop( int op, long double a, long double b, uint16_t & sw )
+    {
+        long double r;
+        switch ( op )
         {
-            if ( ea.signbit() != eb.signbit() )
-                return a;
-            double_to_ieee80( -MY_NAN, r.get_bytes() );
-            return r;
-        }
-
-        if ( ea.is_nan() || eb.is_nan() )
-            return handle_f80_math_nan( a, b );
-
-        ext80 result = ea - eb;
-        result.to_bytes_le( r.get_bytes() );
-        if ( result.is_nan() ) // never return -NAN
-        {
-            double_to_ieee80( MY_NAN, r.get_bytes() );
-            return r;
+            case 0: NATIVE_X87_BINOP( "fadd" ); break;
+            case 1: NATIVE_X87_BINOP( "fsub" ); break;
+            case 2: NATIVE_X87_BINOP( "fmul" ); break;
+            default: NATIVE_X87_BINOP( "fdiv" ); break;
         }
         return r;
-    #endif
-} //do_f80_sub
+    } //native_x87_binop
 
-float80_t x64::do_f80_mul( float80_t a, float80_t b )
-{
-    #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fmul( a.getld(), b.getld() ) );
-    #else
+    #define NATIVE_X87_UNARY( insn ) \
+        __asm__ __volatile__( "fnclex; fldt %2; " insn "; fnstsw %1; fstpt %0" : "=m"( r ), "=m"( sw ) : "m"( a ) : "st", "memory" )
+
+    #define NATIVE_X87_STORE( insn ) \
+        __asm__ __volatile__( "fnclex; fldt %2; " insn " %0; fnstsw %1" : "=m"( r ), "=m"( sw ) : "m"( a ) : "st", "memory" )
+
+    static void native_x87_store( long double a, double & r, uint16_t & sw ) { NATIVE_X87_STORE( "fstpl" ); }
+    static void native_x87_store( long double a, float & r, uint16_t & sw ) { NATIVE_X87_STORE( "fstps" ); }
+
+    static void native_x87_store_int( long double a, int16_t & r, uint16_t & sw, bool truncate )
+    {
+        if ( truncate ) NATIVE_X87_STORE( "fisttps" ); else NATIVE_X87_STORE( "fistps" );
+    }
+    static void native_x87_store_int( long double a, int32_t & r, uint16_t & sw, bool truncate )
+    {
+        if ( truncate ) NATIVE_X87_STORE( "fisttpl" ); else NATIVE_X87_STORE( "fistpl" );
+    }
+    static void native_x87_store_int( long double a, int64_t & r, uint16_t & sw, bool truncate )
+    {
+        if ( truncate ) NATIVE_X87_STORE( "fisttpll" ); else NATIVE_X87_STORE( "fistpll" );
+    }
+
+    float80_t x64::x87_binop( int op, float80_t a, float80_t b )
+    {
+        uint16_t sw;
+        long double r = native_x87_binop( op, a.getld(), b.getld(), sw );
+        x87_set_flags( sw );
+        return f80_from_ld( r );
+    } //x87_binop
+
+#else
+
+    float80_t x64::x87_binop( int op, float80_t a, float80_t b )
+    {
         ext80 ea = ext80::from_bytes_le( a.get_bytes() );
         ext80 eb = ext80::from_bytes_le( b.get_bytes() );
 
-        if ( ea.is_nan() || eb.is_nan() )
+        if ( ea.is_nan() || eb.is_nan() ) // only a signaling NaN raises a flag: invalid
+        {
+            x87_set_flags( ( ea.is_snan() || eb.is_snan() ) ? ext80::SW_IE : 0 );
             return handle_f80_math_nan( a, b );
-
-        bool ainf = ea.is_inf();
-        bool binf = eb.is_inf();
-        bool azero = ea.is_zero();
-        bool bzero = eb.is_zero();
-        float80_t r;
-
-        if ( ( ainf && bzero ) || ( azero && binf ) )
-        {
-            double_to_ieee80( -MY_NAN, r.get_bytes() );
-            return r;
         }
 
-        if ( ainf || binf )
+        ext80::clear_status();
+        ext80 r;
+        switch ( op )
         {
-            double d = set_double_sign( INFINITY, ea.signbit() != eb.signbit() );
-            double_to_ieee80( d, r.get_bytes() );
-            return r;
+            case 0: r = ea + eb; break;
+            case 1: r = ea - eb; break;
+            case 2: r = ea * eb; break;
+            default: r = ea / eb; break;
         }
+        x87_set_flags( ext80::get_status() );
+        return ext80_to_float80_t( r );
+    } //x87_binop
 
-        if ( azero || bzero )
-        {
-            double d = set_double_sign( 0.0, ea.signbit() != eb.signbit() );
-            double_to_ieee80( d, r.get_bytes() );
-            return r;
-        }
+#endif
 
-        return ext80_to_float80_t( ea * eb );
-    #endif
-} //do_f80_mul
+float80_t x64::do_f80_add( float80_t a, float80_t b ) { return x87_binop( 0, a, b ); }
+float80_t x64::do_f80_sub( float80_t a, float80_t b ) { return x87_binop( 1, a, b ); }
+float80_t x64::do_f80_mul( float80_t a, float80_t b ) { return x87_binop( 2, a, b ); }
+float80_t x64::do_f80_div( float80_t a, float80_t b ) { return x87_binop( 3, a, b ); }
 
-float80_t x64::do_f80_div( float80_t a, float80_t b )
+float80_t x64::x87_sqrt( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( do_fdiv( a.getld(), b.getld() ) );
+        long double a = x.getld(), r;
+        uint16_t sw;
+        NATIVE_X87_UNARY( "fsqrt" );
+        x87_set_flags( sw );
+        return f80_from_ld( r );
     #else
-        ext80 ea = ext80::from_bytes_le( a.get_bytes() );
-        ext80 eb = ext80::from_bytes_le( b.get_bytes() );
-
-        if ( ea.is_nan() || eb.is_nan() )
-            return handle_f80_math_nan( a, b );
-
-        bool ainf = ea.is_inf();
-        bool binf = eb.is_inf();
-        bool azero = ea.is_zero();
-        bool bzero = eb.is_zero();
-        float80_t r;
-
-        if ( ainf && binf )
-        {
-            double_to_ieee80( -MY_NAN, r.get_bytes() );
-            return r;
-        }
-
-        if ( azero && bzero )
-        {
-            double_to_ieee80( -MY_NAN, r.get_bytes() );
-            return r;
-        }
-
-        if ( ainf )
-        {
-            double d = set_double_sign( INFINITY, ea.signbit() != eb.signbit() );
-            double_to_ieee80( d, r.get_bytes() );
-            return r;
-        }
-
-        if ( binf || azero )
-        {
-            double d = set_double_sign( 0.0, ea.signbit() != eb.signbit() );
-            double_to_ieee80( d, r.get_bytes() );
-            return r;
-        }
-
-        return ext80_to_float80_t( ea / eb );
+        ext80::clear_status();
+        ext80 r = ext80::sqrt( ext80::from_bytes_le( x.get_bytes() ) );
+        x87_set_flags( ext80::get_status() );
+        return ext80_to_float80_t( r );
     #endif
-} //do_f80_div
+} //x87_sqrt
+
+// frndint rounds to an integer in the control word's rounding mode. A NaN is made quiet, and a signaling one
+// raises invalid. Precision is raised when the value changed, with C1 when its magnitude grew.
+
+float80_t x64::x87_frndint( float80_t x )
+{
+    #if NATIVE_X87_LONG_DOUBLE
+        long double a = x.getld(), r;
+        uint16_t sw;
+        NATIVE_X87_UNARY( "frndint" );
+        x87_set_flags( sw );
+        return f80_from_ld( r );
+    #else
+        if ( f80_is_nan_bits( x ) )
+        {
+            x87_set_flags( f80_is_snan_bits( x ) ? ext80::SW_IE : 0 );
+            return f80_from_parts( 0 != ( f80_sign_exponent( x ) & 0x8000 ), f80_significand( x ) | 0xc000000000000000 );
+        }
+        float80_t r = do_f80_round( x, x87_fpu_control_word & 0xc00 );
+        ext80 ex = ext80::from_bytes_le( x.get_bytes() ).abs_self();
+        ext80 er = ext80::from_bytes_le( r.get_bytes() ).abs_self();
+        uint32_t fcc = ext80::compare( er, ex ); // 0: |r| > |x|, 2: equal
+        uint16_t flags = f80_is_denormal_bits( x ) ? ext80::SW_DE : 0;
+        if ( 2 != fcc )
+            flags |= ext80::SW_PE | ( ( 0 == fcc ) ? ext80::SW_C1 : 0 );
+        x87_set_flags( flags );
+        return r;
+    #endif
+} //x87_frndint
 
 template <typename T> T x64::do_fadd( T a, T b )
 {
@@ -4464,23 +4469,83 @@ template <typename T> static T do_fsqrt( T a )
     return std::sqrt( a );
 } //do_fsqrt
 
-// SSE math follows MXCSR: its rounding mode (RC), flush to zero (FTZ) and denormals are zero (DAZ). With the
-// default MXCSR, the host's default rounding gives the same results. The other rounding modes are computed with
-// integers because not every host can change its rounding mode: m68 and sparc builds have no fesetround(), and it has no
-// effect on math in guests of armos, rvos, and x32os. FTZ and DAZ are applied here too: Arm's flush-to-zero mode
-// differs from x86. It flushes inputs and results together, and it decides that a result is tiny before rounding, where
-// x86 decides after rounding.
+// SSE math follows MXCSR: its rounding mode (RC), flush to zero (FTZ) and denormals are zero (DAZ), and it sets
+// MXCSR's sticky exception flags. The masked responses are emulated; unmasking an exception doesn't fault.
+//
+// The fast path is for round to nearest with ordinary operands and an ordinary result: well inside the normal
+// range, so nothing overflows, underflows, is denormal or invalid, and FTZ and DAZ can't matter. Then only the
+// precision flag can be raised, and an error-free transformation shows whether the result is exact. Once the
+// sticky flag is set it isn't checked again. Everything else takes the slow path, which computes the exact result
+// with integers and rounds it once. Not every host can change its rounding mode: m68 and sparc builds have no
+// fesetround(), and it has no effect on math in guests of armos, rvos, and x32os. Invalid operations, division by
+// zero, denormal operands, tininess and FTZ are decided here too: Arm's flush-to-zero mode differs from x86. It
+// flushes inputs and results together, and it decides that a result is tiny before rounding, where x86 decides
+// after rounding.
 
+const uint32_t mxcsr_ie = 0x01;
+const uint32_t mxcsr_de = 0x02;
+const uint32_t mxcsr_ze = 0x04;
+const uint32_t mxcsr_oe = 0x08;
+const uint32_t mxcsr_ue = 0x10;
+const uint32_t mxcsr_pe = 0x20;
 const uint32_t mxcsr_daz = 0x40;
+const uint32_t mxcsr_rc = 0x6000;
 const uint32_t mxcsr_ftz = 0x8000;
 const uint32_t mxcsr_nondefault_math = 0xe040; // DAZ, RC, FTZ
 
 template <typename T> static T signed_zero( bool negative ) { return (T) set_double_sign( 0.0, negative ); }
 
+template <typename T> struct fp_bits;
+template <> struct fp_bits<float> { typedef uint32_t U; static const int mant = 23; static const uint32_t exp_mask = 0xff; };
+template <> struct fp_bits<double> { typedef uint64_t U; static const int mant = 52; static const uint32_t exp_mask = 0x7ff; };
+
+template <typename T> static inline typename fp_bits<T>::U fp_to_bits( T x )
+{
+    typename fp_bits<T>::U u;
+    memcpy( &u, &x, sizeof( u ) );
+    return u;
+} //fp_to_bits
+
+template <typename T> static inline uint32_t fp_biased_exponent( T x )
+{
+    return (uint32_t) ( fp_to_bits( x ) >> fp_bits<T>::mant ) & fp_bits<T>::exp_mask;
+} //fp_biased_exponent
+
+template <typename T> static inline bool fp_is_denormal( T x )
+{
+    return ( 0 == fp_biased_exponent( x ) ) && ( 0 != x );
+} //fp_is_denormal
+
+template <typename T> static inline bool fp_is_snan( T x )
+{
+    typedef typename fp_bits<T>::U U;
+    const U quiet = (U) 1 << ( fp_bits<T>::mant - 1 );
+    return my_isnan( x ) && ( 0 == ( fp_to_bits( x ) & quiet ) );
+} //fp_is_snan
+
 template <typename T> static T flush_denormal( T x )
 {
-    return ( 0 != x && std::fabs( x ) < std::numeric_limits<T>::min() ) ? signed_zero<T>( signbit( x ) ) : x;
+    return fp_is_denormal( x ) ? std::copysign( (T) 0, x ) : x;
 } //flush_denormal
+
+// True when x is finite, nonzero and in [2^(2 * mant + 4 - bias), max]. For operands and results in that range,
+// the error terms below are exact: they can't underflow.
+
+template <typename T> static always_inlined bool fp_is_ordinary( T x )
+{
+    const uint32_t low = 2 * fp_bits<T>::mant + 4;
+    return ( fp_biased_exponent( x ) - low ) <= ( fp_bits<T>::exp_mask - 1 - low );
+} //fp_is_ordinary
+
+template <typename T> static always_inlined bool sum_is_inexact( T a, T b, T s )
+{
+    T bb = s - a; // TwoSum: s + error == a + b exactly when nothing overflows
+    T error = ( a - ( s - bb ) ) + ( b - bb );
+    return 0 != error;
+} //sum_is_inexact
+
+static always_inlined bool product_differs( double x, double y, double z ) { return 0 != std::fma( x, y, -z ); }
+static always_inlined bool product_differs( float x, float y, float z ) { return (double) x * (double) y != (double) z; } // exact in double
 
 // A finite, nonzero value: sig * 2^(e - 63), with bit 63 of sig set. Bit 0 is also set if any lower bits were lost
 // (round to odd). A float or double has at least 11 fewer bits, so rounding that to one is the same as rounding the
@@ -4626,9 +4691,12 @@ static exact_fp exact_sqrt( const exact_fp & a ) // a is positive
     return r;
 } //exact_sqrt
 
-// Round to a float or double, once, then apply FTZ
+// Round to a float or double, once, then apply FTZ. Returns the MXCSR precision, underflow and overflow flags in
+// raised. A result is tiny if it's below the smallest normal when rounded with an unbounded exponent; the rounding
+// reports that for an inexact result, and an exact result is tiny when it's subnormal. FTZ flushes a tiny result to
+// zero and raises underflow and precision.
 
-template <typename T> static T round_exact( const exact_fp & x, uint32_t rc, bool ftz )
+template <typename T> static T round_exact( const exact_fp & x, uint32_t rc, bool ftz, uint32_t & raised )
 {
     const bool is_float = ( sizeof( T ) == sizeof( float ) );
     const int p = is_float ? 24 : 53;
@@ -4636,21 +4704,18 @@ template <typename T> static T round_exact( const exact_fp & x, uint32_t rc, boo
     const int32_t emin = is_float ? -126 : -1022;
     uint8_t ext[ 10 ];
     uint64_t bits = 0;
+    unsigned flags = 0;
     u64_to_le( x.sig, ext );
-
-    if ( ftz && x.e < emin )
-    {
-        // A result is tiny if it's below the smallest normal when rounded with an unbounded exponent. Only a value that
-        // rounds up to the next power of two can avoid that. 2^0 is far from the limits, so round there to find out.
-        u16_to_le( (uint16_t) ( ( x.sign ? 0x8000 : 0 ) | EXT80_EXP_BIAS ), ext + 8 );
-        ieee80_round_to_ieee( ext, p, ebits, (i80_round_mode) rc, &bits );
-        int32_t rounded_e = (int32_t) ( ( bits >> ( p - 1 ) ) & ( ( 1 << ebits ) - 1 ) ) - ( ( 1 << ( ebits - 1 ) ) - 1 );
-        if ( x.e + rounded_e < emin )
-            return signed_zero<T>( x.sign );
-    }
-
     u16_to_le( (uint16_t) ( ( x.sign ? 0x8000 : 0 ) | ( x.e + EXT80_EXP_BIAS ) ), ext + 8 );
-    ieee80_round_to_ieee( ext, p, ebits, (i80_round_mode) rc, &bits );
+    ieee80_round_to_ieee_flags( ext, p, ebits, (i80_round_mode) rc, &bits, &flags );
+    raised = flags & ( mxcsr_pe | mxcsr_ue | mxcsr_oe );
+
+    bool tiny = ( 0 != ( flags & mxcsr_ue ) ) || ( 0 == ( flags & mxcsr_pe ) && x.e < emin );
+    if ( ftz && tiny )
+    {
+        raised = mxcsr_ue | mxcsr_pe;
+        return signed_zero<T>( x.sign );
+    }
 
     T result;
     if ( is_float )
@@ -4675,7 +4740,202 @@ template <typename T> T x64::sse_compute( uint8_t op, T a, T b )
     }
 } //sse_compute
 
-template <typename T> T x64::sse_math_mxcsr( uint8_t op, T a, T b )
+template <typename T> always_inlined T x64::sse_math( uint8_t op, T a, T b )
+{
+    if ( 0 == ( mxcsr & mxcsr_rc ) )
+    {
+        T r = sse_compute( op, a, b );
+        bool ordinary = ( sse_op_sqrt == op ) ? ( fp_is_ordinary( a ) && !signbit( a ) && fp_is_ordinary( r ) )
+                                              : ( fp_is_ordinary( a ) && fp_is_ordinary( b ) && fp_is_ordinary( r ) );
+        if ( ordinary )
+        {
+            if ( 0 == ( mxcsr & mxcsr_pe ) )
+            {
+                bool inexact;
+                switch ( op )
+                {
+                    case sse_op_add: inexact = sum_is_inexact( a, b, r ); break;
+                    case sse_op_sub: inexact = sum_is_inexact( a, -b, r ); break;
+                    case sse_op_mul: inexact = product_differs( a, b, r ); break;
+                    case sse_op_div: inexact = product_differs( r, b, a ); break;
+                    default: inexact = product_differs( r, r, a ); break;
+                }
+                if ( inexact )
+                    mxcsr |= mxcsr_pe;
+            }
+            return r;
+        }
+    }
+    return sse_math_slow( op, a, b );
+} //sse_math
+
+template <typename T> T x64::sse_math_slow( uint8_t op, T a, T b )
+{
+    if ( sse_op_sqrt == op )
+        b = a;
+
+    if ( my_isnan( a ) || my_isnan( b ) ) // a NaN operand raises only invalid, for a signaling NaN
+    {
+        if ( fp_is_snan( a ) || fp_is_snan( b ) )
+            mxcsr |= mxcsr_ie;
+        return sse_compute( op, a, b );
+    }
+
+    uint32_t flags = 0;
+    if ( fp_is_denormal( a ) || fp_is_denormal( b ) )
+    {
+        if ( mxcsr & mxcsr_daz )
+        {
+            a = flush_denormal( a );
+            b = flush_denormal( b );
+        }
+        else
+            flags |= mxcsr_de;
+    }
+
+    bool ainf = isinf( a ), binf = isinf( b ), azero = ( 0 == a ), bzero = ( 0 == b );
+    bool invalid = false, divide_by_zero = false;
+    switch ( op )
+    {
+        case sse_op_add: invalid = ainf && binf && ( signbit( a ) != signbit( b ) ); break;
+        case sse_op_sub: invalid = ainf && binf && ( signbit( a ) == signbit( b ) ); break;
+        case sse_op_mul: invalid = ( ainf && bzero ) || ( azero && binf ); break;
+        case sse_op_div: invalid = ( ainf && binf ) || ( azero && bzero ); divide_by_zero = bzero && !azero && !ainf; break;
+        default: invalid = signbit( a ) && !azero; break;
+    }
+    if ( invalid || divide_by_zero ) // these take precedence over a denormal operand
+    {
+        mxcsr |= invalid ? mxcsr_ie : mxcsr_ze;
+        return sse_compute( op, a, b );
+    }
+
+    uint32_t rc = ( mxcsr >> 13 ) & 3;
+    bool ftz = ( 0 != ( mxcsr & mxcsr_ftz ) );
+    bool sum = ( sse_op_add == op || sse_op_sub == op );
+    T result;
+    if ( ainf || binf ) // exact
+        result = sse_compute( op, a, b );
+    else if ( azero || bzero )
+    {
+        result = sse_compute( op, a, b ); // exact: zero, or the other operand of a sum
+        if ( sum && azero && bzero ) // zeroes with different signs add to +0, except when rounding down
+        {
+            if ( 1 == rc && ( signbit( a ) || ( signbit( b ) != ( sse_op_sub == op ) ) ) )
+                result = signed_zero<T>( true );
+        }
+        else if ( ftz && fp_is_denormal( result ) ) // a sum that's a denormal operand is tiny
+        {
+            result = signed_zero<T>( signbit( result ) );
+            flags |= mxcsr_ue | mxcsr_pe;
+        }
+    }
+    else
+    {
+        exact_fp x = exact_fp::from_double( (double) a );
+        exact_fp y = exact_fp::from_double( (double) b );
+        exact_fp r;
+        uint32_t raised = 0;
+        if ( sum )
+        {
+            if ( sse_op_sub == op )
+                y.sign = !y.sign;
+            if ( exact_add( x, y, r ) )
+                result = round_exact<T>( r, rc, ftz, raised );
+            else
+                result = signed_zero<T>( 1 == rc ); // an exact zero sum is -0 only when rounding down
+        }
+        else
+        {
+            if ( sse_op_mul == op )
+                r = exact_mul( x, y );
+            else if ( sse_op_div == op )
+                r = exact_div( x, y );
+            else
+                r = exact_sqrt( x );
+            result = round_exact<T>( r, rc, ftz, raised );
+        }
+        flags |= raised;
+    }
+    mxcsr |= flags;
+    return result;
+} //sse_math_slow
+
+float x64::sse_cvtsd2ss( double d )
+{
+    // The fast path: round to nearest, and d is well inside the float normal range, so only precision can be raised
+    if ( 0 == ( mxcsr & mxcsr_rc ) && ( fp_biased_exponent( d ) - ( 1023 - 125 ) ) <= ( 2 * 126 - 2 ) )
+    {
+        float f = (float) d;
+        if ( (double) f != d )
+            mxcsr |= mxcsr_pe;
+        return f;
+    }
+
+    if ( my_isnan( d ) )
+    {
+        if ( fp_is_snan( d ) )
+            mxcsr |= mxcsr_ie;
+        return double_to_float( quiet_nan( d ) );
+    }
+    if ( isinf( d ) || 0 == d )
+        return (float) d;
+
+    uint32_t flags = 0;
+    if ( fp_is_denormal( d ) )
+    {
+        if ( mxcsr & mxcsr_daz )
+            return std::copysign( 0.0f, (float) d );
+        flags |= mxcsr_de;
+    }
+
+    uint32_t raised = 0;
+    float r = round_exact<float>( exact_fp::from_double( d ), ( mxcsr >> 13 ) & 3, 0 != ( mxcsr & mxcsr_ftz ), raised );
+    mxcsr |= flags | raised;
+    return r;
+} //sse_cvtsd2ss
+
+// cvtss2sd and cvtps2pd are exact. A signaling NaN raises invalid and a denormal raises denormal, or with DAZ
+// converts as zero.
+
+double x64::sse_cvtss2sd( float f )
+{
+    if ( my_isnan( f ) )
+    {
+        if ( fp_is_snan( f ) )
+            mxcsr |= mxcsr_ie;
+        return float_to_double( quiet_nan( f ) );
+    }
+    if ( fp_is_denormal( f ) )
+    {
+        if ( mxcsr & mxcsr_daz )
+            return std::copysign( 0.0, (double) f );
+        mxcsr |= mxcsr_de;
+    }
+    return (double) f;
+} //sse_cvtss2sd
+
+// Conversions to integers raise invalid for NaNs and values out of range, and precision when the value had a
+// fraction. DAZ makes a denormal an exact zero.
+
+template <typename T, typename F> T x64::sse_to_int( F x, uint8_t rm )
+{
+    if ( ( mxcsr & mxcsr_daz ) && fp_is_denormal( x ) )
+        return 0;
+    double d = (double) x;
+    T i = round_i_from_double<T>( d, rm );
+    if ( std::numeric_limits<T>::min() == i && (double) std::numeric_limits<T>::min() != round_double_from_double( d, rm ) )
+        mxcsr |= mxcsr_ie; // the indefinite integer for a NaN or a value out of range
+    else if ( (double) i != d )
+        mxcsr |= mxcsr_pe;
+    return i;
+} //sse_to_int
+
+// comisd and comiss raise invalid for any NaN, and ucomisd and ucomiss only for a signaling NaN. cmpps and its
+// relatives raise invalid for a quiet NaN only with a signaling predicate, and min and max for any NaN. Each
+// raises denormal for a denormal operand when there's no NaN. With DAZ, denormal operands are zeros, even beside a
+// NaN: minsd of a NaN and a denormal returns +0.
+
+template <typename T> void x64::sse_compare_operands( T & a, T & b, bool quiet_nan_is_invalid )
 {
     if ( mxcsr & mxcsr_daz )
     {
@@ -4683,108 +4943,217 @@ template <typename T> T x64::sse_math_mxcsr( uint8_t op, T a, T b )
         b = flush_denormal( b );
     }
 
-    uint32_t rc = ( mxcsr >> 13 ) & 3;
-    bool ftz = ( 0 != ( mxcsr & mxcsr_ftz ) );
-    T result = sse_compute( op, a, b );
-
-    // The host's result is right when rounding to nearest, unless FTZ may flush it
-    if ( 0 == rc && !( ftz && std::fabs( result ) <= std::numeric_limits<T>::min() ) )
-        return result;
-
-    // NaNs, infinities, and zeroes aren't rounded
-    if ( !isfinite( a ) || !isfinite( b ) )
-        return result;
-
-    bool sum = ( sse_op_add == op || sse_op_sub == op );
-    if ( 0 == a || 0 == b )
+    if ( my_isnan( a ) || my_isnan( b ) )
     {
-        if ( !sum )
-            return result;
-        if ( 0 == a && 0 == b ) // zeroes with different signs add to +0, except when rounding down
-            return ( 1 == rc && ( signbit( a ) || ( signbit( b ) != ( sse_op_sub == op ) ) ) ) ? signed_zero<T>( true ) : result;
-        return ftz ? flush_denormal( result ) : result; // the sum is the other operand
+        if ( quiet_nan_is_invalid || fp_is_snan( a ) || fp_is_snan( b ) )
+            mxcsr |= mxcsr_ie;
     }
-    if ( sse_op_sqrt == op && a < 0 )
-        return result;
+    else if ( fp_is_denormal( a ) || fp_is_denormal( b ) )
+        mxcsr |= mxcsr_de;
+} //sse_compare_operands
 
-    exact_fp x = exact_fp::from_double( (double) a );
-    exact_fp y = exact_fp::from_double( (double) b );
-    exact_fp r;
-    if ( sum )
-    {
-        if ( sse_op_sub == op )
-            y.sign = !y.sign;
-        if ( !exact_add( x, y, r ) )
-            return signed_zero<T>( 1 == rc );
-    }
-    else if ( sse_op_mul == op )
-        r = exact_mul( x, y );
-    else if ( sse_op_div == op )
-        r = exact_div( x, y );
-    else
-        r = exact_sqrt( x );
-    return round_exact<T>( r, rc, ftz );
-} //sse_math_mxcsr
-
-float x64::sse_cvtsd2ss( double d )
+template <typename T> T x64::sse_min( T a, T b )
 {
-    if ( 0 == ( mxcsr & mxcsr_nondefault_math ) )
-        return double_to_float( d );
+    sse_compare_operands( a, b, true );
+    return do_fmin( a, b );
+} //sse_min
 
-    if ( mxcsr & mxcsr_daz )
-        d = flush_denormal( d );
+template <typename T> T x64::sse_max( T a, T b )
+{
+    sse_compare_operands( a, b, true );
+    return do_fmax( a, b );
+} //sse_max
 
-    if ( 0 == d || !isfinite( d ) )
-        return double_to_float( d );
-    return round_exact<float>( exact_fp::from_double( d ), ( mxcsr >> 13 ) & 3, 0 != ( mxcsr & mxcsr_ftz ) );
-} //sse_cvtsd2ss
+// cvtsi2sd, cvtsi2ss and cvtdq2ps round in the MXCSR rounding mode and raise precision when they round. The host
+// rounds to nearest, and a result on the wrong side of the integer moves one step toward it.
+
+template <typename T> T x64::sse_from_int( int64_t v )
+{
+    T r = (T) v;
+    int cmp; // the sign of r - v
+    if ( r >= (T) 9223372036854775808.0 ) // 2^63
+        cmp = 1;
+    else
+    {
+        int64_t i = (int64_t) r;
+        cmp = ( i > v ) - ( i < v );
+    }
+    if ( 0 == cmp )
+        return r;
+
+    mxcsr |= mxcsr_pe;
+    switch ( ( mxcsr >> 13 ) & 3 )
+    {
+        case 1: if ( cmp > 0 ) r = std::nextafter( r, -std::numeric_limits<T>::infinity() ); break; // down
+        case 2: if ( cmp < 0 ) r = std::nextafter( r, std::numeric_limits<T>::infinity() ); break;  // up
+        case 3: if ( ( v > 0 ) == ( cmp > 0 ) ) r = std::nextafter( r, (T) 0 ); break;               // toward zero
+        default: break;
+    }
+    return r;
+} //sse_from_int
+
+// Predicates 1, 2, 5, 6 of cmpps and the like signal on a quiet NaN, and VEX adds 9, 10, 13, 14, 16, 19, 20, 23,
+// 24, 27, 28 and 31.
+
+static inline bool cmp_predicate_signals( uint8_t predicate )
+{
+    return 0 != ( ( 0x99996666u >> ( predicate & 31 ) ) & 1 );
+} //cmp_predicate_signals
 
 // x87 stores to m32fp and m64fp round once, in the x87 rounding mode. Converting through double would round to
-// nearest, and would round a float twice. Native long doubles convert with the host x87, which does the same.
+// nearest, and would round a float twice. A NaN keeps the top of its significand and is made quiet; a signaling
+// NaN raises invalid.
 
-static double f80_to_m64( float80_t x, uint8_t rm )
+double x64::x87_to_m64( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        (void) rm;
-        return x.getd();
+        long double a = x.getld();
+        double r;
+        uint16_t sw;
+        native_x87_store( a, r, sw );
+        x87_set_flags( sw );
+        return r;
     #else
         uint64_t bits;
-        if ( !ieee80_round_to_ieee( x.get_bytes(), 53, 11, (i80_round_mode) rm, &bits ) )
-            return x.getd(); // NaN, infinity, or zero
+        unsigned flags = 0;
+        if ( f80_is_nan_bits( x ) )
+        {
+            flags = f80_is_snan_bits( x ) ? ext80::SW_IE : 0;
+            bits = ( (uint64_t) ( f80_sign_exponent( x ) >> 15 ) << 63 ) | 0x7ff8000000000000 |
+                   ( ( f80_significand( x ) >> 11 ) & 0x000fffffffffffff );
+        }
+        else if ( !ieee80_round_to_ieee_flags( x.get_bytes(), 53, 11, (i80_round_mode) get_x87_rounding_mode(), &bits, &flags ) )
+        {
+            x87_set_flags( 0 );
+            return x.getd(); // infinity or zero
+        }
+        x87_set_flags( (uint16_t) flags );
         double d;
         memcpy( &d, &bits, sizeof( d ) );
         return d;
     #endif
-} //f80_to_m64
+} //x87_to_m64
 
-static float f80_to_m32( float80_t x, uint8_t rm )
+float x64::x87_to_m32( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        (void) rm;
-        return x.getf();
+        long double a = x.getld();
+        float r;
+        uint16_t sw;
+        native_x87_store( a, r, sw );
+        x87_set_flags( sw );
+        return r;
     #else
         uint64_t bits;
-        if ( !ieee80_round_to_ieee( x.get_bytes(), 24, 8, (i80_round_mode) rm, &bits ) )
-            return x.getf(); // NaN, infinity, or zero
+        unsigned flags = 0;
+        if ( f80_is_nan_bits( x ) )
+        {
+            flags = f80_is_snan_bits( x ) ? ext80::SW_IE : 0;
+            bits = ( (uint64_t) ( f80_sign_exponent( x ) >> 15 ) << 31 ) | 0x7fc00000 | ( ( f80_significand( x ) >> 40 ) & 0x7fffff );
+        }
+        else if ( !ieee80_round_to_ieee_flags( x.get_bytes(), 24, 8, (i80_round_mode) get_x87_rounding_mode(), &bits, &flags ) )
+        {
+            x87_set_flags( 0 );
+            return x.getf(); // infinity or zero
+        }
+        x87_set_flags( (uint16_t) flags );
         uint32_t b32 = (uint32_t) bits;
         float f;
         memcpy( &f, &b32, sizeof( f ) );
         return f;
     #endif
-} //f80_to_m32
+} //x87_to_m32
 
-// fist, fistp, and fisttp convert the 80-bit value directly. Going through double would round values that have
-// more than 53 significant bits. Values out of range, infinities, and NaNs store the integer indefinite value.
+// fist and fistp round in the x87 rounding mode, and fisttp truncates. They convert the 80-bit value directly:
+// going through double would round values that have more than 53 significant bits. NaNs, infinities and values
+// out of range store the integer indefinite value and raise invalid. Otherwise a fraction raises precision, with
+// C1 when the magnitude was rounded up.
 
-template <typename T> static T f80_to_int( float80_t x, uint8_t rm )
+template <typename T> T x64::x87_to_int( float80_t x, bool truncate )
 {
-    int64_t i = 0;
-    i80_to_i64_status status = ieee80_to_int64( x.get_bytes(), &i, (i80_round_mode) rm );
-    if ( I80I64_INVALID == status || I80I64_OVERFLOW == status ||
-         i < std::numeric_limits<T>::min() || i > std::numeric_limits<T>::max() )
-        return std::numeric_limits<T>::min();
-    return (T) i;
-} //f80_to_int
+    #if NATIVE_X87_LONG_DOUBLE
+        long double a = x.getld();
+        T r;
+        uint16_t sw;
+        native_x87_store_int( a, r, sw, truncate );
+        x87_set_flags( sw );
+        return r;
+    #else
+        int64_t i = 0;
+        int up = 0;
+        i80_round_mode rm = truncate ? I80_RTZ : (i80_round_mode) get_x87_rounding_mode();
+        i80_to_i64_status status = ieee80_to_int64_up( x.get_bytes(), &i, rm, &up );
+        if ( I80I64_INVALID == status || I80I64_OVERFLOW == status ||
+             i < std::numeric_limits<T>::min() || i > std::numeric_limits<T>::max() )
+        {
+            x87_set_flags( ext80::SW_IE );
+            return std::numeric_limits<T>::min();
+        }
+        x87_set_flags( ( I80I64_INEXACT == status ) ? (uint16_t) ( ext80::SW_PE | ( up ? ext80::SW_C1 : 0 ) ) : 0 );
+        return (T) i;
+    #endif
+} //x87_to_int
+
+// fld m32fp and m64fp: a signaling NaN is made quiet and raises invalid, and a denormal raises denormal. The math
+// instructions with memory operands raise denormal for a denormal operand too, but keep a signaling NaN for the
+// operation to see.
+
+float80_t x64::x87_load_m32( uint32_t x )
+{
+    bool nan = ( 0x7f800000 == ( x & 0x7f800000 ) ) && ( 0 != ( x & 0x007fffff ) );
+    if ( nan )
+    {
+        x87_set_flags( ( 0 == ( x & 0x00400000 ) ) ? 1 : 0 );
+        x |= 0x00400000;
+    }
+    else
+        x87_set_flags( ( 0 == ( x & 0x7f800000 ) && 0 != ( x & 0x007fffff ) ) ? 2 : 0 );
+    return f80_from_m32( x );
+} //x87_load_m32
+
+float80_t x64::x87_load_m64( uint64_t x )
+{
+    bool nan = ( 0x7ff0000000000000 == ( x & 0x7ff0000000000000 ) ) && ( 0 != ( x & 0x000fffffffffffff ) );
+    if ( nan )
+    {
+        x87_set_flags( ( 0 == ( x & 0x0008000000000000 ) ) ? 1 : 0 );
+        x |= 0x0008000000000000;
+    }
+    else
+        x87_set_flags( ( 0 == ( x & 0x7ff0000000000000 ) && 0 != ( x & 0x000fffffffffffff ) ) ? 2 : 0 );
+    return f80_from_m64( x );
+} //x87_load_m64
+
+float80_t x64::x87_operand_m32( uint32_t x )
+{
+    if ( 0 == ( x & 0x7f800000 ) && 0 != ( x & 0x007fffff ) )
+        x87_fpu_status_word |= 2;
+    return f80_from_m32( x );
+} //x87_operand_m32
+
+float80_t x64::x87_operand_m64( uint64_t x )
+{
+    if ( 0 == ( x & 0x7ff0000000000000 ) && 0 != ( x & 0x000fffffffffffff ) )
+        x87_fpu_status_word |= 2;
+    return f80_from_m64( x );
+} //x87_operand_m64
+
+// fcom, fcomi, ftst and ficom raise invalid for any NaN, and fucom and fucomi only for a signaling NaN. Each raises
+// denormal for a denormal operand when there's no NaN, and clears C1.
+
+uint32_t x64::x87_compare( float80_t a, float80_t b, bool quiet_nan_is_invalid )
+{
+    uint16_t flags = 0;
+    if ( f80_is_nan_bits( a ) || f80_is_nan_bits( b ) )
+    {
+        if ( quiet_nan_is_invalid || f80_is_snan_bits( a ) || f80_is_snan_bits( b ) )
+            flags = 1;
+    }
+    else if ( f80_is_denormal_bits( a ) || f80_is_denormal_bits( b ) )
+        flags = 2;
+    x87_set_flags( flags );
+    return compare_f80_floating( a, b );
+} //x87_compare
 
 const uint8_t ccB = 2;
 const uint8_t ccNB = 3;
@@ -4912,10 +5281,17 @@ static const bool floating_comparison_results[ 32 ][ 4 ] =                  // G
 
 template <typename T> inline bool x64::floating_comparison_true( T a, T b, uint8_t predicate )
 {
+    sse_compare_operands( a, b, cmp_predicate_signals( predicate ) );
     uint32_t fcc = compare_floating( a, b );
     assert( fcc < 4 );
     return floating_comparison_results[ predicate & 0x1f ][ fcc ];
 } //floating_comparison_true
+
+template <typename T> uint32_t x64::sse_comi( T a, T b, bool quiet_nan_is_invalid )
+{
+    sse_compare_operands( a, b, quiet_nan_is_invalid );
+    return compare_floating( a, b );
+} //sse_comi
 
 inline bool x64::floating_f80_comparison_true( float80_t a, float80_t b, uint8_t predicate )
 {
@@ -5276,10 +5652,10 @@ template <bool m32> always_inlined uint32_t x64::fast_read_xmm32( uint8_t * & ip
 static always_inlined double raw_to_double( uint64_t x ) { double d; memcpy( &d, &x, sizeof( d ) ); return d; }
 static always_inlined float raw_to_float( uint32_t x ) { float f; memcpy( &f, &x, sizeof( f ) ); return f; }
 
-template <typename T> always_inlined void x64::fast_ucomi( lazy_flags & lf, T a, T b )
+template <typename T> always_inlined void x64::fast_ucomi( lazy_flags & lf, T a, T b, bool quiet_nan_is_invalid )
 {
     static const uint8_t fcc_flags[ 4 ] = { 0, 1, 0x40, 0x45 }; // G: none, L: C, E: Z, U: ZPC
-    uint32_t flags = fcc_flags[ compare_floating( a, b ) ];     // it checks for NaN first since not all hosts compare them correctly
+    uint32_t flags = fcc_flags[ sse_comi( a, b, quiet_nan_is_invalid ) ];     // it checks for NaN first since not all hosts compare them correctly
     rflags = ( rflags & ~(uint64_t) 0x8d5 ) | flags;
     lf.kind = lazyNone;
 } //fast_ucomi
@@ -5875,7 +6251,7 @@ template <bool m32> not_inlined uint64_t x64::run_fast()
                     {
                         modrm = *ip++;
                         float b = raw_to_float( fast_read_xmm32<m32>( ip, modrm, rex ) );
-                        fast_ucomi<float>( lf, xregs[ modrm_reg( modrm, rex ) ].getf( 0 ), b );
+                        fast_ucomi<float>( lf, xregs[ modrm_reg( modrm, rex ) ].getf( 0 ), b, 0x2f == op );
                         break;
                     }
 
@@ -6136,15 +6512,15 @@ prefixed_0f:
                         fast_rm rm = fast_decode<m32>( ip, modrm, rex, 0 );
                         int64_t val = ( rex & 8 ) ? (int64_t) fast_read<uint64_t>( rm ) : (int64_t) (int32_t) fast_read<uint32_t>( rm );
                         if ( pfxf2 == pfx )
-                            xregs[ reg ].setd( 0, (double) val );
+                            xregs[ reg ].setd( 0, sse_from_int<double>( val ) );
                         else
-                            xregs[ reg ].setf( 0, (float) val );
+                            xregs[ reg ].setf( 0, sse_from_int<float>( val ) );
                         break;
                     }
                     case 0x2e | pfx66: case 0x2f | pfx66: // ucomisd, comisd
                     {
                         double b = raw_to_double( fast_read_xmm64<m32>( ip, modrm, rex ) );
-                        fast_ucomi<double>( lf, xregs[ reg ].getd( 0 ), b );
+                        fast_ucomi<double>( lf, xregs[ reg ].getd( 0 ), b, 0x2f == op );
                         break;
                     }
 
@@ -6797,9 +7173,9 @@ _prefix_is_set:
                             unhandled();
 
                         if ( 0xf2 == _prefix.sse2_repeat )  // cvtsi2sd xmm1, r32/m32   convert dword or qword to scalar double
-                            xregs[ _reg ].setd( 0, (double) ( _rex.W ? (int64_t) get_rm64() : (int32_t) get_rm32() ) );
+                            xregs[ _reg ].setd( 0, sse_from_int<double>( _rex.W ? (int64_t) get_rm64() : (int64_t) (int32_t) get_rm32() ) );
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvtsi2ss xmm1, r32/m32
-                            xregs[ _reg ].setf( 0, (float) ( _rex.W ? (int64_t) get_rm64() : (int32_t) get_rm32() ) );
+                            xregs[ _reg ].setf( 0, sse_from_int<float>( _rex.W ? (int64_t) get_rm64() : (int64_t) (int32_t) get_rm32() ) );
                         else
                             unhandled();
                         trace_xreg( _reg );
@@ -6809,11 +7185,11 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0xf2 == _prefix.sse2_repeat ) // cvttsd2si
-                            regs[ _reg ].q = _rex.W ? round_i_from_double<int64_t>( get_rmxdouble( 0 ), ROUNDING_MODE_TRUNCATE ) :
-                                                      round_i_from_double<int32_t>( get_rmxdouble( 0 ), ROUNDING_MODE_TRUNCATE );
+                            regs[ _reg ].q = _rex.W ? sse_to_int<int64_t>( get_rmxdouble( 0 ), ROUNDING_MODE_TRUNCATE ) :
+                                                      sse_to_int<int32_t>( get_rmxdouble( 0 ), ROUNDING_MODE_TRUNCATE );
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvttss2si
-                            regs[ _reg ].q = _rex.W ? round_i_from_double<int64_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE ) :
-                                                      round_i_from_double<int32_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE );
+                            regs[ _reg ].q = _rex.W ? sse_to_int<int64_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE ) :
+                                                      sse_to_int<int32_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE );
                         else
                             unhandled();
                         break;
@@ -6822,11 +7198,11 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0xf2 == _prefix.sse2_repeat ) // cvtsd2si
-                            regs[ _reg ].q = _rex.W ? round_i_from_double<int64_t>( get_rmxdouble( 0 ), get_mxcsr_rounding_mode() ) :
-                                                      round_i_from_double<int32_t>( get_rmxdouble( 0 ), get_mxcsr_rounding_mode() );
+                            regs[ _reg ].q = _rex.W ? sse_to_int<int64_t>( get_rmxdouble( 0 ), get_mxcsr_rounding_mode() ) :
+                                                      sse_to_int<int32_t>( get_rmxdouble( 0 ), get_mxcsr_rounding_mode() );
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvtss2si
-                            regs[ _reg ].q = _rex.W ? round_i_from_double<int64_t>( get_rmxfloat( 0 ), get_mxcsr_rounding_mode() ) :
-                                                      round_i_from_double<int32_t>( get_rmxfloat( 0 ), get_mxcsr_rounding_mode() );
+                            regs[ _reg ].q = _rex.W ? sse_to_int<int64_t>( get_rmxfloat( 0 ), get_mxcsr_rounding_mode() ) :
+                                                      sse_to_int<int32_t>( get_rmxfloat( 0 ), get_mxcsr_rounding_mode() );
                         else
                             unhandled();
                         break;
@@ -6837,9 +7213,9 @@ _prefix_is_set:
                         if ( 0 == _prefix.sse2_repeat )
                         {
                             if ( 0x66 == _prefix.size ) // ucomisd
-                                set_eflags_from_fcc( compare_floating( xregs[ _reg ].getd( 0 ), get_rmxdouble( 0 ) ) );
+                                set_eflags_from_fcc( sse_comi( xregs[ _reg ].getd( 0 ), get_rmxdouble( 0 ), false ) );
                             else // ucomiss
-                                set_eflags_from_fcc( compare_floating( xregs[ _reg ].getf( 0 ), get_rmxfloat( 0 ) ) );
+                                set_eflags_from_fcc( sse_comi( xregs[ _reg ].getf( 0 ), get_rmxfloat( 0 ), false ) );
                         }
                         else
                             unhandled();
@@ -6849,9 +7225,9 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 == _prefix.size )// comisd xmm1, xmm2/m32  compare low double scalar values and set eflags
-                            set_eflags_from_fcc( compare_floating( xregs[ _reg ].getd( 0 ), get_rmxdouble( 0 ) ) );
+                            set_eflags_from_fcc( sse_comi( xregs[ _reg ].getd( 0 ), get_rmxdouble( 0 ), true ) );
                         else if ( 0 == _prefix.sse2_repeat ) // comiss xmm1, xmm2/m32  compare low float scalar values and set eflags
-                            set_eflags_from_fcc( compare_floating( xregs[ _reg ].getf( 0 ), get_rmxfloat( 0 ) ) );
+                            set_eflags_from_fcc( sse_comi( xregs[ _reg ].getf( 0 ), get_rmxfloat( 0 ), true ) );
                         else
                             unhandled();
                         break;
@@ -7078,15 +7454,15 @@ _prefix_is_set:
                             xregs[ _reg ].setf( 1, sse_cvtsd2ss( val1 ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvtss2sd xmm1, xmm2/m32   convert scalar float to scalar double
-                            xregs[ _reg ].setd( 0, float_to_double( get_rmxfloat( 0 ) ) );
+                            xregs[ _reg ].setd( 0, sse_cvtss2sd( get_rmxfloat( 0 ) ) );
                         else if ( 0xf2 == _prefix.sse2_repeat ) // cvtsd2ss xmm1, xmm2/m32   convert scalar double to scalar float
                             xregs[ _reg ].setf( 0, sse_cvtsd2ss( get_rmxdouble( 0 ) ) );
                         else // cvtps2pd xmm1, xmm2/m64 convert two packed floats in 2 to two packed doubles in 1
                         {
                             float val0 = get_rmxfloat( 0 );
                             float val1 = get_rmxfloat( 1 );
-                            xregs[ _reg ].setd( 0, float_to_double( val0 ) );
-                            xregs[ _reg ].setd( 1, float_to_double( val1 ) );
+                            xregs[ _reg ].setd( 0, sse_cvtss2sd( val0 ) );
+                            xregs[ _reg ].setd( 1, sse_cvtss2sd( val1 ) );
                         }
                         trace_xreg( _reg );
                         break;
@@ -7099,17 +7475,17 @@ _prefix_is_set:
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf3 == _prefix.sse2_repeat ) // cvttps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using trucation
                         {
-                            xmm1.set32( 0, round_i_from_double<int32_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE ) );
-                            xmm1.set32( 1, round_i_from_double<int32_t>( get_rmxfloat( 1 ), ROUNDING_MODE_TRUNCATE ) );
-                            xmm1.set32( 2, round_i_from_double<int32_t>( get_rmxfloat( 2 ), ROUNDING_MODE_TRUNCATE ) );
-                            xmm1.set32( 3, round_i_from_double<int32_t>( get_rmxfloat( 3 ), ROUNDING_MODE_TRUNCATE ) );
+                            xmm1.set32( 0, sse_to_int<int32_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE ) );
+                            xmm1.set32( 1, sse_to_int<int32_t>( get_rmxfloat( 1 ), ROUNDING_MODE_TRUNCATE ) );
+                            xmm1.set32( 2, sse_to_int<int32_t>( get_rmxfloat( 2 ), ROUNDING_MODE_TRUNCATE ) );
+                            xmm1.set32( 3, sse_to_int<int32_t>( get_rmxfloat( 3 ), ROUNDING_MODE_TRUNCATE ) );
                         }
                         else if ( 0 == _prefix.sse2_repeat ) // cvtdq2ps xmm1, xmm2/m128   convert 4 packed signed dwords from xmm2/m128 t 4 packed signed floats in xmm1
                         {
-                            xmm1.setf( 0, (float) (int32_t) get_rmx32( 0 ) );
-                            xmm1.setf( 1, (float) (int32_t) get_rmx32( 1 ) );
-                            xmm1.setf( 2, (float) (int32_t) get_rmx32( 2 ) );
-                            xmm1.setf( 3, (float) (int32_t) get_rmx32( 3 ) );
+                            xmm1.setf( 0, sse_from_int<float>( (int32_t) get_rmx32( 0 ) ) );
+                            xmm1.setf( 1, sse_from_int<float>( (int32_t) get_rmx32( 1 ) ) );
+                            xmm1.setf( 2, sse_from_int<float>( (int32_t) get_rmx32( 2 ) ) );
+                            xmm1.setf( 3, sse_from_int<float>( (int32_t) get_rmx32( 3 ) ) );
                         }
                         else
                             unhandled();
@@ -7144,18 +7520,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // minsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fmin( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_min( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // minpd xmm1, xmm2/m128   minide packed double values
                         {
-                            xmm1.setd( 0, do_fmin( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fmin( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_min( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_min( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // minss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fmin( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_min( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // minps xmm1, xmm2/m128   minide packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fmin( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_min( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -7190,18 +7566,18 @@ _prefix_is_set:
                         decode_rm();
                         vec16_t & xmm1 = xregs[ _reg ];
                         if ( 0xf2 == _prefix.sse2_repeat ) // maxsd xmm1, xmm2/m64
-                            xmm1.setd( 0, do_fmax( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 0, sse_max( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
                         else if ( 0x66 == _prefix.size ) // maxpd xmm1, xmm2/m128   get max packed double values
                         {
-                            xmm1.setd( 0, do_fmax( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
-                            xmm1.setd( 1, do_fmax( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
+                            xmm1.setd( 0, sse_max( xmm1.getd( 0 ), get_rmxdouble( 0 ) ) );
+                            xmm1.setd( 1, sse_max( xmm1.getd( 1 ), get_rmxdouble( 1 ) ) );
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // maxss xmm1, xmm2/m64
-                            xmm1.setf( 0, do_fmax( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
+                            xmm1.setf( 0, sse_max( xmm1.getf( 0 ), get_rmxfloat( 0 ) ) );
                         else if ( 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // maxps xmm1, xmm2/m128   get max packed float values
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
-                                xmm1.setf( e, do_fmax( xmm1.getf( e ), get_rmxfloat( e ) ) );
+                                xmm1.setf( e, sse_max( xmm1.getf( e ), get_rmxfloat( e ) ) );
                         }
                         else
                             unhandled();
@@ -8612,8 +8988,8 @@ _prefix_is_set:
                         {
                             double val0 = get_rmxdouble( 0 );
                             double val1 = get_rmxdouble( 1 );
-                            xregs[ _reg ].set32( 0, round_i_from_double<int32_t>( val0, ROUNDING_MODE_TRUNCATE ) );
-                            xregs[ _reg ].set32( 1, round_i_from_double<int32_t>( val1, ROUNDING_MODE_TRUNCATE ) );
+                            xregs[ _reg ].set32( 0, sse_to_int<int32_t>( val0, ROUNDING_MODE_TRUNCATE ) );
+                            xregs[ _reg ].set32( 1, sse_to_int<int32_t>( val1, ROUNDING_MODE_TRUNCATE ) );
                         }
                         else
                             unhandled();
@@ -10144,10 +10520,10 @@ _prefix_is_set:
                 else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fmul st(0), st(i)
                     poke_fp( 0, do_f80_mul( peek_fp( 0 ), peek_fp( offset ) ) );
                 else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fcom st(0), st(i)
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
                 else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fcomp st(0), st(i)
                 {
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
                     pop_fp();
                 }
                 else if ( op1 >= 0xe0 && op1 <= 0xe7 ) // fsub st(0), st(i)
@@ -10163,21 +10539,21 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fadd m32fp
-                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
+                        poke_fp( 0, do_f80_add( peek_fp( 0 ), x87_operand_m32( get_rm32() ) ) );
                     else if ( 1 == _reg ) // fmul m32fp
-                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
+                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), x87_operand_m32( get_rm32() ) ) );
                     else if ( 2 == _reg ) // fcom m32fp
-                        set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_f( get_rmfloat() ) ) );
+                        set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_f( get_rmfloat() ), true ) );
                     else if ( 3 == _reg ) // fcomp m32fp
-                        set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_f( get_rmfloat() ) ) );
+                        set_x87_status_compare( x87_compare( pop_fp(), f80_from_f( get_rmfloat() ), true ) );
                     else if ( 4 == _reg ) // fsub m32fp
-                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
+                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), x87_operand_m32( get_rm32() ) ) );
                     else if ( 5 == _reg ) // fsubr m32fp
-                        poke_fp( 0, do_f80_sub( f80_from_m32( get_rm32() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_sub( x87_operand_m32( get_rm32() ), peek_fp( 0 ) ) );
                     else if ( 6 == _reg ) // fdiv m32fp
-                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_m32( get_rm32() ) ) );
+                        poke_fp( 0, do_f80_div( peek_fp( 0 ), x87_operand_m32( get_rm32() ) ) );
                     else if ( 7 == _reg ) // fdivr m32fp
-                        poke_fp( 0, do_f80_div( f80_from_m32( get_rm32() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_div( x87_operand_m32( get_rm32() ), peek_fp( 0 ) ) );
                     else
                         unhandled();
                 }
@@ -10202,7 +10578,7 @@ _prefix_is_set:
                 else if ( 0xe1 == op1 ) // fabs
                     poke_fp( 0, do_f80_fabs( peek_fp( 0 ) ) );
                 else if ( 0xe4 == op1 ) // ftst
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_f( 0.0 ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_f( 0.0 ), true ) );
                 else if ( 0xe5 == op1 ) // fxam
                 {
                     float80_t f = peek_fp( 0 );
@@ -10286,7 +10662,7 @@ _prefix_is_set:
                     poke_fp( 0, do_f80_mul( peek_fp( 0 ), do_f80_log2( do_f80_add( top, f80_from_d( 1.0 ) ) ) ) );
                 }
                 else if ( 0xfa == op1 ) // fsqrt
-                    poke_fp( 0, do_f80_sqrt( peek_fp( 0 ) ) );
+                    poke_fp( 0, x87_sqrt( peek_fp( 0 ) ) );
                 else if ( 0xfb == op1 ) // fsincos
                 {
                     float80_t top = peek_fp( 0 );
@@ -10294,7 +10670,7 @@ _prefix_is_set:
                     push_fp( do_f80_cos( top ) );
                 }
                 else if ( 0xfc == op1 ) // frndint. round st(0) to an integer
-                    poke_fp( 0, do_f80_round( peek_fp( 0 ), x87_fpu_control_word & 0xc00 ) );
+                    poke_fp( 0, x87_frndint( peek_fp( 0 ) ) );
                 else if ( 0xfd == op1 ) // fscale
                     poke_fp( 0, do_f80_ldexp( peek_fp( 0 ), (int) do_f80_trunc( peek_fp( 1 ) ).getd() ) ); // in the range of -16382..16384, so using double is OK
                 else if ( 0xfe == op1 ) // fsin
@@ -10306,11 +10682,11 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fld m32fp. pushes m32fp onto the fpu register stack
-                        push_fp( float_to_double( getfloat( effective_address() ) ) );
+                        push_fp( x87_load_m32( getui32( effective_address() ) ) );
                     else if ( 2 == _reg ) // fst m32fp copy st to m32fp
-                        set_rmfloat( f80_to_m32( peek_fp( 0 ), get_x87_rounding_mode() ) );
+                        set_rmfloat( x87_to_m32( peek_fp( 0 ) ) );
                     else if ( 3 == _reg ) // fstp m32fp copy st to m32fp and pop register stack
-                        set_rmfloat( f80_to_m32( pop_fp(), get_x87_rounding_mode() ) );
+                        set_rmfloat( x87_to_m32( pop_fp() ) );
                     else if ( 4 == _reg ) // fnldenv m14/28byte  loads fpu status info from memory
                     {
                         // 32-bit protected-mode format packs each 16-bit field into its own 4-byte
@@ -10370,7 +10746,7 @@ _prefix_is_set:
                 {
                     float80_t f0 = pop_fp();
                     float80_t f1 = pop_fp();
-                    set_x87_status_compare( compare_f80_floating( f0, f1 ) );
+                    set_x87_status_compare( x87_compare( f0, f1, false ) );
                 }
                 else
                 {
@@ -10381,9 +10757,9 @@ _prefix_is_set:
                     else if ( 1 == _reg ) // fimul m32int  multiply st(0) by m32int and store in st(0)
                         poke_fp( 0, do_f80_mul( f80_from_d( (double) (int32_t) get_rm32() ), peek_fp( 0 ) ) );
                     else if ( 2 == _reg ) // ficom m32int  compare st(0) with m32int
-                        set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_d( (double) (int32_t) get_rm32() ) ) );
+                        set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_d( (double) (int32_t) get_rm32() ), true ) );
                     else if ( 3 == _reg ) // ficomp m32int  compare st(0) with m32int and pop
-                        set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_d( (double) (int32_t) get_rm32() ) ) );
+                        set_x87_status_compare( x87_compare( pop_fp(), f80_from_d( (double) (int32_t) get_rm32() ), true ) );
                     else if ( 4 == _reg ) // fisub m32int  subtract m32int from st(0) and store in st(0)
                         poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_d( (double) (int32_t) get_rm32() ) ) );
                     else if ( 5 == _reg ) // fisubr m32int  subtract st(0) from m32int and store in st(0)
@@ -10422,9 +10798,9 @@ _prefix_is_set:
                         poke_fp( 0, peek_fp( offset ) );
                 }
                 else if ( op1 >= 0xe8 && op1 <= 0xef ) // fucomi st, st(i)
-                    set_eflags_from_fcc( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_eflags_from_fcc( x87_compare( peek_fp( 0 ), peek_fp( offset ), false ) );
                 else if ( op1 >= 0xf0 && op1 <= 0xf7 ) // fcomi st, st(i)  compare st(0) with st(i) and set status flags
-                    set_eflags_from_fcc( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_eflags_from_fcc( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
                 else if ( 0xe2 == op1 ) // fnclex  clear fpu exception flags
                     x87_fpu_status_word &= ~0x80ff; // clear exception flags and busy bit
                 else if ( 0xe3 == op1 ) // finit
@@ -10441,11 +10817,11 @@ _prefix_is_set:
                     if ( 0 == _reg ) // fild m32int
                         push_fp( (double) (int32_t) get_rm32() );
                     else if ( 1 == _reg ) // fisttp m32int
-                        set_rm32( f80_to_int<int32_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
+                        set_rm32( x87_to_int<int32_t>( pop_fp(), true ) );
                     else if ( 2 == _reg ) // fstp m32int   store st(0) in m32int
-                        set_rm32( f80_to_int<int32_t>( peek_fp( 0 ), get_x87_rounding_mode() ) );
+                        set_rm32( x87_to_int<int32_t>( peek_fp( 0 ), false ) );
                     else if ( 3 == _reg ) // fistp m32int
-                        set_rm32( f80_to_int<int32_t>( pop_fp(), get_x87_rounding_mode() ) );
+                        set_rm32( x87_to_int<int32_t>( pop_fp(), false ) );
                     else if ( 4 == _reg ) // nop, clear exceptions, init fp unit
                     {
                         x87_fpu_control_word = 0x37f;
@@ -10489,21 +10865,21 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fadd m64fp
-                        poke_fp( 0, do_f80_add( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
+                        poke_fp( 0, do_f80_add( peek_fp( 0 ), x87_operand_m64( get_rm64() ) ) );
                     else if ( 1 == _reg ) // fmul m64fp
-                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
+                        poke_fp( 0, do_f80_mul( peek_fp( 0 ), x87_operand_m64( get_rm64() ) ) );
                     else if ( 2 == _reg ) // fcom m64fp
-                        set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_d( get_rmdouble() ) ) );
+                        set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_d( get_rmdouble() ), true ) );
                     else if ( 3 == _reg ) // fcomp m64fp
-                        set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_d( get_rmdouble() ) ) );
+                        set_x87_status_compare( x87_compare( pop_fp(), f80_from_d( get_rmdouble() ), true ) );
                     else if ( 4 == _reg ) // fsub m64fp
-                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
+                        poke_fp( 0, do_f80_sub( peek_fp( 0 ), x87_operand_m64( get_rm64() ) ) );
                     else if ( 5 == _reg ) // fsubr m64fp
-                        poke_fp( 0, do_f80_sub( f80_from_m64( get_rm64() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_sub( x87_operand_m64( get_rm64() ), peek_fp( 0 ) ) );
                     else if ( 6 == _reg ) // fdiv m64fp
-                        poke_fp( 0, do_f80_div( peek_fp( 0 ), f80_from_m64( get_rm64() ) ) );
+                        poke_fp( 0, do_f80_div( peek_fp( 0 ), x87_operand_m64( get_rm64() ) ) );
                     else if ( 7 == _reg ) // fdivr m64fp
-                        poke_fp( 0, do_f80_div( f80_from_m64( get_rm64() ), peek_fp( 0 ) ) );
+                        poke_fp( 0, do_f80_div( x87_operand_m64( get_rm64() ), peek_fp( 0 ) ) );
                     else
                         unhandled();
                 }
@@ -10523,10 +10899,10 @@ _prefix_is_set:
                     pop_fp();
                 }
                 else if ( op1 >= 0xe0 && op1 <= 0xe7 ) // fucom st(i).  compare st(0) with st(i)
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), false ) );
                 else if ( op1 >= 0xe8 && op1 <= 0xef ) // fucomp st(i).  compare st(0) with st(i) and pop
                 {
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), false ) );
                     pop_fp();
                 }
                 else
@@ -10534,15 +10910,15 @@ _prefix_is_set:
                     rip--;
                     decode_rm();
                     if ( 0 == _reg ) // fld m64fp. convert then push double on the fp stack
-                        push_fp( get_rmdouble() );
+                        push_fp( x87_load_m64( get_rm64() ) );
                     else if ( 1 == _reg ) // fisttp m64int
                     {
-                        set_rm64( f80_to_int<int64_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
+                        set_rm64( x87_to_int<int64_t>( pop_fp(), true ) );
                     }
                     else if ( 2 == _reg ) // fst m64fp  copy st(0) to m64fp
-                        set_rmdouble( f80_to_m64( peek_fp( 0 ), get_x87_rounding_mode() ) );
+                        set_rmdouble( x87_to_m64( peek_fp( 0 ) ) );
                     else if ( 3 == _reg ) // fstp m64fp  copy st(0) to m64fp and pop register stack
-                        set_rmdouble( f80_to_m64( pop_fp(), get_x87_rounding_mode() ) );
+                        set_rmdouble( x87_to_m64( pop_fp() ) );
                     else if ( 4 == _reg ) // frstor m108byte  restore fpu state
                     {
                         uint64_t ea = effective_address();
@@ -10594,7 +10970,7 @@ _prefix_is_set:
                 }
                 else if ( 0xd9 == op1 ) // fcompp  compare st(0) with st(1) and pop register stack twice
                 {
-                    set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), peek_fp( 1 ) ) );
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( 1 ), true ) );
                     pop_fp();
                     pop_fp();
                 }
@@ -10627,9 +11003,9 @@ _prefix_is_set:
                     else if ( 1 == _reg ) // fimul m16int
                         poke_fp( 0, do_f80_mul( peek_fp( 0 ), f80_from_d((double) (int16_t) get_rm16() ) ) );
                     else if ( 2 == _reg ) // ficom m16int  compare st(0) with m16int
-                        set_x87_status_compare( compare_f80_floating( peek_fp( 0 ), f80_from_d( (double) (int16_t) get_rm16() ) ) );
+                        set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_d( (double) (int16_t) get_rm16() ), true ) );
                     else if ( 3 == _reg ) // ficomp m16int  compare st(0) with m16int and pop
-                        set_x87_status_compare( compare_f80_floating( pop_fp(), f80_from_d( (double) (int16_t) get_rm16() ) ) );
+                        set_x87_status_compare( x87_compare( pop_fp(), f80_from_d( (double) (int16_t) get_rm16() ), true ) );
                     else if ( 4 == _reg ) // fisub m16int   subtract m16int from st(0) and store result in st(0)
                         poke_fp( 0, do_f80_sub( peek_fp( 0 ), f80_from_d(( double) (int16_t) get_rm16() ) ) );
                     else if ( 5 == _reg ) // fisubr m16int   subtract st(0) from m16int and store result in st(0)
@@ -10650,7 +11026,7 @@ _prefix_is_set:
                 if ( ( op1 >= 0xe8 && op1 <= 0xef ) || // fucomip st, st(i)
                      ( op1 >= 0xf0 && op1 <= 0xf7 ) )  // fcomip st(0), st(i)
                 {
-                    set_eflags_from_fcc( compare_f80_floating( peek_fp( 0 ), peek_fp( offset ) ) );
+                    set_eflags_from_fcc( x87_compare( peek_fp( 0 ), peek_fp( offset ), op1 >= 0xf0 ) );
                     pop_fp();
                 }
                 else if ( 0xe0 == op1 ) // fnstsw ax
@@ -10665,11 +11041,11 @@ _prefix_is_set:
                     if ( 0 == _reg ) // fild m64int
                         push_fp( (double) (int16_t) get_rm16() );
                     else if ( 1 == _reg ) // fisttp m16int
-                        set_rm16( f80_to_int<int16_t>( pop_fp(), ROUNDING_MODE_TRUNCATE ) );
+                        set_rm16( x87_to_int<int16_t>( pop_fp(), true ) );
                     else if ( 2 == _reg ) // fistp m16int   store st(0) in m16int
-                        set_rm16( f80_to_int<int16_t>( peek_fp( 0 ), get_x87_rounding_mode() ) );
+                        set_rm16( x87_to_int<int16_t>( peek_fp( 0 ), false ) );
                     else if ( 3 == _reg ) // fistp m16int   store st(0) in m16int and pop register stack
-                        set_rm16( f80_to_int<int16_t>( pop_fp(), get_x87_rounding_mode() ) );
+                        set_rm16( x87_to_int<int16_t>( pop_fp(), false ) );
                     else if ( 4 == _reg ) // fbld m80bcd  load a packed bcd integer from memory to the fpu stack
                     {
                         uint8_t * p = (uint8_t *) getmem( effective_address() );
@@ -10712,7 +11088,7 @@ _prefix_is_set:
                     }
                     else if ( 7 == _reg ) // fistp m64int store st(0) as an m64int and pop fp stack
                     {
-                        set_rm64( f80_to_int<int64_t>( pop_fp(), get_x87_rounding_mode() ) );
+                        set_rm64( x87_to_int<int64_t>( pop_fp(), false ) );
                     }
                     else
                         unhandled();

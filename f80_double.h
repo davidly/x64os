@@ -421,10 +421,27 @@ typedef enum {
    - out_status can be NULL.
    - Returns I80I64_OK/INEXACT/INVALID/OVERFLOW.
 */
+inline i80_to_i64_status ieee80_to_int64_up(const unsigned char in[10],
+                                     int64_t *out,
+                                     i80_round_mode mode,
+                                     int *mag_up);
+
 inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
                                   int64_t *out,
                                   i80_round_mode mode)
 {
+    return ieee80_to_int64_up(in, out, mode, NULL);
+}
+
+/* As ieee80_to_int64, and sets *mag_up (if not NULL) to 1 when rounding increased the magnitude, otherwise 0. */
+inline i80_to_i64_status ieee80_to_int64_up(const unsigned char in[10],
+                                     int64_t *out,
+                                     i80_round_mode mode,
+                                     int *mag_up)
+{
+    int up_dummy;
+    if (!mag_up) mag_up = &up_dummy;
+    *mag_up = 0;
     uint64_t sig = u64_from_le(in + 0);
     uint16_t se  = u16_from_le(in + 8);
     int sign     = (se >> 15) & 1;
@@ -461,14 +478,17 @@ inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
         int has_frac = (sig != 0);
         if (mode == I80_FLOOR && sign && has_frac) { /* floor(negative tiny) = -1 if not exactly -0 */
             *out = -1;
+            *mag_up = 1;
             return I80I64_INEXACT;
         }
         if (mode == I80_CEIL && !sign && has_frac) { /* ceil(positive tiny) = +1 if not exactly +0 */
             *out = 1;
+            *mag_up = 1;
             return I80I64_INEXACT;
         }
         if (mode == I80_RNE && e_unb == -1 && sig > 0x8000000000000000ULL) { /* 0.5 < |value| < 1 rounds to +/-1 */
             *out = sign ? -1 : 1;
+            *mag_up = 1;
             return I80I64_INEXACT;
         }
         *out = 0;
@@ -503,13 +523,13 @@ inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
             if (rshift > 0) {
                 uint64_t half = 1ULL << (rshift - 1);
                 int inc = (rem > half) || (rem == half && (mag_int & 1ULL));
-                if (inc) mag_int += 1;
+                if (inc) { mag_int += 1; *mag_up = 1; }
             }
         }
     } else if (mode == I80_FLOOR) {
-        if (sign && inexact) mag_int += 1;   /* more negative */
+        if (sign && inexact) { mag_int += 1; *mag_up = 1; }  /* more negative */
     } else if (mode == I80_CEIL) {
-        if (!sign && inexact) mag_int += 1;  /* more positive */
+        if (!sign && inexact) { mag_int += 1; *mag_up = 1; } /* more positive */
     }
 
     /* Overflow checks after rounding */
@@ -529,9 +549,22 @@ inline i80_to_i64_status ieee80_to_int64(const unsigned char in[10],
 /* Round x87 80-bit (10 bytes LE) to an IEEE binary format with p significand bits (counting the implicit bit) and
    ebits exponent bits, such as 53 and 11 for double or 24 and 8 for float, in the given rounding mode. The result
    is rounded once, including subnormal results and overflow. Returns 0 and leaves *out unchanged for NaN, infinity
-   and zero, which convert without rounding. */
+   and zero, which convert without rounding. If flags isn't NULL, ORs into it the x87 status-word bits for the
+   masked responses: precision (0x20), underflow (0x10, for an inexact result that's tiny after rounding) and
+   overflow (0x08), plus C1 (0x200) when the magnitude was rounded up. */
+inline int ieee80_round_to_ieee_flags(const unsigned char in[10], int p, int ebits, i80_round_mode mode, uint64_t *out,
+                                      unsigned *flags);
+
 inline int ieee80_round_to_ieee(const unsigned char in[10], int p, int ebits, i80_round_mode mode, uint64_t *out)
 {
+    return ieee80_round_to_ieee_flags(in, p, ebits, mode, out, NULL);
+}
+
+inline int ieee80_round_to_ieee_flags(const unsigned char in[10], int p, int ebits, i80_round_mode mode, uint64_t *out,
+                                      unsigned *flags)
+{
+    unsigned flags_dummy = 0;
+    if (!flags) flags = &flags_dummy;
     uint64_t sig = u64_from_le(in + 0);
     uint16_t se  = u16_from_le(in + 8);
     int sign     = (se >> 15) & 1;
@@ -567,6 +600,23 @@ inline int ieee80_round_to_ieee(const unsigned char in[10], int p, int ebits, i8
     }
     if (up) main++;
 
+    /* Tiny after rounding: below the smallest normal when rounded to p bits with an unbounded exponent */
+    int tiny = 0;
+    if (e < emin) {
+        int ushift = 64 - p;
+        uint64_t umain = sig >> ushift;
+        int uguard = (int)((sig >> (ushift - 1)) & 1);
+        int usticky = (ushift > 1) && ((sig << (65 - ushift)) != 0);
+        int uup = 0;
+        if (uguard || usticky) {
+            if (mode == I80_RNE) uup = uguard && (usticky || (umain & 1));
+            else if (mode == I80_FLOOR) uup = sign;
+            else if (mode == I80_CEIL) uup = !sign;
+        }
+        tiny = !(uup && (umain + 1) >> p && e + 1 >= emin);
+    }
+    int inexact = guard || sticky;
+
     int32_t E = (e < emin) ? emin : e; /* exponent of bit (p - 1) of main */
     if (main >> p) { main >>= 1; E++; } /* rounding carried out of the significand */
 
@@ -574,10 +624,13 @@ inline int ieee80_round_to_ieee(const unsigned char in[10], int p, int ebits, i8
     const uint64_t sign_bit = (uint64_t)sign << (p - 1 + ebits);
     if (E > emax) {
         int to_inf = (mode == I80_RNE) || (mode == I80_CEIL && !sign) || (mode == I80_FLOOR && sign);
+        *flags |= 0x08 | 0x20 | (to_inf ? 0x200 : 0);
         *out = sign_bit | (to_inf ? ((uint64_t)((1 << ebits) - 1) << (p - 1))
                                   : (((uint64_t)(2 * bias) << (p - 1)) | frac_mask));
         return 1;
     }
+
+    if (inexact) *flags |= 0x20 | (tiny ? 0x10 : 0) | (up ? 0x200 : 0);
 
     /* Without bit (p - 1) the result is subnormal or zero */
     uint64_t biased = (main >> (p - 1)) ? (uint64_t)(E + bias) : 0;

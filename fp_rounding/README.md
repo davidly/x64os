@@ -106,9 +106,16 @@ Questions the results answered (see Findings):
   full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
   rules for FTZ, DAZ, tininess and default NaNs, flags included.
 - **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm, macOS) and
-  the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). They never set exception
-  flags: no MXCSR flags, no x87 status-word exception bits, no C1. Their CPUID doesn't report SSE4.1, so the ROUNDSD
-  cases print `skip`.
+  the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). Their CPUID doesn't report
+  SSE4.1, so the ROUNDSD cases print `skip`.
+  - Results recorded before the exception-flag change show no flags at all. Since that change, x64os sets the MXCSR
+    exception flags and the x87 status-word exception flags and C1, as masked responses: unmasking an exception
+    doesn't fault. With the software x87 on Windows on Arm, every one of the 908 cases matches, flags included.
+  - The native x87 path runs the guest's instruction on the host x87 and reads its status word. Under QEMU it matches
+    everything except C1, which QEMU doesn't emulate. Results from Intel hardware will show whether C1 is right too.
+  - Flags for instructions this probe doesn't cover were checked against Prism x64, whose SSE matches Intel here, on
+    552 more cases. Those cases cover comisd, ucomisd, minsd, maxsd, cmpsd, cvtss2sd, cvtsi2sd and cvtsi2ss, with and
+    without DAZ.
   - Bugs fixed by the commit that added this folder:
     - SSE arithmetic and CVTSD2SS ignored the MXCSR rounding mode, FTZ and DAZ.
     - x87 arithmetic ignored the rounding mode and rounded twice under reduced precision control.

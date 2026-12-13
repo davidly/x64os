@@ -865,25 +865,41 @@ private:
     template <typename T> T do_fmul( T a, T b );
     template <typename T> T do_fdiv( T a, T b );
 
-    // sse math honors the MXCSR rounding mode, FTZ, and DAZ. The default MXCSR takes the fast path.
+    // sse math honors the MXCSR rounding mode, FTZ, and DAZ, and sets its exception flags. See x64.cxx.
     enum { sse_op_add, sse_op_sub, sse_op_mul, sse_op_div, sse_op_sqrt };
     template <typename T> T sse_compute( uint8_t op, T a, T b );
-    template <typename T> T sse_math_mxcsr( uint8_t op, T a, T b );
-    template <typename T> T sse_math( uint8_t op, T a, T b )
-    {
-        return ( 0 == ( mxcsr & 0xe040 ) ) ? sse_compute( op, a, b ) : sse_math_mxcsr( op, a, b );
-    }
-    template <typename T> T sse_fadd( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fadd( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_add, a, b ); }
-    template <typename T> T sse_fsub( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fsub( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_sub, a, b ); }
-    template <typename T> T sse_fmul( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fmul( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_mul, a, b ); }
-    template <typename T> T sse_fdiv( T a, T b ) { return ( 0 == ( mxcsr & 0xe040 ) ) ? do_fdiv( a, b ) : sse_math_mxcsr( (uint8_t) sse_op_div, a, b ); }
+    template <typename T> T sse_math_slow( uint8_t op, T a, T b );
+    template <typename T> always_inlined T sse_math( uint8_t op, T a, T b );
+    template <typename T> T sse_fadd( T a, T b ) { return sse_math( (uint8_t) sse_op_add, a, b ); }
+    template <typename T> T sse_fsub( T a, T b ) { return sse_math( (uint8_t) sse_op_sub, a, b ); }
+    template <typename T> T sse_fmul( T a, T b ) { return sse_math( (uint8_t) sse_op_mul, a, b ); }
+    template <typename T> T sse_fdiv( T a, T b ) { return sse_math( (uint8_t) sse_op_div, a, b ); }
     template <typename T> T sse_fsqrt( T a ) { return sse_math( (uint8_t) sse_op_sqrt, a, a ); }
     float sse_cvtsd2ss( double d );
+    double sse_cvtss2sd( float f );
+    template <typename T, typename F> T sse_to_int( F x, uint8_t rm );
+    template <typename T> void sse_compare_operands( T & a, T & b, bool quiet_nan_is_invalid );
+    template <typename T> uint32_t sse_comi( T a, T b, bool quiet_nan_is_invalid );
+    template <typename T> T sse_min( T a, T b );
+    template <typename T> T sse_max( T a, T b );
+    template <typename T> T sse_from_int( int64_t v );
 
     float80_t do_f80_add( float80_t a, float80_t b );
     float80_t do_f80_sub( float80_t a, float80_t b );
     float80_t do_f80_mul( float80_t a, float80_t b );
     float80_t do_f80_div( float80_t a, float80_t b );
+    void x87_set_flags( uint16_t sw );
+    float80_t x87_binop( int op, float80_t a, float80_t b );
+    float80_t x87_sqrt( float80_t x );
+    float80_t x87_frndint( float80_t x );
+    double x87_to_m64( float80_t x );
+    float x87_to_m32( float80_t x );
+    template <typename T> T x87_to_int( float80_t x, bool truncate );
+    float80_t x87_load_m32( uint32_t x );
+    float80_t x87_load_m64( uint64_t x );
+    float80_t x87_operand_m32( uint32_t x );
+    float80_t x87_operand_m64( uint64_t x );
+    uint32_t x87_compare( float80_t a, float80_t b, bool quiet_nan_is_invalid );
 
     /*
         fp control word
@@ -993,7 +1009,7 @@ private:
         template <typename T, bool m32> always_inlined bool fast_f7( uint8_t * & ip, uint32_t rex, lazy_flags & lf );
         always_inlined uint32_t fast_imul( lazy_flags & lf, uint32_t a, uint32_t b );
         always_inlined uint64_t fast_imul( lazy_flags & lf, uint64_t a, uint64_t b );
-        template <typename T> always_inlined void fast_ucomi( lazy_flags & lf, T a, T b );
+        template <typename T> always_inlined void fast_ucomi( lazy_flags & lf, T a, T b, bool quiet_nan_is_invalid );
 
         template <bool m32> uint64_t run_fast();
     #endif
