@@ -501,7 +501,10 @@
           "lenum",
           "tgets",
           "sleeptm"
-        ]
+        ],
+        "priorities": {
+          "ba": 50
+        }
       }
     },
     "x32os": {
@@ -1498,7 +1501,10 @@
           "lenum",
           "tgets",
           "sleeptm"
-        ]
+        ],
+        "priorities": {
+          "ba": 50
+        }
       }
     }
   }

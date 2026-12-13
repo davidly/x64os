@@ -105,7 +105,9 @@ original order. Different fixture groups (for example `trw.dat`, `trw2.dat`, and
 `sorted.txt`) can overlap, as can unrelated CPU tests. Directory scanners read
 all fixture groups and exclude writers, while other readers can overlap them.
 Waiting for a resource does not occupy a worker, so the scheduler can run
-independent tests further down the queue.
+independent tests further down the queue. `priorities` maps an app to a start
+priority. `ba` has one: all of its runs, in both variants, write the same
+generated assembly file, so they form the longest chain of tests that cannot overlap.
 
 `sleeptm` runs in parallel: its busy loop stops after elapsed wall time, so it
 does not require a dedicated core. Explicit barriers and interactive terminal
@@ -157,7 +159,12 @@ python3 -m unittest discover -s tests -p test_runall.py
 
 For 32-bit tests use `python3 runall.py --variant x32os -j 4`, or the
 `runall32.sh` / `runall32.bat` launchers. Both variants share the same engine and
-checkout lock; they run separately to protect shared scratch files.
+checkout lock, so two separate runners in one checkout cannot overlap: their tests
+write the same scratch files. To run both at once, use
+`python3 runall.py --variant all`. The variants then share one pool of workers
+(`-j` is the total), and tests that write the same scratch file never overlap,
+even across variants. Each variant keeps its own transcripts, baseline
+comparisons, and JSON report, and the exit status is nonzero if either fails.
 
 
 ### Cross-built nested emulators
