@@ -157,9 +157,16 @@ typedef struct float80_t // 10-byte x87 floating point register
         };
 } float80_t;
 
-// The fast tier of the interpreter is for release builds. See the comment in x64.cxx
+// GCC 8 on ARM32 can exhaust a 2 GB Pi compiling run() alone when these
+// helpers are expanded at every call site. Keep both Intel emulators on
+// the main loop with out-of-line helpers on this host.
+#if defined( __arm__ ) || defined( _M_ARM )
+    #define X64_DISPATCH_HELPER not_inlined
+#else
+    #define X64_DISPATCH_HELPER always_inlined
+#endif
 
-#if defined( NDEBUG ) && !defined( X64_NO_FAST_TIER )
+#if defined( NDEBUG ) && !defined( X64_NO_FAST_TIER ) && !defined( __arm__ ) && !defined( _M_ARM )
     #define X64_FAST_TIER 1
     struct lazy_flags;
     struct fast_rm;
@@ -381,7 +388,7 @@ private:
 
     always_inlined void decode_sib();
     always_inlined void decode_rex();
-    always_inlined void decode_rm();
+    X64_DISPATCH_HELPER void decode_rm();
     void clear_decoding()
     {
         _rex.All = 0;
@@ -392,7 +399,7 @@ private:
 
     // Prefix 0x67 in 64-bit mode could be applied here by accessing all registers including SIB as .d instead of .q.
     // In practice, it'll have no impact for apps build with clang++ and g++, so the performance cost isn't worth it.
-    always_inlined uint64_t effective_address()
+    X64_DISPATCH_HELPER uint64_t effective_address()
     {
         uint64_t ea;
 
@@ -501,7 +508,7 @@ private:
     template <typename T> always_inlined T op_or( T lhs, T rhs );
     template <typename T> always_inlined T op_and( T lhs, T rhs );
     template <typename T> always_inlined T op_xor( T lhs, T rhs );
-    template <typename T> always_inlined void do_math( uint8_t math, T * pdst, T src );
+    template <typename T> X64_DISPATCH_HELPER void do_math( uint8_t math, T * pdst, T src );
 
     void op_stos( uint8_t width );
     void op_lods( uint8_t width );
@@ -547,7 +554,7 @@ private:
         return & regs[ _reg ].b;
     } //get_reg_ptr8
 
-    always_inlined uint8_t * get_rm_ptr8()
+    X64_DISPATCH_HELPER uint8_t * get_rm_ptr8()
     {
         if ( _mod < 3 )
             return getmem( effective_address() );
@@ -563,7 +570,7 @@ private:
 
     inline uint64_t get_rm() { return _rex.W ? get_rm64() : ( 0x66 == _prefix.size ) ? get_rm16() : get_rm32(); }
 
-    always_inlined uint8_t get_rm8()
+    X64_DISPATCH_HELPER uint8_t get_rm8()
     {
         if ( _mod < 3 )
             return getui8( effective_address() );
@@ -577,7 +584,7 @@ private:
         return regs[ _rm ].b;
     } //get_rm8
 
-    always_inlined uint16_t get_rm16()
+    X64_DISPATCH_HELPER uint16_t get_rm16()
     {
         if ( _mod < 3 )
             return getui16( effective_address() );
@@ -585,7 +592,7 @@ private:
         return regs[ _rm ].w;
     } //get_rm16
 
-    always_inlined uint32_t get_rm32()
+    X64_DISPATCH_HELPER uint32_t get_rm32()
     {
         if ( _mod < 3 )
             return getui32( effective_address() );
@@ -593,7 +600,7 @@ private:
         return regs[ _rm ].d;
     } //get_rm32
 
-    always_inlined uint64_t get_rm64()
+    X64_DISPATCH_HELPER uint64_t get_rm64()
     {
         if ( _mod < 3 )
             return getui64( effective_address() );
@@ -613,7 +620,7 @@ private:
         return getfloat( effective_address() );
     } //get_rmfloat
 
-    always_inlined void set_rm8( uint8_t val )
+    X64_DISPATCH_HELPER void set_rm8( uint8_t val )
     {
         if ( _mod < 3 )
             setui8( effective_address(), val );
@@ -629,7 +636,7 @@ private:
         }
     } //set_rm8
 
-    always_inlined void set_rm16( uint16_t val )
+    X64_DISPATCH_HELPER void set_rm16( uint16_t val )
     {
         if ( _mod < 3 )
             setui16( effective_address(), val );
@@ -637,7 +644,7 @@ private:
             regs[ _rm ].w = val;
     } //set_rm16
 
-    always_inlined void set_rm32( uint32_t val )
+    X64_DISPATCH_HELPER void set_rm32( uint32_t val )
     {
         if ( _mod < 3 )
             setui32( effective_address(), val );
@@ -684,7 +691,7 @@ private:
             regs[ rcx ].q--;
     } //rep_decrement
 
-    always_inlined void set_rm64( uint64_t val )
+    X64_DISPATCH_HELPER void set_rm64( uint64_t val )
     {
         if ( _mod < 3 )
             setui64( effective_address(), val );
@@ -834,14 +841,14 @@ private:
     const char * rm_string( uint8_t width, bool is_xmm = false );
     const char * register_name( uint8_t reg, uint8_t width = 8, bool is_xmm = false );
 
-    always_inlined bool check_condition( uint8_t condition );
+    X64_DISPATCH_HELPER bool check_condition( uint8_t condition );
     uint32_t compare_f80_floating( float80_t a, float80_t b );
     template <typename T> inline uint32_t compare_floating( T a, T b );
     bool floating_f80_comparison_true( float80_t a, float80_t b, uint8_t predicate );
     template <typename T> inline bool floating_comparison_true( T a, T b, uint8_t predicate );
     void set_eflags_from_fcc( uint32_t fcc );
 
-    template <typename T> always_inlined void op_shift( T * pval, uint8_t operation, uint8_t amount );
+    template <typename T> X64_DISPATCH_HELPER void op_shift( T * pval, uint8_t operation, uint8_t amount );
     template <typename T> void op_rol( T * pval, uint8_t amount );
     template <typename T> void op_ror( T * pval, uint8_t amount );
     template <typename T> void op_rcl( T * pval, uint8_t amount );
@@ -869,7 +876,7 @@ private:
     enum { sse_op_add, sse_op_sub, sse_op_mul, sse_op_div, sse_op_sqrt };
     template <typename T> T sse_compute( uint8_t op, T a, T b );
     template <typename T> T sse_math_slow( uint8_t op, T a, T b );
-    template <typename T> always_inlined T sse_math( uint8_t op, T a, T b );
+    template <typename T> X64_DISPATCH_HELPER T sse_math( uint8_t op, T a, T b );
     template <typename T> T sse_fadd( T a, T b ) { return sse_math( (uint8_t) sse_op_add, a, b ); }
     template <typename T> T sse_fsub( T a, T b ) { return sse_math( (uint8_t) sse_op_sub, a, b ); }
     template <typename T> T sse_fmul( T a, T b ) { return sse_math( (uint8_t) sse_op_mul, a, b ); }

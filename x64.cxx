@@ -3255,7 +3255,7 @@ template <typename T> T x64::op_or( T a, T b )
     return a;
 } //op_or
 
-template <typename T> always_inlined void x64::do_math( uint8_t math, T * pdst, T src )
+template <typename T> X64_DISPATCH_HELPER void x64::do_math( uint8_t math, T * pdst, T src )
 {
 #if !defined(__APPLE__) && !defined(__mc68000__) && !defined( __ARM_32BIT_STATE )
     static_assert(std::is_unsigned_v<T>, "Template parameter must be an unsigned type.");
@@ -3669,7 +3669,7 @@ always_inlined void x64::decode_rex()
     }
 } //decode_rex
 
-always_inlined void x64::decode_rm()
+X64_DISPATCH_HELPER void x64::decode_rm()
 {
     uint8_t modRM = get_rip8();
     _rm = ( modRM & 7 );             // register or memory operand
@@ -4754,7 +4754,7 @@ template <typename T> T x64::sse_compute( uint8_t op, T a, T b )
     }
 } //sse_compute
 
-template <typename T> always_inlined T x64::sse_math( uint8_t op, T a, T b )
+template <typename T> X64_DISPATCH_HELPER T x64::sse_math( uint8_t op, T a, T b )
 {
     if ( 0 == ( mxcsr & mxcsr_rc ) )
     {
