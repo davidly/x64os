@@ -49,11 +49,12 @@ missing. Read the `# x64os commit:` line at the top of a results file to see whi
 | x64os-linux-x64, x32os-linux-x64 | Intel machine, Linux (WSL) | current (edec190 or later): all 908 match |
 | x64os-windows-arm64, x32os-windows-arm64 | Windows on Arm | current (edec190 or later): all 908 match |
 | x64os-linux-x64-on-qemu, x32os-linux-x64-on-qemu | Windows on Arm, WSL + QEMU | current (edec190 or later): only QEMU's 70 C1 cases differ |
-| x64os-windows-x64, x32os-windows-x64 | Intel machine, Windows | **stale** (d42dd70): rerun |
-| x64os-macos-arm64, x32os-macos-arm64 | Apple silicon Mac | **stale** (ee585b1): rerun |
+| x64os-windows-x64, x32os-windows-x64 | Intel machine, Windows | current (edec190 or later): all 908 match |
+| x64os-macos-arm64, x32os-macos-arm64 | Apple silicon Mac | current (edec190 or later): all 908 match |
 | intel*, rosetta-macos, qemu*, prism* | hardware and other emulators | current; don't depend on x64os, so no rerun is needed |
 
-To refresh a stale pair, on the machine named in the table:
+No pair is stale. After a later change to the x64os floating-point code, refresh a pair on the machine named in the
+table:
 
 1. `git pull`, and check that `git log` includes edec190 or later.
 2. Rebuild both emulators in the checkout's root: `./mr.sh x64os && ./mr.sh x32os` on macOS, or `.\mr.bat x64os`
@@ -66,8 +67,8 @@ To refresh a stale pair, on the machine named in the table:
 5. `compare.py --write`, then commit the two results/*.txt files **and** RESULTS.md together and push. RESULTS.md is
    generated from the results files, so committing one without the other leaves them out of step.
 
-Both stale pairs use the software x87 in x87.hxx, which already matches on Windows on Arm, so `ok` everywhere is
-expected. The native x87 path (GCC builds on x86 hosts) is already confirmed on Intel hardware by the Linux results.
+The software x87 in x87.hxx matches all 908 cases on Windows on Arm, Windows on Intel and macOS. The native x87 path
+(GCC builds on x86 hosts) matches on Intel hardware, as the Linux results show.
 
 ## Adding results from other machines
 
@@ -139,13 +140,13 @@ Questions the results answered (see Findings):
 - **Rosetta 2 (macOS 27.2.1, Apple M5 Pro):** identical to the Intel hardware in all 908 cases. It computes x87 at the
   full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
   rules for FTZ, DAZ, tininess and default NaNs, flags included.
-- **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm, macOS) and
-  the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). Their CPUID doesn't report
-  SSE4.1, so the ROUNDSD cases print `skip`.
-  - Results recorded before the exception-flag change (edec190) show no flags at all. Since that change, x64os sets
-    the MXCSR exception flags and the x87 status-word exception flags and C1, as masked responses: unmasking an
-    exception doesn't fault. With the software x87 on Windows on Arm, every one of the 908 cases matches, flags
-    included.
+- **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm, Windows
+  on Intel, macOS) and the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). Their
+  CPUID doesn't report SSE4.1, so the ROUNDSD cases print `skip`.
+  - Every x64os and x32os result was recorded after the exception-flag change (edec190). x64os sets the MXCSR
+    exception flags and the x87 status-word exception flags and C1, as masked responses: unmasking an exception
+    doesn't fault. With the software x87 every one of the 908 cases matches, flags included, on Windows on Arm,
+    Windows on Intel and macOS (Apple M5 Pro).
   - The native x87 path runs the guest's instruction on the host x87 and reads its status word. On Intel hardware
     (Linux) it matches all 908 cases, C1 included. Under QEMU it matches everything except C1, which QEMU doesn't
     emulate.
