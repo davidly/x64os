@@ -347,7 +347,12 @@ struct ext80 {
   static constexpr uint16_t SW_C1 = 0x0200u; // rounded up
 
   static X87_EXT80_FORCEINLINE uint16_t& status_ref() {
+#if defined(__m68k__) && defined(__NEWLIB__)
+    // The single-threaded m68k/newlib runtime has no TLS support.
+    static uint16_t status = 0;
+#else
     static thread_local uint16_t status = 0;
+#endif
     return status;
   }
 

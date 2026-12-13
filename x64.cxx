@@ -4523,9 +4523,23 @@ template <typename T> static inline bool fp_is_snan( T x )
     return my_isnan( x ) && ( 0 == ( fp_to_bits( x ) & quiet ) );
 } //fp_is_snan
 
+#if defined(__m68k__) && defined(__NEWLIB__)
+// m68k/newlib exposes these functions in math.h without the C++ overloads.
+namespace fp_math
+{
+    using ::copysign;
+    using ::fma;
+    using ::nextafter;
+    inline float copysign( float x, float y ) { return ::copysignf( x, y ); }
+    inline float nextafter( float x, float y ) { return ::nextafterf( x, y ); }
+}
+#else
+namespace fp_math = std;
+#endif
+
 template <typename T> static T flush_denormal( T x )
 {
-    return fp_is_denormal( x ) ? std::copysign( (T) 0, x ) : x;
+    return fp_is_denormal( x ) ? fp_math::copysign( (T) 0, x ) : x;
 } //flush_denormal
 
 // True when x is finite, nonzero and in [2^(2 * mant + 4 - bias), max]. For operands and results in that range,
@@ -4544,7 +4558,7 @@ template <typename T> static always_inlined bool sum_is_inexact( T a, T b, T s )
     return 0 != error;
 } //sum_is_inexact
 
-static always_inlined bool product_differs( double x, double y, double z ) { return 0 != std::fma( x, y, -z ); }
+static always_inlined bool product_differs( double x, double y, double z ) { return 0 != fp_math::fma( x, y, -z ); }
 static always_inlined bool product_differs( float x, float y, float z ) { return (double) x * (double) y != (double) z; } // exact in double
 
 // A finite, nonzero value: sig * 2^(e - 63), with bit 63 of sig set. Bit 0 is also set if any lower bits were lost
@@ -4884,7 +4898,7 @@ float x64::sse_cvtsd2ss( double d )
     if ( fp_is_denormal( d ) )
     {
         if ( mxcsr & mxcsr_daz )
-            return std::copysign( 0.0f, (float) d );
+            return fp_math::copysign( 0.0f, (float) d );
         flags |= mxcsr_de;
     }
 
@@ -4908,7 +4922,7 @@ double x64::sse_cvtss2sd( float f )
     if ( fp_is_denormal( f ) )
     {
         if ( mxcsr & mxcsr_daz )
-            return std::copysign( 0.0, (double) f );
+            return fp_math::copysign( 0.0, (double) f );
         mxcsr |= mxcsr_de;
     }
     return (double) f;
@@ -4984,9 +4998,9 @@ template <typename T> T x64::sse_from_int( int64_t v )
     mxcsr |= mxcsr_pe;
     switch ( ( mxcsr >> 13 ) & 3 )
     {
-        case 1: if ( cmp > 0 ) r = std::nextafter( r, -std::numeric_limits<T>::infinity() ); break; // down
-        case 2: if ( cmp < 0 ) r = std::nextafter( r, std::numeric_limits<T>::infinity() ); break;  // up
-        case 3: if ( ( v > 0 ) == ( cmp > 0 ) ) r = std::nextafter( r, (T) 0 ); break;               // toward zero
+        case 1: if ( cmp > 0 ) r = fp_math::nextafter( r, -std::numeric_limits<T>::infinity() ); break; // down
+        case 2: if ( cmp < 0 ) r = fp_math::nextafter( r, std::numeric_limits<T>::infinity() ); break;  // up
+        case 3: if ( ( v > 0 ) == ( cmp > 0 ) ) r = fp_math::nextafter( r, (T) 0 ); break;               // toward zero
         default: break;
     }
     return r;
