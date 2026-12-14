@@ -1825,7 +1825,77 @@ private:
   // An exact zero sum of nonzero values is +0, except when rounding down.
   static X87_EXT80_FORCEINLINE ext80 exact_zero_sum() { return make_zero(get_rc_bits() == CW_RC_DOWN); }
 
+  // Unsigned fixed point with 124 fractional bits for bounded series factors.
+  // Keep the leading x (and y) separate so even subnormal inputs retain all
+  // their significant bits. Only the correction to the linear term can vanish.
+  static u128 series_mul(u128 a, u128 b) {
+    // High half of a*b, omitting the low product and cross-product carries.
+    // Absolute error < 3 * 2^-120. All products in these series are below 16.
+    uint64_t ah = u128_hi(a), bh = u128_hi(b);
+    u128 p = mul64(ah, bh);
+    p = add(p, u128_from64(u128_hi(mul64(ah, u128_lo(b)))));
+    p = add(p, u128_from64(u128_hi(mul64(u128_lo(a), bh))));
+    return shl(p, 4);
+  } //series_mul
+
+  static u128 series_div(u128 a, unsigned n) {
+    // Small divisors allow long division in 32-bit limbs on every host.
+    uint64_t h = u128_hi(a), l = u128_lo(a);
+    uint64_t m = ((h % n) << 32) | (l >> 32);
+    uint64_t t = ((m % n) << 32) | uint32_t(l);
+    return add(shl(u128_from64(h / n), 64), u128_from64(((m / n) << 32) | (t / n)));
+  } //series_div
+
+  static u128 series_abs(const ext80& x) {
+    return shr(shl(u128_from64(x.sig), 61), EXP_BIAS - int(x.exp));
+  } //series_abs
+
+  static ext80 series_result(const ext80& x, const ext80& y, u128 factor) {
+    if (x.is_denormal() || y.is_denormal()) raise(SW_DE);
+    int sx = clz64(x.sig), sy = clz64(y.sig);
+    int ex = (x.exp ? int(x.exp) : 1) - EXP_BIAS - sx;
+    int ey = (y.exp ? int(y.exp) : 1) - EXP_BIAS - sy;
+    // Two normalized significands have 126 fractional bits in their product.
+    u128 xy = shr(mul64(x.sig << sx, y.sig << sy), 2);
+    u128 v = series_mul(xy, factor);
+    int top = msb_index_u128(v);
+    return round_pack(v, top - 63, x.sign != y.sign, ex + ey + top - 124);
+  } //series_result
+
   public:
+  // Finite nonzero operands in the instructions' defined ranges.
+  static ext80 f2xm1_series(const ext80& x) {
+    const u128 one = shl(u128_from64(1), 124);
+    const u128 ln2 = add(shl(u128_from64(0x0b17217f7d1cf79aULL), 64), u128_from64(0xbc9e3b39803f2f6bULL));
+    // expm1(t) = x ln(2) (1 + t/2 (1 + t/3 (...))), t = x ln(2).
+    const u128 t = series_mul(series_abs(x), ln2);
+    u128 sum = one;
+    for (int n = 32; n >= 2; --n) {
+      u128 term = series_div(series_mul(t, sum), n);
+      sum = x.sign ? sub(one, term) : add(one, term);
+    }
+    return series_result(x, make_one(false), series_mul(ln2, sum));
+  } //f2xm1_series
+
+  static ext80 fyl2xp1_series(const ext80& x, const ext80& y) {
+    const u128 one = shl(u128_from64(1), 124);
+    const u128 log2e = add(shl(u128_from64(0x171547652b82fe17ULL), 64), u128_from64(0x77d0ffda0d23a7d1ULL));
+    // Newton iteration for 1/(1+x/2). Initial relative error < 0.147,
+    // squared at each iteration until limited by fixed-point precision.
+    u128 half = shr(series_abs(x), 1);
+    u128 den = x.sign ? sub(one, half) : add(one, half);
+    u128 inv = one;
+    for (int i = 0; i < 6; ++i)
+      inv = series_mul(inv, sub(shl(one, 1), series_mul(den, inv)));
+
+    // ln(1+x) = x * inv * (1 + u^2/3 + u^4/5 + ...), |u| = |x/(2+x)| < 0.172.
+    u128 u = series_mul(half, inv), u2 = series_mul(u, u);
+    u128 sum = u128_from64(0);
+    for (int k = 49; k >= 1; k -= 2)
+      sum = add(series_div(one, k), series_mul(u2, sum));
+    return series_result(x, y, series_mul(log2e, series_mul(inv, sum)));
+  } //fyl2xp1_series
+
   // Intel-style floating compare condition codes
   // fccG = 0  (greater)
   // fccL = 1  (less)

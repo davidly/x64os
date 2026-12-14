@@ -4951,17 +4951,6 @@ void x64::x87_fbstp( uint64_t ea )
 
 #else
 
-    // Series that keep full precision when x is tiny, where 2^x - 1 and log2( 1 + x ) from pow and log2 would cancel.
-    // Transcendental instructions ignore the precision control, so the series run at 64 bits.
-
-    static ext80 ext80_from_bits( uint16_t biased_exponent, uint64_t significand )
-    {
-        ext80 r;
-        r.exp = biased_exponent;
-        r.sig = significand;
-        return r;
-    } //ext80_from_bits
-
     float80_t x64::x87_f2xm1( float80_t x ) // defined for -1 <= x <= 1
     {
         ext80 ex = ext80::from_bytes_le( x.get_bytes() );
@@ -4978,7 +4967,7 @@ void x64::x87_fbstp( uint64_t ea )
         }
 
         uint16_t e = f80_sign_exponent( x ) & 0x7fff;
-        if ( e > 0x3fff ) // |x| > 1 is outside the defined range
+        if ( e > 0x3fff || ( e == 0x3fff && ex.sig > 0x8000000000000000ULL ) ) // |x| > 1 is outside the defined range
         {
             x87_set_flags( 0 );
             return do_f80_sub( do_f80_pow( f80_from_d( 2.0 ), x ), f80_from_d( 1.0 ) );
@@ -4986,15 +4975,7 @@ void x64::x87_fbstp( uint64_t ea )
 
         ext80::fp_control_guard guard( ext80::CW_PC_64, ext80::CW_RC_NEAR );
         ext80::clear_status();
-        const ext80 ln2 = ext80_from_bits( 0x3ffe, 0xb17217f7d1cf79ac );
-        const ext80 one = ext80::make_one( false );
-        ext80 t = ex * ln2;
-
-        // expm1( t ) = t * ( 1 + t/2 * ( 1 + t/3 * ( 1 + ... ) ) ). |t| <= ln 2, so 22 terms are enough
-        ext80 sum = one;
-        for ( int n = 22; n >= 2; n-- )
-            sum = one + ( t * sum ) / ext80::from_double( (double) n );
-        ext80 r = t * sum;
+        ext80 r = ext80::f2xm1_series( ex );
 
         x87_set_flags( ext80::get_status() & 0x3f );
         return ext80_to_float80_t( r );
@@ -5012,23 +4993,14 @@ void x64::x87_fbstp( uint64_t ea )
 
         ext80::fp_control_guard guard( ext80::CW_PC_64, ext80::CW_RC_NEAR );
         ext80::clear_status();
-        const ext80 log2e = ext80_from_bits( 0x3fff, 0xb8aa3b295c17f0bc );
-        const ext80 two = ext80::from_double( 2.0 );
-        const ext80 one = ext80::make_one( false );
         ext80 r;
-
-        if ( ex.is_inf() || ex.abs().to_double() > 0.29289321881345247 )
-            r = ey * ( one + ex ).log2(); // outside the defined range
+        // Largest extended significand below 1 - sqrt( 2 ) / 2 at exponent -2.
+        if ( ex.exp > 0x3ffd || ( ex.exp == 0x3ffd && ex.sig > 0x95f619980c4336f7ULL ) )
+            r = ey * ( ext80::make_one( false ) + ex ).log2(); // outside the defined range
+        else if ( ex.is_zero() || ey.is_zero() || ey.is_inf() )
+            r = ex * ey;
         else
-        {
-            // ln( 1 + x ) = 2 atanh( u ) = 2u ( 1 + u^2/3 + u^4/5 + ... ), u = x / ( 2 + x ). |u| < 0.172
-            ext80 u = ex / ( two + ex );
-            ext80 u2 = u * u;
-            ext80 sum = one / ext80::from_double( 31.0 );
-            for ( int k = 29; k >= 1; k -= 2 )
-                sum = one / ext80::from_double( (double) k ) + u2 * sum;
-            r = ey * ( ( two * u * sum ) * log2e );
-        }
+            r = ext80::fyl2xp1_series( ex, ey );
 
         x87_set_flags( ext80::get_status() & 0x3f );
         return ext80_to_float80_t( r );

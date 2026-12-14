@@ -1,6 +1,7 @@
 # Floating-point accuracy on x86
 
-Measured through 2026-12-14, including x64os and x32os at `a7cdd38`.
+Measured through 2026-12-14. The software `F2XM1` and `FYL2XP1` results
+include the wider series evaluation added after `a683b89`.
 
 **x64os, x32os and Rosetta 2 matched Intel hardware on every rounding case they ran
 directly.** QEMU 10.2.1 returned the same values but differed on the x87 C1 bit
@@ -35,7 +36,9 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   tested except under QEMU. The x86 Linux build reproduced Intel's trig results
   bit for bit. The software x87 used everywhere else stayed within 0.68 ULP of the exact
   value, as Intel does. It differed from Intel by one ULP on 319 of 10,800 trig
-  results, and its tangent was correctly rounded more often than Intel's. Their
+  results, and its tangent was correctly rounded more often than Intel's.
+  The software x87 also [correctly rounded all 12 exponential and logarithmic
+  results](#software-exponential-and-logarithmic-precision). Their
   exception responses are masked only: unmasking an exception doesn't fault. The
   x86-64 Linux build uses the host's x87, so it inherits the host's behavior,
   including QEMU's when it runs under QEMU.
@@ -167,9 +170,11 @@ input set directly against the software implementation.
 The [verbose Intel transcript](intel-tx87ops.txt) was identical in 32-bit and
 64-bit code on Windows and Linux after normalizing line endings. The x86 Linux
 emulators, which use the host x87, reproduced all 425 lines. The software x87
-differed on seven raw results, each by one ULP. It gave the same transcript on
-Windows, on macOS (Apple M5 Pro) and on Arm Linux (Ubuntu in a VM on the same
-Mac), in both widths. All printed status and environment checks agreed.
+differed on three raw results, each by one ULP. Both guest widths gave the
+same results on Windows Arm64 and Arm Linux. Running both widths inside
+the big-endian m68 and sparcos emulators reproduced all 425 software lines.
+All printed status and environment checks agreed. The earlier macOS run
+predates the series update.
 
 The reference column is the exact result rounded to 64 bits. Trig references
 use Intel's 66-bit pi. The distances compare rounded results.
@@ -177,7 +182,7 @@ use Intel's 66-bit pi. The distances compare rounded results.
 | Execution path | Trig exact / 70 | Exponential and logarithmic exact / 12 | Largest distance from reference |
 |---|---:|---:|---:|
 | Intel hardware and x86 Linux emulators | 70 | 11 | 1 ULP |
-| x64os and x32os, software x87 (Windows, macOS, Arm Linux) | 68 | 6 | 1 ULP |
+| x64os and x32os, software x87 (Windows Arm64, Arm Linux) | 68 | 12 | 1 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 66 | 10 | 2 ULP |
 | QEMU 10.2.1 on Arm Linux, both widths | 13 | 12 | over 1000 ULP |
 | Prism, both widths and both modes | 13 | 2 | over 1000 ULP |
@@ -191,17 +196,36 @@ Rosetta's four trig differences are the sine of 2⁶² (`403d 8000000000000000`)
 
 The seven `F2XM1` and five `FYL2XP1` results show that "exact" depends on the
 reference. For `FYL2XP1` with x ≈ 0.28 and y = −2, the exact result lies 0.47 ULP
-above `bffe b6587b432e47501b`, which is therefore the correctly rounded
-reference.
-* Intel and the software x87 both returned `501c`, 0.53 ULP away. This shared
-  one-ULP difference from the reference accounts for the eighth software result
-  that differs.
+from `bffe b6587b432e47501b` toward the more negative value ending in `501c`.
+
+* Intel returned `501c`, 0.53 ULP away.
 * Rosetta returned `501a`, 1.47 ULP away.
-* QEMU returned `501b`.
+* QEMU and the software x87 returned the correctly rounded `501b`.
 
 Rosetta's other miss was `FYL2XP1` with x = 0.1 and y = 1: `3ffc 8ccdb9465ce84001`,
-1.52 ULP from the exact value. QEMU's `F2XM1` and `FYL2XP1` matched the
-correctly rounded reference on all 12 inputs, so they beat Intel's on this set.
+1.52 ULP from the exact value.
+
+### Software exponential and logarithmic precision
+
+The previous software x87 rounded the constants and each series operation to
+64 significant bits. Those errors accumulated to change the last bit on
+six inputs. It correctly rounded 4 of 7 `F2XM1` results and 2 of 5 `FYL2XP1`
+results. The [updated implementation](../x87.hxx) gets all 12 right.
+
+The series now use 128-bit fixed-point arithmetic with 124 fractional bits
+and wider constants for ln(2) and its reciprocal. The leading factor x, and
+y for `FYL2XP1`, retain their separate exponents until the final result is
+rounded to the extended format. This also preserves tiny logarithms that
+become normal values after multiplication by a large y.
+
+Run `python3 tests/test_x87_exp_log.py` to check both integer backends on a
+host with native 128-bit integers. The [test](../tests/test_x87_exp_log.py)
+uses 110 decimal digits and requires bit-for-bit agreement under round-to-nearest,
+ties-to-even. All 4,000 seeded random cases (2,000 per instruction), the 12
+cases above and seven boundary cases passed. Both Windows emulators also
+matched all 4,000 random references when executing guest x87 instructions.
+These samples give no guarantee of correct rounding for every input.
+The native x87 path is unchanged.
 
 ### Why the value of pi matters
 
