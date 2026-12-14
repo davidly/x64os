@@ -4,12 +4,47 @@ Measured through 2026-12-14, including x64os and x32os at `a7cdd38`.
 
 **x64os, x32os and Rosetta 2 matched Intel hardware on every rounding case they ran
 directly.** QEMU 10.2.1 returned the same values but differed on the x87 C1 bit
-in 70 cases. Prism's 80-bit setting fixed all the arithmetic value differences in this
-probe. Integer conversions, flags and trigonometric accuracy still differed.
+in 70 cases, and its x87 trigonometry is double precision at best. Prism's
+80-bit setting fixed all the arithmetic value differences in this probe. Integer conversions, flags and trigonometric accuracy still differed.
 
 Three questions need separate answers. Does the instruction produce the right
 bits? Does it leave the right processor state? For an approximate instruction
 such as `FSIN`, how close is the answer to the intended mathematical result?
+
+## Choosing an implementation
+
+* **Intel hardware** is the reference for this page, but even it isn't exact
+  everywhere. `FYL2XP1` isn't always correctly rounded: one tested result is
+  0.53 ULP from the exact value. The trig instructions reduce arguments with Intel's
+  66-bit pi, so for large arguments they match Intel's convention rather than
+  the mathematical sine ([see below](#why-the-value-of-pi-matters)).
+* **Rosetta 2** matches Intel on every rounding case, flags and C1 included,
+  and on every `FSQRT` vector. Its transcendental results are within 2 ULP.
+  On a 3,600-argument sample every sine, cosine and tangent was within 1 ULP of
+  Intel's convention. The differences are in processor state and encodings.
+  `FNSTENV` doesn't mask exceptions, and the 16-bit forms of `FNSTENV` and
+  `FNSAVE` write the 32-bit layout. `FFREEP`, `FSETPM` and the undocumented
+  aliases stop the program with `SIGILL`. GCC emits `FFREEP` when it tunes for
+  AMD processors.
+* **x64os and x32os** match Intel on every rounding case on every host
+  tested except under QEMU. With the software x87 their trig results are within
+  1 ULP of Intel's convention. Their
+  exception responses are masked only: unmasking an exception doesn't fault. The
+  x86-64 Linux build uses the host's x87, so it inherits the host's behavior,
+  including QEMU's when it runs under QEMU.
+* **QEMU 10.2.1** gets arithmetic values and exception flags right. It leaves C1
+  and the `FPREM1` quotient bits clear, and it computes a sine of ±2⁶³ where
+  Intel reports the argument out of range. It computes the x87 trig
+  instructions in double precision. Even below 1 that leaves about 55 of 64 bits correct, and near 2⁶³ only about 5.
+  Its `F2XM1` and `FYL2XP1` were correctly rounded on all 12 tested inputs.
+* **Prism** reduces x87 precision by default. Its **Disable floating point
+  optimization** setting fixes x87 arithmetic, but its trig, like QEMU's,
+  passes 13 of 70 checks. Some integer stores still differ from Intel. 32-bit Prism also follows
+  Arm rules rather than x86 rules for NaNs, FTZ, DAZ and MXCSR flags.
+
+If a program needs trigonometry that matches the mathematical functions,
+especially for large arguments, call a library `sin` or `cos` on SSE doubles. It
+shouldn't depend on the x87 trig instructions on any of these implementations.
 
 ## Intel's rules and the hardware check
 
@@ -61,8 +96,8 @@ The [full matrix](RESULTS.md) lists 908 possible cases. The 32-bit probes omit
 cases because they do not advertise SSE4.1. That leaves **740** cases on x64os
 and **716** on x32os. These counts exclude skips. Rosetta ran the x64 probe only.
 
-The host matters. The [software x87](../x87.hxx) runs on Arm and on the tested
-Windows builds. The native x87 path in the x86-64 Linux build uses host
+The host matters. The [software x87](../x87.hxx) runs on Arm (Windows, macOS and
+Linux) and on the tested Windows builds. The native x87 path in the x86-64 Linux build uses host
 instructions. Running that build under QEMU reproduced QEMU's 70 C1 differences,
 while running on Intel hardware matched the reference. The probe exercises
 masked responses. It does not establish correct trap delivery for unmasked exceptions.
@@ -90,12 +125,14 @@ reproduced the original probe output.
 
 These are **separate tests** from the 320 cases above. Each entry counts passing
 results per guest width. The recorded 32-bit and 64-bit runs had equal counts.
+Rosetta 2 runs only 64-bit code.
 
 | Implementation | `FSQRT` exact / 204 | Trig within 2 ULP / 70 | `F2XM1`, `FYL2XP1` within 2 ULP / 12 |
 |---|---:|---:|---:|
 | Intel Core Ultra 9 285H, Windows and Linux | 204 | 70 | 12 |
 | x64os and x32os, native x87 on Intel Linux | 204 | 70 | 12 |
 | x64os and x32os, software x87 | 204 | 70 | 12 |
+| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 204 | 70 | 12 |
 | QEMU 10.2.1 on Arm Linux | 204 | 13 | 12 |
 | Prism, default | 65 | 13 | 3 |
 | Prism, 80-bit | 199 | 13 | 3 |
@@ -110,22 +147,41 @@ input set directly against the software implementation.
 ### Intel hardware comparison
 
 The [verbose Intel transcript](intel-tx87ops.txt) was identical in 32-bit and
-64-bit code on Windows and Linux after normalizing line endings. The Linux
-emulators reproduced all 425 lines. The Windows emulators differed on seven
-raw results, each by one ULP. All printed status and environment checks agreed.
+64-bit code on Windows and Linux after normalizing line endings. The x86 Linux
+emulators, which use the host x87, reproduced all 425 lines. The software x87
+differed on seven raw results, each by one ULP. It gave the same transcript on
+Windows, on macOS (Apple M5 Pro) and on Arm Linux (Ubuntu in a VM on the same
+Mac), in both widths. All printed status and environment checks agreed.
+
+The reference column is the exact result rounded to 64 bits. Trig references
+use Intel's 66-bit pi. The distances compare rounded results.
 
 | Execution path | Trig exact / 70 | Exponential and logarithmic exact / 12 | Largest distance from reference |
 |---|---:|---:|---:|
-| Intel hardware and Linux emulators | 70 | 11 | 1 ULP |
-| Windows emulators, software x87 | 68 | 6 | 1 ULP |
+| Intel hardware and x86 Linux emulators | 70 | 11 | 1 ULP |
+| x64os and x32os, software x87 (Windows, macOS, Arm Linux) | 68 | 6 | 1 ULP |
+| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 66 | 10 | 2 ULP |
+| QEMU 10.2.1 on Arm Linux, both widths | 13 | 12 | over 1000 ULP |
 
 The 70 trig results come from 14 inputs, each producing a sine, cosine,
 tangent and both outputs of `FSINCOS`. The software path differed on the
 sine of `c00c c0e6b7318fc50481` in both `FSIN` and `FSINCOS`.
-Among seven `F2XM1` and five `FYL2XP1` results, Intel and software both
-returned `bffe b6587b432e47501c` for `FYL2XP1` with x ≈ 0.28 and y = −2.
-The reference ends in `501b`. This shared one-ULP difference accounts for
-the eighth software result that differs from the reference.
+Rosetta's four trig differences are the sine of 2⁶² (`403d 8000000000000000`) in
+`FSIN` and `FSINCOS`, and `FPTAN` of 2⁶² and of 2⁶³ − 1.
+
+The seven `F2XM1` and five `FYL2XP1` results show that "exact" depends on the
+reference. For `FYL2XP1` with x ≈ 0.28 and y = −2, the exact result lies 0.47 ULP
+above `bffe b6587b432e47501b`, which is therefore the correctly rounded
+reference.
+* Intel and the software x87 both returned `501c`, 0.53 ULP away. This shared
+  one-ULP difference from the reference accounts for the eighth software result
+  that differs.
+* Rosetta returned `501a`, 1.47 ULP away.
+* QEMU returned `501b`.
+
+Rosetta's other miss was `FYL2XP1` with x = 0.1 and y = 1: `3ffc 8ccdb9465ce84001`,
+1.52 ULP from the exact value. QEMU's `F2XM1` and `FYL2XP1` matched the
+correctly rounded reference on all 12 inputs, so they beat Intel's on this set.
 
 ### Why the value of pi matters
 
@@ -143,24 +199,79 @@ QEMU and both Prism modes returned a significand ending in `8000` instead of
 `7f44`, a difference of 188 extended-precision ULPs. The Prism trig transcripts
 were identical with and without the precision option.
 
-The [recorded Rosetta 2 observations](../README.md#floating-point-tests) report
-trig results within one ULP on the tested inputs. No separate Rosetta count
-for all three columns is available here.
+### A larger trigonometry sample
+
+The 14 inputs above are a spot check. On December 14 a separate harness ran
+3,600 arguments through `FSIN`, `FCOS` and `FPTAN`:
+* 1,555 with magnitude below 1;
+* 406 from 1 to 2¹⁰;
+* 638 from 2¹⁰ to 2³²;
+* 1,001 from 2³² to just below 2⁶³.
+
+It compared each result with the exact result rounded to 64 bits, computed with
+500-digit arithmetic. Intel hardware hasn't run this sample. The first table
+counts results that equal the reference.
+
+| Implementation | Sine exact | Cosine exact | Tangent exact | Largest distance |
+|---|---:|---:|---:|---:|
+| x64os software x87 at `a7cdd38`, macOS | 3,553 | 3,538 | 3,543 | 1 ULP |
+| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 3,490 | 3,517 | 3,320 | 1 ULP |
+| QEMU 10.2.1 on Arm Linux | 167 | 893 | 1 | wrong sign |
+
+The second table gives the median number of correct significand bits for
+sine and cosine together, by argument size. The count is 64 − log₂ of the error
+in ULPs of the reference, and errors of at most 1 ULP count as 64 bits.
+
+| Argument magnitude | x64os and Rosetta vs Intel's pi | QEMU vs Intel's pi | Intel's pi vs true pi |
+|---|---:|---:|---:|
+| below 1 | 64 | 55.6 | 64 |
+| 1 to 2¹⁰ | 64 | 50.2 | 64 |
+| 2¹⁰ to 2³² | 64 | 34.2 | 48.4 |
+| 2³² to 2⁶³ | 64 | 5.1 | 19.3 |
+
+QEMU converts the operand to a double and calls the host's double-precision
+functions, so the low 11 bits of every result are zero. That limits it to
+about double precision (53 to 56 correct bits) on small arguments. Large arguments
+lose the operand's low 11 bits before reduction, and some results come back with
+the wrong sign.
+
+The last column measures the convention rather than any implementation. It
+compares the exact result with Intel's 66-bit pi against the true sine and
+cosine. Even a perfect implementation of Intel's convention drifts from the
+mathematical functions as arguments grow. Near a multiple of pi the true sine
+is tiny and nearly all bits can differ: the worst case below 2¹⁰ kept 1.4 bits.
 
 ## Instruction state beyond rounding
 
-* **Range:** At +2⁶³, Intel, x64os, x32os and Prism set C2 and left ST(0)
+* **Range:** At +2⁶³, Intel, x64os, x32os, Rosetta 2 and Prism set C2 and left ST(0)
   unchanged after `FSIN`. QEMU 10.2.1 returned a sine and cleared C2.
 * **Remainders:** After a completed `FPREM1`, C0, C3 and C1 encode the low
   three quotient bits. For 10 divided by 3, Intel returned remainder 1 and
-  C0:C3:C1 = 011. QEMU left them clear in cases where the quotient bits
+  C0:C3:C1 = 011. Rosetta matched Intel. QEMU left them clear in cases where the quotient bits
   were nonzero. During partial reduction, check C2 before reading the quotient.
 * **Environment:** `FNSTENV` saves the old control word and then masks exceptions.
   Intel, x64os and x32os changed the live control word from `0b60` to `0b7f`.
-  QEMU kept `0b60`. The project reports the same masking discrepancy on Rosetta.
-* **Undocumented encodings:** Both Prism modes stopped with an illegal instruction
-  in the alias group. Rosetta skips several encodings in this test. Treat these
-  as compatibility observations, separate from documented instruction behavior.
+  QEMU and Rosetta 2 kept `0b60`. Code that sets aside the environment, then
+  computes without traps, can rely on this masking: glibc's `feholdexcept` is an
+  example. Rosetta also ignores the operand-size prefix on `FNSTENV` and
+  `FNSAVE` and writes the 32-bit layout where the 16-bit layout is requested.
+* **Stack faults and denormals:** Intel and Rosetta handle `FXCH` with an empty
+  register as a masked stack underflow, so `FXAM` then reports a NaN. QEMU swapped the empty
+  register's contents and `FXAM` reported a normal number. `FXTRACT` of a
+  denormal set the denormal flag on Intel and Rosetta but not on QEMU.
+* **Undocumented and obsolete encodings:** Both Prism modes stopped with an illegal instruction
+  in the alias group. Rosetta 2 raises `SIGILL` for `FFREEP` (`DF C0+i`), `FSETPM`
+  (`DB E4`) and each alias tested:
+  * `D9 D8+i`, `DF D0+i` and `DF D8+i` (`FSTP`);
+  * `DD C8+i` and `DF C8+i` (`FXCH`);
+  * `DC D0+i` (`FCOM`);
+  * `DC D8+i` and `DE D0+i` (`FCOMP`).
+
+  It accepts `FENI` and `FDISI` as no-ops. `tx87ops` skips these encodings on macOS.
+  Intel, QEMU, x64os and x32os execute all of them. `FFREEP` matters in practice:
+  GCC 14 emits `ffreep %st(0)` in place of `fstp %st(0)` when tuning for AMD
+  processors, for example `-mtune=k8`, `-mtune=athlon64` or `-mtune=znver4`. A
+  binary built that way can stop under Rosetta.
 
 ## Checking the results
 
@@ -199,6 +310,25 @@ for bits in 64 32; do
     diff -u fp_rounding/intel-tx87ops.txt "fp_rounding/build/$bits-tx87ops.native"
 done
 ```
+
+On an Apple silicon Mac, build the tests as x86-64 Mach-O binaries and run them
+under Rosetta 2. The tests are C++ despite their `.c` names. The transcript
+omits the encodings that Rosetta rejects, so expect the differences
+listed above plus 20 missing lines.
+
+```sh
+mkdir -p fp_rounding/build
+for test in tx87sqrt tx87ops; do
+    clang++ -x c++ -std=c++17 -arch x86_64 -O2 c_tests/$test.c -o fp_rounding/build/rosetta-$test
+    arch -x86_64 fp_rounding/build/rosetta-$test verbose > fp_rounding/build/rosetta-$test.txt
+done
+diff -u fp_rounding/intel-tx87ops.txt fp_rounding/build/rosetta-tx87ops.txt
+```
+
+On Arm Linux with QEMU user mode, run the static Linux binaries from the
+regular test build with `qemu-x86_64` and `qemu-i386`, for example
+`qemu-x86_64 c_tests/bin2/tx87ops verbose`. QEMU's `tx87ops` run ends with
+`tx87ops failed` because of the differences above.
 
 For raw extended results, pass an argument to a built test, for example
 `./x64os c_tests/bin2/tx87ops verbose`. Compare the printed status words and

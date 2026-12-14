@@ -57,6 +57,7 @@ missing. Read the `# x64os commit:` line at the top of a results file to see whi
 | x64os-linux-x64-on-qemu, x32os-linux-x64-on-qemu | Windows on Arm, WSL + QEMU | current (edec190 or later): only QEMU's 70 C1 cases differ |
 | x64os-windows-x64, x32os-windows-x64 | Intel machine, Windows | current (edec190 or later): all applicable cases match |
 | x64os-macos-arm64, x32os-macos-arm64 | Apple silicon Mac | current (edec190 or later): all applicable cases match |
+| x64os-linux-arm64, x32os-linux-arm64 | Arm Linux (Ubuntu in a Lima VM on the Apple silicon Mac) | current (a7cdd38): all applicable cases match |
 | intel*, rosetta-macos, qemu*, prism* | hardware and other emulators | current; don't depend on x64os, so no rerun is needed |
 
 After a change to the x64os floating-point code, refresh a pair on the machine named in the
@@ -73,7 +74,7 @@ table:
 5. `compare.py --write`, then commit the two results/*.txt files **and** RESULTS.md together and push. RESULTS.md is
    generated from the results files, so committing one without the other leaves them out of step.
 
-The software x87 in x87.hxx matches all applicable cases on Windows on Arm, Windows on Intel and macOS. The native x87 path
+The software x87 in x87.hxx matches all applicable cases on Windows on Arm, Windows on Intel, macOS and Arm Linux. The native x87 path
 (GCC builds on x86 hosts) matches on Intel hardware, as the Linux results show.
 
 ## Adding results from other machines
@@ -132,6 +133,9 @@ What each machine adds:
   is a Mach-O binary built with `clang++ -arch x86_64`. `x64os` writes `results/x64os-macos-arm64.txt`, which uses the
   software x87. macOS can't run 32-bit x86 code, so the Mac has no `native32` result; the x32os results still come
   from the emulator. QEMU's user mode doesn't exist on macOS.
+- **Arm Linux.** `x64os` and `x32os` write `results/x64os-linux-arm64.txt` and `results/x32os-linux-arm64.txt`, which use
+  the software x87. `qemu64` and `qemu32` run the probes under QEMU user mode; name them with the QEMU version, for
+  example `--name qemu64-10.2`.
 
 Add `--name NAME` to `run` to record more detail, for example the CPU model.
 
@@ -158,7 +162,9 @@ The Prism findings below describe the default settings. For the 2026-12-14 runs 
 - **Intel hardware (Windows and Linux):** matches every applicable value and flag in expected.txt (908 in 64-bit code, 884 in 32-bit code).
 - **Rosetta 2 (macOS 27.2.1, Apple M5 Pro):** identical to the Intel hardware in all 908 cases. It computes x87 at the
   full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
-  rules for FTZ, DAZ, tininess and default NaNs, flags included.
+  rules for FTZ, DAZ, tininess and default NaNs, flags included. Rechecked on 2026-12-14 with the same result.
+  Outside this probe Rosetta differs from Intel in some x87 state and encodings; see
+  [instruction state](ACCURACY.md#instruction-state-beyond-rounding).
 - **x64os and x32os:** every result value matches the reference, on both the software x87 (Windows on Arm, Windows
   on Intel, macOS) and the native long-double x87 (x86-64 Linux build, run on Intel hardware and under QEMU). Their
   CPUID doesn't report SSE4.1, so the ROUNDSD cases print `skip`.
@@ -169,7 +175,8 @@ The Prism findings below describe the default settings. For the 2026-12-14 runs 
   - The native x87 path runs the guest's instruction on the host x87 and reads its status word. On Intel hardware
     (Linux) it matches all applicable cases, C1 included. Under QEMU it matches everything except the 70
     rounding cases that expect C1 to be set.
-  - The rounding probe does not exercise stack faults, transcendental functions or unmasked traps.
+  - The rounding probe does not exercise stack faults, transcendental functions or unmasked traps. ACCURACY.md
+    covers stack faults and transcendental functions with separate tests.
   - Flags for instructions this probe doesn't cover were checked against Prism x64, whose SSE matches Intel here, on
     552 more cases. Those cases cover comisd, ucomisd, minsd, maxsd, cmpsd, cvtss2sd, cvtsi2sd and cvtsi2ss, with and
     without DAZ.
