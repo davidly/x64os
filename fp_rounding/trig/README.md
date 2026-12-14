@@ -16,6 +16,74 @@ discusses the results, and [RESULTS.md](RESULTS.md) has the current tables.
 
 It works like the rounding probe in the parent folder and shares its host detection and result names.
 
+## Continuing on Apple silicon
+
+Commit `e211024` adds the Intel Core Ultra 9 285H captures. Start with the
+direct comparison below. It works on the saved files without rebuilding.
+The four native Intel captures and both Intel Linux emulator captures agree
+bit for bit, so use `intel64-linux` for both widths. Keep `inputs.txt` in
+its original order. Each output row corresponds to the same input row.
+
+From the repository root, run this to compare against **hardware**.
+`compare.py --detail` compares against the **rounded 66-bit pi reference**.
+The extra line for each operation gives the first differing zero-based index,
+input, Intel result, Mac result and reference, in that order.
+
+```sh
+git pull --ff-only
+cd fp_rounding/trig
+python3 - <<'PY'
+from pathlib import Path
+from compare import NAMES, pairs, ulps
+
+inputs = pairs(Path("inputs.txt"))
+intel = pairs(Path("results/intel64-linux.txt"))
+ref = pairs(Path("ref-pi66.txt"))
+for name in ("rosetta-macos", "x64os-macos-arm64", "x32os-macos-arm64"):
+    rows = pairs(Path("results") / (name + ".txt"))
+    assert len(rows) == len(intel) == len(ref) == len(inputs) == 3600
+    for j, op in enumerate(NAMES):
+        diffs = [i for i in range(len(rows)) if rows[i][j] != intel[i][j]]
+        other = sum(ulps(rows[i][j], intel[i][j]) != 1 for i in diffs)
+        print(name, op, len(diffs), "different,", other, "outside 1 ULP")
+        if diffs:
+            i = diffs[0]
+            def raw(pair):
+                return "%04x %016x" % pair
+            print(i, raw(inputs[i][0]), raw(intel[i][j]), raw(rows[i][j]), raw(ref[i][j]))
+PY
+cd ../..
+```
+
+On the M5 Pro captures, Rosetta differs from Intel on 120 sines, 97 cosines
+and 355 tangents. Each Mac emulator differs on 79, 64 and 176 respectively.
+Every difference is one ULP. Start with tangent at index 27, where software
+matches the reference and Intel differs. At index 15 Intel matches the
+reference and Rosetta differs. Check both comparisons before changing a kernel.
+
+To retest after a change, use a native Arm terminal with Xcode Clang and
+Rosetta installed. The emulator probes need static Linux binaries. If the
+cross compilers are missing, copy `trig64.elf` and `trig32.elf` from the
+Arm Linux VM's `fp_rounding/trig/build/` into the same directory on the Mac.
+
+```sh
+./mr.sh x64os && ./mr.sh x32os
+python3 fp_rounding/trig/run.py build
+python3 fp_rounding/trig/run.py list
+for impl in native64 x64os x32os; do
+    python3 fp_rounding/trig/run.py run "$impl" || break
+done
+```
+
+`native64` runs under Rosetta. macOS has no `native32` run. Repeat the
+direct comparison and check the first table from `python3 fp_rounding/trig/compare.py`.
+Investigate any sign change or distance above one ULP. If the software
+results change, rerun both emulator widths in the Arm Linux VM and compare
+the raw rows with the Mac. Keep the Intel captures intact. For changed
+results, regenerate `RESULTS.md` with `compare.py --write`, update
+[ACCURACY.md](../ACCURACY.md#a-larger-trigonometry-sample) and commit the
+affected captures and tables together.
+
 ## Reproducing the Intel results
 
 The Intel Core Ultra 9 285H gave identical results on Windows and Linux (WSL) in both widths.
