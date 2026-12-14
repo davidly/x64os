@@ -209,7 +209,8 @@ The 14 inputs above are a spot check. On December 14 a separate harness ran
 * 1,001 from 2³² to just below 2⁶³.
 
 It compared each result with the exact result rounded to 64 bits, computed with
-500-digit arithmetic. Intel hardware hasn't run this sample. The first table
+500-digit arithmetic. Intel hardware hasn't run this sample yet: the harness and
+the steps to add a machine are in [trig/](trig/README.md). The first table
 counts results that equal the reference.
 
 | Implementation | Sine exact | Cosine exact | Tangent exact | Largest distance |

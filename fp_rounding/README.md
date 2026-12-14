@@ -29,6 +29,7 @@ Each case records the result bits plus the MXCSR exception flags, or for x87 the
 | compare.py | Compares every results/*.txt with expected.txt; `--write` regenerates RESULTS.md |
 | results/ | One file per implementation and host. `#` lines say where, when and how it ran |
 | RESULTS.md | The summary table across all results |
+| [trig/](trig/README.md) | Separate 3,600-argument FSIN/FCOS/FPTAN accuracy sample, with its own run.py and compare.py |
 | [intel-tx87ops.txt](intel-tx87ops.txt) | Separate verbose x87 instruction transcript from the [Intel hardware comparison](ACCURACY.md#intel-hardware-comparison) |
 
 The reference follows these rules:
