@@ -10,16 +10,22 @@
 | intel32-windows | 3552 | 3538 | 3455 | 1 ULP |
 | intel64-linux | 3552 | 3538 | 3455 | 1 ULP |
 | intel64-windows | 3552 | 3538 | 3455 | 1 ULP |
+| prism64-80bit | 167 | 893 | 1 | wrong sign |
+| prism64 | 167 | 893 | 1 | wrong sign |
+| prism86-80bit | 167 | 893 | 1 | wrong sign |
+| prism86 | 167 | 893 | 1 | wrong sign |
 | qemu32-10.2 | 167 | 893 | 1 | wrong sign |
 | qemu64-10.2 | 167 | 893 | 1 | wrong sign |
 | rosetta-macos | 3490 | 3517 | 3320 | 1 ULP |
 | x32os-linux-arm64 | 3553 | 3538 | 3543 | 1 ULP |
 | x32os-linux-x64 | 3552 | 3538 | 3455 | 1 ULP |
 | x32os-macos-arm64 | 3553 | 3538 | 3543 | 1 ULP |
+| x32os-windows-arm64 | 3553 | 3538 | 3543 | 1 ULP |
 | x32os-windows-x64 | 3553 | 3538 | 3543 | 1 ULP |
 | x64os-linux-arm64 | 3553 | 3538 | 3543 | 1 ULP |
 | x64os-linux-x64 | 3552 | 3538 | 3455 | 1 ULP |
 | x64os-macos-arm64 | 3553 | 3538 | 3543 | 1 ULP |
+| x64os-windows-arm64 | 3553 | 3538 | 3543 | 1 ULP |
 | x64os-windows-x64 | 3553 | 3538 | 3543 | 1 ULP |
 | Intel's 66-bit pi, exactly rounded (ref-pi66.txt) | 3600 | 3600 | 3600 | 0 ULP |
 
@@ -31,16 +37,22 @@ Median correct bits of sine and cosine, against Intel's 66-bit pi (ref-pi66.txt)
 | intel32-windows | 64.0 | 64.0 | 64.0 | 64.0 |
 | intel64-linux | 64.0 | 64.0 | 64.0 | 64.0 |
 | intel64-windows | 64.0 | 64.0 | 64.0 | 64.0 |
+| prism64-80bit | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism64 | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism86-80bit | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism86 | 55.6 | 50.2 | 34.2 | 0.2 |
 | qemu32-10.2 | 55.6 | 50.2 | 34.2 | 5.1 |
 | qemu64-10.2 | 55.6 | 50.2 | 34.2 | 5.1 |
 | rosetta-macos | 64.0 | 64.0 | 64.0 | 64.0 |
 | x32os-linux-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x32os-linux-x64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x32os-macos-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
+| x32os-windows-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x32os-windows-x64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x64os-linux-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x64os-linux-x64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x64os-macos-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
+| x64os-windows-arm64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | x64os-windows-x64 | 64.0 | 64.0 | 64.0 | 64.0 |
 | Intel's 66-bit pi, exactly rounded (ref-pi66.txt) | 64.0 | 64.0 | 64.0 | 64.0 |
 
@@ -52,16 +64,22 @@ Median correct bits of sine and cosine, against true pi (ref-true.txt), by argum
 | intel32-windows | 64.0 | 64.0 | 48.4 | 19.3 |
 | intel64-linux | 64.0 | 64.0 | 48.4 | 19.3 |
 | intel64-windows | 64.0 | 64.0 | 48.4 | 19.3 |
+| prism64-80bit | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism64 | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism86-80bit | 55.6 | 50.2 | 34.2 | 0.2 |
+| prism86 | 55.6 | 50.2 | 34.2 | 0.2 |
 | qemu32-10.2 | 55.6 | 50.2 | 34.2 | 5.2 |
 | qemu64-10.2 | 55.6 | 50.2 | 34.2 | 5.2 |
 | rosetta-macos | 64.0 | 64.0 | 48.4 | 19.3 |
 | x32os-linux-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x32os-linux-x64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x32os-macos-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
+| x32os-windows-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x32os-windows-x64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x64os-linux-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x64os-linux-x64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x64os-macos-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
+| x64os-windows-arm64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | x64os-windows-x64 | 64.0 | 64.0 | 48.4 | 19.3 |
 | Intel's 66-bit pi, exactly rounded (ref-pi66.txt) | 64.0 | 64.0 | 48.4 | 19.3 |
 
@@ -71,14 +89,20 @@ Median correct bits of sine and cosine, against true pi (ref-true.txt), by argum
 - **intel32-windows**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-14
 - **intel64-linux**: host: linux-x64 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 x86_64); date: 2026-12-14
 - **intel64-windows**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-14
+- **prism64-80bit**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; mode: 80-bit (Disable floating point optimization enabled)
+- **prism64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; mode: default (Disable floating point optimization disabled)
+- **prism86-80bit**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; mode: 80-bit (Disable floating point optimization enabled)
+- **prism86**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; mode: default (Disable floating point optimization disabled)
 - **qemu32-10.2**: host: linux-arm64 (Linux-7.0.0-38-generic-aarch64-with-glibc2.43 aarch64); date: 2026-12-14; version: qemu-i386 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4); cpu: Apple M5 Pro (Ubuntu in a Lima VM)
 - **qemu64-10.2**: host: linux-arm64 (Linux-7.0.0-38-generic-aarch64-with-glibc2.43 aarch64); date: 2026-12-14; version: qemu-x86_64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4); cpu: Apple M5 Pro (Ubuntu in a Lima VM)
 - **rosetta-macos**: host: macos-arm64 (macOS-27.2.1-arm64-arm-64bit arm); date: 2026-12-14; cpu: Apple M5 Pro
 - **x32os-linux-arm64**: host: linux-arm64 (Linux-7.0.0-38-generic-aarch64-with-glibc2.43 aarch64); date: 2026-12-14; x64os commit: f667280 Check fp_rounding claims on Rosetta and QEMU; add Arm Linux results; cpu: Apple M5 Pro (Ubuntu in a Lima VM)
 - **x32os-linux-x64**: host: linux-x64 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 x86_64); date: 2026-12-14; x64os commit: eadee6f Add the 3,600-argument x87 trig sample harness
 - **x32os-macos-arm64**: host: macos-arm64 (macOS-27.2.1-arm64-arm-64bit arm); date: 2026-12-14; x64os commit: f667280 Check fp_rounding claims on Rosetta and QEMU; add Arm Linux results; cpu: Apple M5 Pro
+- **x32os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; x64os commit: 7cb213c Compare the trig sample directly with Intel and report exact errors
 - **x32os-windows-x64**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-14; x64os commit: eadee6f Add the 3,600-argument x87 trig sample harness
 - **x64os-linux-arm64**: host: linux-arm64 (Linux-7.0.0-38-generic-aarch64-with-glibc2.43 aarch64); date: 2026-12-14; x64os commit: f667280 Check fp_rounding claims on Rosetta and QEMU; add Arm Linux results; cpu: Apple M5 Pro (Ubuntu in a Lima VM)
 - **x64os-linux-x64**: host: linux-x64 (Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43 x86_64); date: 2026-12-14; x64os commit: eadee6f Add the 3,600-argument x87 trig sample harness
 - **x64os-macos-arm64**: host: macos-arm64 (macOS-27.2.1-arm64-arm-64bit arm); date: 2026-12-14; x64os commit: f667280 Check fp_rounding claims on Rosetta and QEMU; add Arm Linux results; cpu: Apple M5 Pro
+- **x64os-windows-arm64**: host: windows-arm64 (Windows-11-10.0.28000-SP0 ARMv8 (64-bit) Family 8 Model D87 Revision   1, NVIDIA); date: 2026-12-14; x64os commit: 7cb213c Compare the trig sample directly with Intel and report exact errors
 - **x64os-windows-x64**: host: windows-x64 (Windows-11-10.0.26300-SP0 Intel64 Family 6 Model 197 Stepping 2, GenuineIntel); date: 2026-12-14; x64os commit: eadee6f Add the 3,600-argument x87 trig sample harness

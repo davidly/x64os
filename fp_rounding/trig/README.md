@@ -129,5 +129,45 @@ What to look for:
   Results that differ only from each other, both within 1 ULP, show where the hardware and the emulators round
   differently.
 
-On Windows on Arm, `native64` and `native32` write `prism64` and `prism86`; for the 80-bit setting described in
-ACCURACY.md, pass `--name prism64-80bit` or `--name prism86-80bit`.
+## Prism on Windows on Arm
+
+The December 14 runs on Windows 11 ARM64 build 28000 produced identical raw
+results for every input in all four configurations.
+
+| Windows executable | Normal (default) | Accuracy (80-bit) |
+|---|---|---|
+| `trig_native64.exe` | [prism64](results/prism64.txt) | [prism64-80bit](results/prism64-80bit.txt) |
+| `trig_native32.exe` | [prism86](results/prism86.txt) | [prism86-80bit](results/prism86-80bit.txt) |
+
+From the repository root, build once and run both executables with default settings.
+
+```powershell
+py -3 fp_rounding/trig/run.py build
+py -3 fp_rounding/trig/run.py run native64
+py -3 fp_rounding/trig/run.py run native32
+```
+
+In `fp_rounding/trig/build`, enable [Disable floating point optimization](../ACCURACY.md#prism-on-windows-on-arm)
+on **each** `trig_native*.exe`. The rounding probe has its own executables and
+settings. Repeat using distinct capture names.
+
+```powershell
+py -3 fp_rounding/trig/run.py run native64 --name prism64-80bit
+py -3 fp_rounding/trig/run.py run native32 --name prism86-80bit
+```
+
+Restore the original settings. Record each setting in a `# mode` header and run
+`py -3 fp_rounding/trig/compare.py --write`. Compare the data lines directly
+when checking for bitwise equality. Equal summary counts can hide differences.
+
+To reproduce the boundary check, run this in each mode. Each pair is the
+sign/exponent and significand of an extended-precision number. The first
+input is 2³⁰, the second is the next larger binary64 value, and the last
+two are their negatives. Only the second and fourth rows returned all zeros.
+
+```powershell
+$points = '401d 8000000000000000', '401d 8000000000000800',
+          'c01d 8000000000000000', 'c01d 8000000000000800'
+$points | .\fp_rounding\trig\build\trig_native64.exe
+$points | .\fp_rounding\trig\build\trig_native32.exe
+```

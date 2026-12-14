@@ -45,11 +45,12 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   instructions in double precision. Even below 1 that leaves about 55 of 64
   bits correct, and near 2⁶³ only about 5.
   Its `F2XM1` and `FYL2XP1` were correctly rounded on all 12 tested inputs.
-* **Prism** reduces x87 precision by default. Its **Disable floating point
-  optimization** setting fixes x87 arithmetic, but its trig, like QEMU's,
-  passes 13 of 70 checks. Some integer stores still differ from Intel. 32-bit
-  Prism also follows
-  Arm rules rather than x86 rules for NaNs, FTZ, DAZ and MXCSR flags.
+* **Prism** benefits from its 80-bit setting for x87 arithmetic and square
+  roots. Some integer stores and flags still differ from Intel. The setting
+  left all 10,800 results in the [trig sample](#a-larger-trigonometry-sample)
+  unchanged. Both modes returned zero for sine, cosine and tangent on all
+  1,048 sampled inputs above 2³⁰ in magnitude. The 32-bit build also differs
+  from Intel on SSE NaNs, FTZ, DAZ and MXCSR flags.
 
 If a program needs trigonometry that matches the mathematical functions,
 especially for large arguments, call a library `sin` or `cos` on SSE doubles. It
@@ -116,8 +117,12 @@ masked responses. It does not establish correct trap delivery for unmasked excep
 On Windows 11 ARM64 build 28000, the per-executable setting is **Properties →
 Compatibility → Change emulation settings → Use advanced settings → Disable
 floating point optimization**. [Microsoft describes the precision tradeoff](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-program-compat-troubleshooter).
-The same test executables ran with the option off and on. Restoring the defaults
-reproduced the original probe output.
+**Normal mode** means the default configuration with this box unchecked.
+**Accuracy mode** here means enabling just this option, labeled **80-bit** in
+the tables. The same executables ran in both modes. Restoring the defaults
+reproduced the original probe output. See the [x64 default](results/prism64.txt),
+[x64 80-bit](results/prism64-80bit.txt), [x86 default](results/prism86.txt)
+and [x86 80-bit](results/prism86-80bit.txt) rounding captures.
 
 * Among the 144 x87 arithmetic cases, the setting reduced wrong values from
   52 to zero for x64 and from 76 to zero for x86. The remaining six value
@@ -129,6 +134,10 @@ reproduced the original probe output.
 * x86 and x64 Prism have different SSE behavior. The x86 results include
   differences in default NaN sign, handling of subnormal inputs and outputs,
   and MXCSR flags. Changing x87 precision left the SSE pass counts unchanged.
+* For an x87 denormal input to `FXTRACT`, normal mode returned a zero
+  significand and a negative infinite exponent with divide-by-zero set.
+  Accuracy mode matched Intel's significand, exponent and denormal flag.
+  Both widths showed the same change.
 
 ## Square root and transcendental instructions
 
@@ -171,6 +180,7 @@ use Intel's 66-bit pi. The distances compare rounded results.
 | x64os and x32os, software x87 (Windows, macOS, Arm Linux) | 68 | 6 | 1 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 66 | 10 | 2 ULP |
 | QEMU 10.2.1 on Arm Linux, both widths | 13 | 12 | over 1000 ULP |
+| Prism, both widths and both modes | 13 | 2 | over 1000 ULP |
 
 The 70 trig results come from 14 inputs, each producing a sine, cosine,
 tangent and both outputs of `FSINCOS`. The software path differed on the
@@ -230,6 +240,7 @@ The [full results](trig/RESULTS.md) list each build separately.
 | x64os and x32os, software x87 on Windows, macOS and Arm Linux | 3,553 | 3,538 | 3,543 | 1 ULP | 0.68 / 0.68 / 0.68 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 3,490 | 3,517 | 3,320 | 1 ULP | 1.03 / 0.95 / 1.19 ULP |
 | QEMU 10.2.1 on Arm Linux | 167 | 893 | 1 | wrong sign | |
+| Prism on Windows on Arm, both widths and both modes | 167 | 893 | 1 | wrong sign | |
 
 "Largest distance" compares rounded results with the rounded reference. "Largest
 error" compares each result with the exact value under Intel's 66-bit pi: a
@@ -254,18 +265,30 @@ The second table gives the median number of correct significand bits for
 sine and cosine together, by argument size. The count is 64 − log₂ of the error
 in ULPs of the reference, and errors of at most 1 ULP count as 64 bits.
 
-| Argument magnitude | Intel, x64os, x32os and Rosetta vs Intel's pi | QEMU vs Intel's pi | Intel hardware vs true pi |
-|---|---:|---:|---:|
-| below 1 | 64 | 55.6 | 64 |
-| 1 to 2¹⁰ | 64 | 50.2 | 64 |
-| 2¹⁰ to 2³² | 64 | 34.2 | 48.4 |
-| 2³² to 2⁶³ | 64 | 5.1 | 19.3 |
+| Argument magnitude | Intel, x64os, x32os and Rosetta vs Intel's pi | QEMU vs Intel's pi | Prism, both modes vs Intel's pi | Intel hardware vs true pi |
+|---|---:|---:|---:|---:|
+| below 1 | 64 | 55.6 | 55.6 | 64 |
+| 1 to 2¹⁰ | 64 | 50.2 | 50.2 | 64 |
+| 2¹⁰ to 2³² | 64 | 34.2 | 34.2 | 48.4 |
+| 2³² to 2⁶³ | 64 | 5.1 | 0.2 | 19.3 |
 
 QEMU converts the operand to a double and calls the host's double-precision
 functions, so the low 11 bits of every result are zero. That limits it to
 about double precision (53 to 56 correct bits) on small arguments. Large arguments
 lose the operand's low 11 bits before reduction, and some results come back with
 the wrong sign.
+
+Prism and QEMU have identical exact-match counts, yet only 6,252 of their
+10,800 results match each other bit for bit. All four [Prism captures](trig/README.md#prism-on-windows-on-arm)
+agree with each other. Every significand has its low 11 bits clear. For
+1,048 arguments all three results were positive zero, including **every**
+argument in the largest bin. Intel and QEMU returned no zero results in this
+sample. The 0.2-bit median reflects the error metric for a zero answer.
+
+A separate boundary check in both modes and widths gave nonzero results at
+±2³⁰. At the next binary64 magnitude, 2³⁰ + 2⁻²², both signs produced three
+positive zeros. These inputs are well inside the x87 range. This observation
+applies to the tested Windows build.
 
 The last column compares measured Intel results with the true sine and cosine.
 Using the correctly rounded 66-bit pi reference in place of hardware gives
@@ -279,20 +302,22 @@ is tiny and nearly all bits can differ: the worst case below 2¹⁰ kept 1.4 bit
   unchanged after `FSIN`. QEMU 10.2.1 returned a sine and cleared C2.
 * **Remainders:** After a completed `FPREM1`, C0, C3 and C1 encode the low
   three quotient bits. For 10 divided by 3, Intel returned remainder 1 and
-  C0:C3:C1 = 011. Rosetta matched Intel. QEMU left them clear in cases where the quotient bits
+  C0:C3:C1 = 011. Rosetta and both Prism modes matched Intel. QEMU left them clear in cases where the quotient bits
   were nonzero. During partial reduction, check C2 before reading the quotient.
 * **Environment:** `FNSTENV` saves the old control word and then masks exceptions.
-  Intel, x64os and x32os changed the live control word from `0b60` to `0b7f`.
+  Intel, x64os, x32os and both Prism modes changed the live control word from `0b60` to `0b7f`.
   QEMU and Rosetta 2 kept `0b60`. Code that sets aside the environment, then
   computes without traps, can rely on this masking: glibc's `feholdexcept` is an
   example. Rosetta also ignores the operand-size prefix on `FNSTENV` and
   `FNSAVE` and writes the 32-bit layout where the 16-bit layout is requested.
 * **Stack faults and denormals:** Intel and Rosetta handle `FXCH` with an empty
   register as a masked stack underflow, so `FXAM` then reports a NaN. QEMU swapped the empty
-  register's contents and `FXAM` reported a normal number. `FXTRACT` of a
+  register's contents and `FXAM` reported a normal number. Both Prism modes
+  also reported a normal number. `FXTRACT` of a
   denormal set the denormal flag on Intel and Rosetta but not on QEMU.
 * **Undocumented and obsolete encodings:** Both Prism modes stopped with an illegal instruction
-  in the alias group. Rosetta 2 raises `SIGILL` for `FFREEP` (`DF C0+i`), `FSETPM`
+  in the alias group after successfully executing `FFREEP ST(0)` and the
+  `D9 D9` alias for `FSTP ST(1)`. Rosetta 2 raises `SIGILL` for `FFREEP` (`DF C0+i`), `FSETPM`
   (`DB E4`) and each alias tested:
   * `D9 D8+i`, `DF D0+i` and `DF D8+i` (`FSTP`);
   * `DD C8+i` and `DF C8+i` (`FXCH`);
