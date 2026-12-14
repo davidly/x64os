@@ -4197,7 +4197,10 @@ float80_t do_f80_log2( float80_t x )
 float80_t do_f80_sin( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( sinl( x.getld() ) );
+        // the host's x87 instruction, so the argument reduction is the hardware's (see ext80::sin)
+        long double a = x.getld(), r;
+        __asm__ __volatile__( "fldt %1; fsin; fstpt %0" : "=m"( r ) : "m"( a ) : "st", "memory" );
+        return f80_from_ld( r );
     #else
         return ext80_to_float80_t( ext80::sin( ext80::from_bytes_le( x.get_bytes() ) ) );
     #endif
@@ -4206,7 +4209,10 @@ float80_t do_f80_sin( float80_t x )
 float80_t do_f80_cos( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( cosl( x.getld() ) );
+        // the host's x87 instruction, so the argument reduction is the hardware's (see ext80::cos)
+        long double a = x.getld(), r;
+        __asm__ __volatile__( "fldt %1; fcos; fstpt %0" : "=m"( r ) : "m"( a ) : "st", "memory" );
+        return f80_from_ld( r );
     #else
         return ext80_to_float80_t( ext80::cos( ext80::from_bytes_le( x.get_bytes() ) ) );
     #endif
@@ -4215,7 +4221,10 @@ float80_t do_f80_cos( float80_t x )
 float80_t do_f80_tan( float80_t x )
 {
     #if NATIVE_X87_LONG_DOUBLE
-        return f80_from_ld( tanl( x.getld() ) );
+        // the host's x87 instruction, so the argument reduction is the hardware's (see ext80::tan)
+        long double a = x.getld(), r;
+        __asm__ __volatile__( "fldt %1; fptan; fstp %%st(0); fstpt %0" : "=m"( r ) : "m"( a ) : "st", "st(1)", "memory" );
+        return f80_from_ld( r );
     #else
         return ext80_to_float80_t( ext80::tan( ext80::from_bytes_le( x.get_bytes() ) ) );
     #endif

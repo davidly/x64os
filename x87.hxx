@@ -1154,98 +1154,151 @@ struct ext80 {
     return m;
   } //frexp
 
-  // ---- Trig (portable, "typical inputs" accuracy) ----
-  // Notes:
-  // * Range reduction uses double to estimate k = round(x * 2/pi). This is fine for
-  //   typical magnitudes (say |x| not astronomically huge). For very large |x|,
-  //   Payne–Hanek would be needed.
-  // * Kernels use classic fdlibm-style polynomial coefficients.
+  // ---- Trig ----
+  // x87 FSIN, FCOS, FSINCOS, and FPTAN reduce the argument by a 66-bit approximation of pi, as the Intel manual
+  // describes, so near multiples of pi/2 and for large arguments the hardware's results differ from the true
+  // functions. The reduction here is exact with that same constant, and the kernels work at full 64-bit precision,
+  // which matches Rosetta 2 to within 1 ulp. Callers handle |x| >= 2^63, which the instructions leave alone.
+  // Like the hardware, these ignore the precision control.
 
   private:
-  static X87_EXT80_FORCEINLINE int64_t iround_nearest(double z) {
-    // Round to nearest integer (ties: away from zero is OK for typical trig inputs).
-    // Using std::floor/ceil avoids relying on host FP environment modes.
-    if (z >= 0.0) return (int64_t)std::floor(z + 0.5);
-    else          return (int64_t)std::ceil (z - 0.5);
-  } //iround_nearest
+  struct trig_coefficient { bool sign; uint16_t exp; uint64_t sig; };
 
-  static X87_EXT80_FORCEINLINE ext80 kernel_sin(ext80 r) {
-    // sin(r) on |r| <= ~pi/4
-    // r + r^3*(S1 + r^2*(S2 + r^2*(S3 + r^2*(S4 + r^2*(S5 + r^2*S6)))))
-    const ext80 S1 = ext80::from_double(-1.66666666666666324348e-01);
-    const ext80 S2 = ext80::from_double( 8.33333333332248946124e-03);
-    const ext80 S3 = ext80::from_double(-1.98412698298579493134e-04);
-    const ext80 S4 = ext80::from_double( 2.75573137070700676789e-06);
-    const ext80 S5 = ext80::from_double(-2.50507602534068634195e-08);
-    const ext80 S6 = ext80::from_double( 1.58969099521155010221e-10);
+  static X87_EXT80_FORCEINLINE ext80 from_coefficient(const trig_coefficient& c) {
+    ext80 r;
+    r.sign = c.sign;
+    r.exp = c.exp;
+    r.sig = c.sig;
+    return r;
+  } //from_coefficient
 
-    ext80 z = r * r;
-    ext80 p = S6;
-    p = S5 + z * p;
-    p = S4 + z * p;
-    p = S3 + z * p;
-    p = S2 + z * p;
-    p = S1 + z * p;
-    return r + (r * z) * p;
+  static X87_EXT80_FORCEINLINE ext80 from_fixed(uint64_t m, int lsb_exponent, bool s) { // m * 2^lsb_exponent
+    ext80 r;
+    r.sign = s;
+    if (m == 0) return r;
+    int shift = 0;
+    while (!(m >> 63)) { m <<= 1; shift++; }
+    r.exp = (uint16_t)(lsb_exponent + 63 - shift + EXP_BIAS);
+    r.sig = m;
+    return r;
+  } //from_fixed
+
+  // Reduce |x| (finite, nonzero, below 2^63) by pi66/2 = 0x3243f6a8885a308d3 * 2^-65 with integer long division,
+  // so the remainder is exact: |x| = q * pi66/2 + hi + lo, with |hi + lo| <= pi66/4. It has at most 65 significant
+  // bits: hi holds the top 64 and lo the last one. Returns q modulo 4.
+  static X87_EXT80_FORCEINLINE int reduce_pi66(const ext80& x, ext80& hi, ext80& lo) {
+    lo = make_zero();
+    int e = (x.exp == 0) ? 1 - EXP_BIAS : int(x.exp) - EXP_BIAS; // |x| = sig * 2^(e - 63)
+    int s = e + 2;                                                // |x| * 2^65 = sig << s
+    if (s <= 0) { // |x| < 0.5 needs no reduction
+      hi = x.abs();
+      return 0;
+    }
+
+    const uint64_t M_HI = 3, M_LO = 0x243f6a8885a308d3ull;
+    uint64_t rh = 0, rl = 0;
+    unsigned q = 0;
+    for (int i = 0; i < 64 + s; i++) {
+      uint64_t bit = (i < 64) ? ((x.sig >> (63 - i)) & 1) : 0;
+      rh = (rh << 1) | (rl >> 63);
+      rl = (rl << 1) | bit;
+      q <<= 1;
+      if (rh > M_HI || (rh == M_HI && rl >= M_LO)) {
+        uint64_t borrow = (rl < M_LO) ? 1 : 0;
+        rl -= M_LO;
+        rh -= M_HI + borrow;
+        q |= 1;
+      }
+    }
+
+    // round the quotient to nearest. the divisor is odd, so there are no ties
+    bool neg = false;
+    uint64_t dh = (rh << 1) | (rl >> 63), dl = rl << 1;
+    if (dh > M_HI || (dh == M_HI && dl > M_LO)) {
+      uint64_t borrow = (M_LO < rl) ? 1 : 0;
+      rl = M_LO - rl;
+      rh = M_HI - rh - borrow;
+      q++;
+      neg = true;
+    }
+
+    if (rh) { // 65 bits
+      hi = from_fixed((rh << 63) | (rl >> 1), -64, neg);
+      lo = from_fixed(rl & 1, -65, neg);
+    }
+    else
+      hi = from_fixed(rl, -65, neg);
+    return (int)(q & 3);
+  } //reduce_pi66
+
+  // sin(hi + lo) = hi + (hi^3 * S(hi^2) + lo), with Taylor coefficients 1/3! .. 1/21!. tail_out, if given, gets
+  // what rounding the sum dropped, for tan.
+  static X87_EXT80_FORCEINLINE ext80 kernel_sin(const ext80& hi, const ext80& lo, ext80* tail_out = 0) {
+    static const trig_coefficient S[10] = {
+      { true , 0x3ffc, 0xaaaaaaaaaaaaaaabull }, // -1/3!
+      { false, 0x3ff8, 0x8888888888888889ull }, // +1/5!
+      { true , 0x3ff2, 0xd00d00d00d00d00dull }, // -1/7!
+      { false, 0x3fec, 0xb8ef1d2ab6399c7dull }, // +1/9!
+      { true , 0x3fe5, 0xd7322b3faa271c7full }, // -1/11!
+      { false, 0x3fde, 0xb092309d43684be5ull }, // +1/13!
+      { true , 0x3fd6, 0xd73f9f399dc0f88full }, // -1/15!
+      { false, 0x3fce, 0xca963b81856a5359ull }, // +1/17!
+      { true , 0x3fc6, 0x97a4da340a0ab926ull }, // -1/19!
+      { false, 0x3fbd, 0xb8dc77b6e7ab8c5full }, // +1/21!
+    };
+    ext80 z = hi * hi;
+    ext80 p = from_coefficient(S[9]);
+    for (int i = 8; i >= 0; i--) p = from_coefficient(S[i]) + z * p;
+    ext80 tail = (hi * z) * p + lo;
+    ext80 sum = hi + tail;
+    if (tail_out) *tail_out = tail - (sum - hi); // exact, since |hi| >= |tail|
+    return sum;
   } //kernel_sin
 
-  static X87_EXT80_FORCEINLINE ext80 kernel_cos(ext80 r) {
-    // cos(r) on |r| <= ~pi/4
-    // 1 - r^2/2 + r^4*(C1 + r^2*(C2 + r^2*(C3 + r^2*(C4 + r^2*(C5 + r^2*C6)))))
-    const ext80 one  = ext80::from_double(1.0);
-    const ext80 half = ext80::from_double(0.5);
-
-    const ext80 C1 = ext80::from_double( 4.16666666666666019037e-02);
-    const ext80 C2 = ext80::from_double(-1.38888888888741095749e-03);
-    const ext80 C3 = ext80::from_double( 2.48015872894767294178e-05);
-    const ext80 C4 = ext80::from_double(-2.75573143513906633035e-07);
-    const ext80 C5 = ext80::from_double( 2.08757232129817482790e-09);
-    const ext80 C6 = ext80::from_double(-1.13596475577881948265e-11);
-
-    ext80 z = r * r;     // r^2
-    ext80 w = z * z;     // r^4
-
-    ext80 p = C6;
-    p = C5 + z * p;
-    p = C4 + z * p;
-    p = C3 + z * p;
-    p = C2 + z * p;
-    p = C1 + z * p;
-
-    // 1 - z/2 + w*p
-    return (one - half * z) + (w * p);
+  // cos(hi + lo) = 1 - hi^2/2 + hi^4 * C(hi^2) - hi * lo, with Taylor coefficients 1/4! .. 1/22!.
+  // 1 - hi^2/2 is split so its rounding error is added back. tail_out works as for kernel_sin.
+  static X87_EXT80_FORCEINLINE ext80 kernel_cos(const ext80& hi, const ext80& lo, ext80* tail_out = 0) {
+    static const trig_coefficient C[10] = {
+      { false, 0x3ffa, 0xaaaaaaaaaaaaaaabull }, // +1/4!
+      { true , 0x3ff5, 0xb60b60b60b60b60bull }, // -1/6!
+      { false, 0x3fef, 0xd00d00d00d00d00dull }, // +1/8!
+      { true , 0x3fe9, 0x93f27dbbc4fae397ull }, // -1/10!
+      { false, 0x3fe2, 0x8f76c77fc6c4bdaaull }, // +1/12!
+      { true , 0x3fda, 0xc9cba54603e4e906ull }, // -1/14!
+      { false, 0x3fd2, 0xd73f9f399dc0f88full }, // +1/16!
+      { true , 0x3fca, 0xb413c31dcbecbbdeull }, // -1/18!
+      { false, 0x3fc1, 0xf2a15d201011283dull }, // +1/20!
+      { true , 0x3fb9, 0x8671cb6dbfc294a3ull }, // -1/22!
+    };
+    const ext80 one = make_one(false);
+    ext80 z = hi * hi;
+    ext80 p = from_coefficient(C[9]);
+    for (int i = 8; i >= 0; i--) p = from_coefficient(C[i]) + z * p;
+    ext80 hz = z.ldexp(-1);
+    ext80 w = one - hz;
+    ext80 tail = ((one - w) - hz) + ((z * z) * p - hi * lo);
+    ext80 sum = w + tail;
+    if (tail_out) *tail_out = tail - (sum - w); // exact, since |w| >= |tail|
+    return sum;
   } //kernel_cos
 
-  static X87_EXT80_FORCEINLINE void reduce_pio2(const ext80& x_in, ext80& r_out, int& q_out) {
-    // k = rint(x * 2/pi) computed in ext80, then converted to int64 (typical-range assumption)
-    const ext80 INV_PIO2 = ext80::from_double(6.36619772367581382433e-01); // 2/pi
+  static X87_EXT80_FORCEINLINE ext80 split_high(const ext80& x) { // the top 32 bits of the significand
+    ext80 h = x;
+    h.sig &= 0xffffffff00000000ull;
+    return h;
+  } //split_high
 
-    // Split pi/2 into hi+lo to reduce cancellation
-    const ext80 PIO2_HI = ext80::from_double(1.57079632679489655800e+00);
-    const ext80 PIO2_LO = ext80::from_double(6.12323399573676603587e-17);
-
-    // Compute k in ext80 and round according to current RC mode
-    ext80 kx = x_in * INV_PIO2;
-
-    // Use your existing rounding helpers; prefer rint()/round() if you have them.
-    // If you only have round()/trunc(), use:
-    //   nearest-even: round()
-    //   toward-zero:  trunc()
-    // But since you implemented apply_fp_control, you likely have rint-like already.
-    // We'll use round() here for nearest-even typical behavior.
-    ext80 kround = kx.round();  // <- uses your ext80 rounding (NOT double)
-
-    // Convert to int64 (typical inputs: k fits in int64)
-    int64_t k = (int64_t)kround.to_double(); // safe for typical magnitudes
-
-    // r = x - k*(pi/2) using split constants
-    ext80 kk = ext80::from_double((double)k);
-    ext80 r = x_in - kk * PIO2_HI;
-    r = r - kk * PIO2_LO;
-
-    r_out = r;
-    q_out = (int)(k & 3);
-  } //reduce_pio2
+  // (nh + nl) / (dh + dl). The quotient of the high parts is corrected once by the residual, computed exactly from
+  // products of 32-bit halves, so the result has about one rounding instead of three.
+  static X87_EXT80_FORCEINLINE ext80 divide_extended(const ext80& nh, const ext80& nl, const ext80& dh, const ext80& dl) {
+    ext80 t = nh / dh;
+    if (t.is_nan() || t.is_inf() || t.is_zero() || dh.is_zero()) return t;
+    ext80 th = split_high(t), tl = t - th;
+    ext80 dhh = split_high(dh), dhl = dh - dhh;
+    ext80 residual = (((nh - th * dhh) - th * dhl) - tl * dhh) - tl * dhl;
+    residual = residual + (nl - t * dl);
+    return t + residual / dh;
+  } //divide_extended
 
   public:
   static X87_EXT80_FORCEINLINE ext80 sin(ext80 x) {
@@ -1255,23 +1308,18 @@ struct ext80 {
     if (x.is_inf()) return make_indefinite();
     if (x.is_zero()) return x; // preserve signed zero
 
-    ext80 r;
-    int q = 0;
-    reduce_pio2(x, r, q);
-
-    ext80 s = kernel_sin(r);
-    ext80 c = kernel_cos(r);
-
+    fp_control_guard guard(CW_PC_64, CW_RC_NEAR);
+    ext80 hi, lo;
+    int q = reduce_pi66(x, hi, lo);
     ext80 out;
     switch (q) {
-      case 0: out = s; break;
-      case 1: out = c; break;
-      case 2: out = s; out.sign = !out.sign; break;
-      default: out = c; out.sign = !out.sign; break;
+      case 0: out = kernel_sin(hi, lo); break;
+      case 1: out = kernel_cos(hi, lo); break;
+      case 2: out = kernel_sin(hi, lo).negated(); break;
+      default: out = kernel_cos(hi, lo).negated(); break;
     }
-
+    if (x.sign) out.sign = !out.sign; // sin is odd, and the reduction used |x|
     out.normalize();
-    apply_fp_control(out);
     return out;
   } //sin
 
@@ -1280,25 +1328,19 @@ struct ext80 {
 
     if (x.is_nan()) return quiet_nan(x);
     if (x.is_inf()) return make_indefinite();
-    if (x.is_zero()) return ext80::from_double(1.0);
+    if (x.is_zero()) return make_one(false);
 
-    ext80 r;
-    int q = 0;
-    reduce_pio2(x, r, q);
-
-    ext80 s = kernel_sin(r);
-    ext80 c = kernel_cos(r);
-
+    fp_control_guard guard(CW_PC_64, CW_RC_NEAR);
+    ext80 hi, lo;
+    int q = reduce_pi66(x, hi, lo);
     ext80 out;
     switch (q) {
-      case 0: out = c; break;
-      case 1: out = s; out.sign = !out.sign; break;
-      case 2: out = c; out.sign = !out.sign; break;
-      default: out = s; break;
+      case 0: out = kernel_cos(hi, lo); break;
+      case 1: out = kernel_sin(hi, lo).negated(); break;
+      case 2: out = kernel_cos(hi, lo).negated(); break;
+      default: out = kernel_sin(hi, lo); break;
     }
-
     out.normalize();
-    apply_fp_control(out);
     return out;
   } //cos
 
@@ -1309,25 +1351,15 @@ struct ext80 {
     if (x.is_inf()) return make_indefinite();
     if (x.is_zero()) return x; // preserve signed zero
 
-    ext80 r;
-    int q = 0;
-    reduce_pio2(x, r, q);
-
-    ext80 s = kernel_sin(r);
-    ext80 c = kernel_cos(r);
-
-    ext80 out;
-    if ((q & 1) == 0) {
-      // tan(r)
-      out = s / c;
-    } else {
-      // tan(pi/2 + r) = -cot(r) = -cos(r)/sin(r)
-      out = c / s;
-      out.sign = !out.sign;
-    }
-
+    fp_control_guard guard(CW_PC_64, CW_RC_NEAR);
+    ext80 hi, lo;
+    int q = reduce_pi66(x, hi, lo);
+    ext80 sl, cl;
+    ext80 s = kernel_sin(hi, lo, &sl);
+    ext80 c = kernel_cos(hi, lo, &cl);
+    ext80 out = (q & 1) ? divide_extended(c, cl, s, sl).negated() : divide_extended(s, sl, c, cl); // tan(r + pi/2) = -cos(r) / sin(r)
+    if (x.sign) out.sign = !out.sign; // tan is odd
     out.normalize();
-    apply_fp_control(out);
     return out;
   } //tan
 

@@ -64832,6 +64832,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -65106,6 +65176,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -65380,6 +65520,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -65654,6 +65864,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -65928,6 +66208,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -66202,6 +66552,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -66476,6 +66896,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -66750,6 +67240,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -67024,6 +67584,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
@@ -67298,6 +67928,76 @@ fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
+fsin 3ffe 8000000000000000 ok
+fcos 3ffe 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c002 c000000000000000 ok
+fcos c002 c000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4000 c90fdaa22168c235 ok
+fcos 4000 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fff c90fdaa22168c235 ok
+fcos 3fff c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4001 c90fdaa22168c235 ok
+fcos 4001 c90fdaa22168c235 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4020 9502f90000000000 ok
+fcos 4020 9502f90000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin c00c c0e6b7318fc50481 ok
+fcos c00c c0e6b7318fc50481 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403a de0b6b3a76400000 ok
+fcos 403a de0b6b3a76400000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d 8000000000000000 ok
+fcos 403d 8000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403d ffffffffffffffff ok
+fcos 403d ffffffffffffffff ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 3fc5 a000000000000000 ok
+fcos 3fc5 a000000000000000 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4026 b6540af38a861055 ok
+fcos 4026 b6540af38a861055 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 4012 b7ef90acef8bbfa2 ok
+fcos 4012 b7ef90acef8bbfa2 ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
+fsin 403b e9338aae4c0c703b ok
+fcos 403b e9338aae4c0c703b ok
+  fptan                    ok
+  fsincos sin              ok
+  fsincos cos              ok
 fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
 fnstenv unmasked           cw 0b60 cw after 0b7f
 fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00

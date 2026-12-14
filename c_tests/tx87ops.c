@@ -1,6 +1,6 @@
 // Tests x87 instructions that g++ and clang++ rarely or never generate on their own: fprem and fprem1 with their
 // quotient bits and partial remainders, fxam, fxtract, fscale, the load-constant instructions in each rounding
-// mode, f2xm1 and fyl2xp1 accuracy, out-of-range fsin/fcos/fsincos/fptan, the tag word, fnstenv/fldenv and
+// mode, f2xm1 and fyl2xp1 accuracy, fsin/fcos/fsincos/fptan accuracy and range, the tag word, fnstenv/fldenv and
 // fnsave/frstor in their 28/108-byte and 14/94-byte forms, fxsave/fxrstor, ffree/ffreep, fbstp, the
 // undocumented register aliases (fstp1, fcom2, fcomp3, fxch4, fcomp5, fxch7, fstp8, fstp9), and the
 // feni/fdisi/fsetpm no-ops. Each test runs in one asm statement that starts with fninit, so the stack is known.
@@ -391,6 +391,48 @@ static void test_f2xm1_fyl2xp1()
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// fsin, fcos, fsincos, and fptan reduce the argument by the 66-bit approximation of pi that the Intel manual
+// describes, so near multiples of pi/2 and for large arguments the results aren't the true functions: sin(fldpi)
+// is -2^-64. The expected values are the correctly rounded results of that reduction, computed with 500 decimal
+// digits; Rosetta 2 is within 1 ulp of all of them. The old emulation was accurate only to about double precision.
+
+static void test_trig_accuracy()
+{
+    struct { x80 x, s, c, t; } cases[] = {
+        { X( 0x3ffe, 0x8000000000000000ull ), X( 0x3ffd, 0xf57743a2582f7f44ull ), X( 0x3ffe, 0xe0a94032dbea7ceeull ), X( 0x3ffe, 0x8bda7adf9a3a5219ull ) },
+        { X( 0xc002, 0xc000000000000000ull ), X( 0x3ffe, 0x895cd7bebb2d2a4eull ), X( 0x3ffe, 0xd806d0235b2f15a0ull ), X( 0x3ffe, 0xa2c7b75e7039d6d2ull ) },
+        { X( 0x4000, 0xc90fdaa22168c235ull ), X( 0xbfbf, 0x8000000000000000ull ), X( 0xbfff, 0x8000000000000000ull ), X( 0x3fbf, 0x8000000000000000ull ) },
+        { X( 0x3fff, 0xc90fdaa22168c235ull ), X( 0x3fff, 0x8000000000000000ull ), X( 0xbfbe, 0x8000000000000000ull ), X( 0xc040, 0x8000000000000000ull ) },
+        { X( 0x4001, 0xc90fdaa22168c235ull ), X( 0x3fc0, 0x8000000000000000ull ), X( 0x3fff, 0x8000000000000000ull ), X( 0x3fc0, 0x8000000000000000ull ) },
+        { X( 0x4020, 0x9502f90000000000ull ), X( 0xbffd, 0xf99a63c49c6f2b1aull ), X( 0x3ffe, 0xdf84c480eb7f65b5ull ), X( 0xbffe, 0x8ef0007a0f690aa4ull ) },
+        { X( 0xc00c, 0xc0e6b7318fc50481ull ), X( 0x3ffe, 0xb414c50e76a9381bull ), X( 0x3ffe, 0xb5f3e44ff1b70e45ull ), X( 0x3ffe, 0xfd5de5142f0fffd2ull ) },
+        { X( 0x403a, 0xde0b6b3a76400000ull ), X( 0xbffe, 0xfe293239d98b5dc4ull ), X( 0x3ffb, 0xf50b31631bcfd88cull ), X( 0xc002, 0x84c32e183a850c22ull ) },
+        { X( 0x403d, 0x8000000000000000ull ), X( 0xbffe, 0xb506a9dd559cf157ull ), X( 0xbffe, 0xb5033c867715345aull ), X( 0x3fff, 0x80026c6541a088b0ull ) },
+        { X( 0x403d, 0xffffffffffffffffull ), X( 0x3ffe, 0xe0ab9300da6d2684ull ), X( 0x3ffd, 0xf56ec1e0a37c4176ull ), X( 0x3fff, 0xea57f75b8bfebb70ull ) },
+        { X( 0x3fc5, 0xa000000000000000ull ), X( 0x3fc5, 0xa000000000000000ull ), X( 0x3fff, 0x8000000000000000ull ), X( 0x3fc5, 0xa000000000000000ull ) },
+        { X( 0x4026, 0xb6540af38a861055ull ), X( 0x3fe5, 0xe1712c4ee1fff8b7ull ), X( 0xbffe, 0xffffffffffffe72full ), X( 0xbfe5, 0xe1712c4ee2000e92ull ) },
+        { X( 0x4012, 0xb7ef90acef8bbfa2ull ), X( 0xbfd4, 0x82afec0000000000ull ), X( 0xbfff, 0x8000000000000000ull ), X( 0x3fd4, 0x82afec0000000000ull ) },
+        { X( 0x403b, 0xe9338aae4c0c703bull ), X( 0x3ffe, 0xfac9faa8e53061a9ull ), X( 0x3ffc, 0xcd8ee92296562b73ull ), X( 0x4001, 0x9c2a390f523a61f7ull ) },
+    };
+    for ( size_t i = 0; i < sizeof( cases ) / sizeof( cases[ 0 ] ); i++ )
+    {
+        x80 s, c, t, s2, c2;
+        __asm__ volatile( "fninit\n fldt %5\n fsin\n fstpt %0\n fldt %5\n fcos\n fstpt %1\n fldt %5\n fptan\n fstp %%st(0)\n fstpt %2\n"
+                          "fldt %5\n fsincos\n fstpt %4\n fstpt %3\n fninit\n"
+                          : "=m"( s ), "=m"( c ), "=m"( t ), "=m"( s2 ), "=m"( c2 ) : "m"( cases[ i ].x ) : X87_CLOBBERS );
+        char name[ 60 ];
+        snprintf( name, sizeof( name ), "fsin %04x %016llx", se_of( cases[ i ].x ), (unsigned long long) sig_of( cases[ i ].x ) );
+        check_close( name, s, cases[ i ].s );
+        name[ 1 ] = 'c'; name[ 2 ] = 'o'; name[ 3 ] = 's';
+        check_close( name, c, cases[ i ].c );
+        check_close( "  fptan", t, cases[ i ].t );
+        check_close( "  fsincos sin", s2, cases[ i ].s );
+        check_close( "  fsincos cos", c2, cases[ i ].c );
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
 struct env28 { uint32_t cw, sw, tw, ip, cs_op, dp, ds; };
 struct env14 { uint16_t cw, sw, tw, ip, cs_op, dp, ds; };
 
@@ -659,6 +701,7 @@ int main( int argc, char * argv[] )
     test_fscale();
     test_trig_range();
     test_f2xm1_fyl2xp1();
+    test_trig_accuracy();
     test_env();
     test_save();
     test_fxsave();

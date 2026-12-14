@@ -417,7 +417,7 @@ and x64 test matrices. Regenerate those vectors by building
 `c_tests/tx87ops.c` covers x87 instructions that compilers rarely generate: FPREM and
 FPREM1 (exact remainders, quotient bits, partial results), FXAM, FXTRACT, FSCALE, the
 load-constant instructions in each rounding mode, F2XM1 and FYL2XP1 accuracy,
-out-of-range FSIN/FCOS/FSINCOS/FPTAN, the tag word, FNSTENV/FLDENV and FNSAVE/FRSTOR
+FSIN/FCOS/FSINCOS/FPTAN accuracy and range, the tag word, FNSTENV/FLDENV and FNSAVE/FRSTOR
 in their 32-bit and 16-bit (66 prefix) forms, FXSAVE/FXRSTOR, FFREE/FFREEP, FBSTP,
 and the undocumented register aliases. The emulator follows the Intel manual where
 references differ. QEMU leaves FPREM1 quotient bits clear, computes FSIN and related
@@ -426,6 +426,13 @@ and ignores stack underflow in FXCH. Rosetta 2 also doesn't mask after FNSTENV,
 ignores the 66 prefix on FNSTENV/FNSAVE, and faults on FFREEP, FSETPM, and the
 aliases, so the test skips them on macOS. Built with `clang -arch x86_64`, the test
 otherwise matches Rosetta.
+
+Like Intel hardware, FSIN, FCOS, FSINCOS, and FPTAN reduce the argument by a 66-bit
+approximation of pi, so sin(fldpi) is -2^-64 rather than the true value. Without a
+native x87, x87.hxx does that reduction exactly with integer division and evaluates
+80-bit kernels; across 3,600 random and near-multiple-of-pi/2 inputs every result is
+within 1 ulp of the correctly rounded value for that reduction, as Rosetta's are. An
+x86 host runs its own instructions. QEMU computes these in double precision.
 
 The Linux compiler-sensitive `ttypes` and fast-math `td` references use fresh
 builds with GCC 14.3.0 and Ubuntu Clang 21.1.8. Every updated static binary must
