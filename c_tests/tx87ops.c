@@ -350,9 +350,9 @@ static void check_close( const char * name, const x80 & got, const x80 & expecte
         errors++;
 }
 
-// C1 reports whether the result was rounded up in magnitude, and PE whether it was inexact. up is 1 when the
-// correctly rounded expected value is above the exact result in magnitude, 0 when below, and -1 when the result is
-// exact. A result one ulp from the expected value on the exact result's side is its other neighbor, so its C1 is the
+// For these inputs, up is 1 when the correctly rounded magnitude is above the exact magnitude, 0 when below,
+// and -1 for F2XM1(+1) and F2XM1(-1), where Intel sets PE and clears C1 despite the exact values.
+// A result one ulp from the expected value on the exact result's side is its other neighbor, so its C1 is the
 // opposite; results further away aren't checked. Nothing is printed when the status is right, so the transcript stays
 // comparable with hardware.
 
@@ -367,7 +367,7 @@ static void check_status( const char * name, const x80 & got, const x80 & expect
     int c1 = ( sw >> 9 ) & 1, pe = ( sw >> 5 ) & 1;
     bool ok = true;
     if ( up < 0 )
-        ok = ( 0 == c1 && 0 == pe && 0 == ulps( got, expected ) );
+        ok = ( 0x020 == ( sw & 0x23f ) && 0 == ulps( got, expected ) );
     else if ( 0 == ulps( got, expected ) )
         ok = ( pe && c1 == up );
     else if ( 1 == ulps( got, expected ) && larger_magnitude( got, expected ) == !up )
@@ -417,7 +417,17 @@ static void test_f2xm1_fyl2xp1()
 
     // exact cases
     x80 r;
-    __asm__ volatile( "fninit\n fldt %1\n f2xm1\n fstpt %0\n fninit\n" : "=m"( r ) : "m"( neg_zero ) : X87_CLOBBERS );
+    const x80 zeros[] = { pos_zero, neg_zero };
+    for ( const x80 & z : zeros )
+    {
+        uint16_t sw;
+        __asm__ volatile( "fninit\n fldt %2\n f2xm1\n fnstsw %%ax\n fstpt %0\n fninit\n" : "=m"( r ), "=&a"( sw ) : "m"( z ) : X87_CLOBBERS );
+        if ( ( sw & 0x23f ) || 0 != ulps( r, z ) )
+        {
+            printf( "f2xm1 signed zero failed: input %04x status %03x\n", se_of( z ), sw & 0x23f );
+            errors++;
+        }
+    }
     px( "f2xm1 -0", r );
     __asm__ volatile( "fninit\n fldt %2\n fldt %1\n fyl2xp1\n fstpt %0\n fninit\n" : "=m"( r ) : "m"( neg_zero ), "m"( three ) : X87_CLOBBERS );
     px( "fyl2xp1 -0, 3", r );

@@ -1,7 +1,7 @@
 # Floating-point accuracy on x86
 
-Measured through 2026-12-14. The software `F2XM1` and `FYL2XP1` results
-include the wider series evaluation added after `a683b89`.
+Measured through 2026-12-14. The Intel and Windows software x87 measurements
+include the `F2XM1` endpoint correction after `5dbb3ca`.
 
 **x64os, x32os and Rosetta 2 matched Intel hardware on every rounding case they ran
 directly.** QEMU 10.2.1 returned the same values but differed on the x87 C1 bit
@@ -17,7 +17,9 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
 
 * **Intel hardware** is the reference for this page, but even it isn't exact
   everywhere. `FYL2XP1` isn't always correctly rounded: one tested result is
-  0.53 ULP from the exact value. On the [3,600-argument sample](#a-larger-trigonometry-sample),
+  0.53 ULP from the exact value. The Core Ultra 9 285H also [sets PE for
+  exact results at both endpoints of F2XM1](#status-from-f2xm1-and-fyl2xp1).
+  On the [3,600-argument sample](#a-larger-trigonometry-sample),
   10,545 of 10,800 trig results matched the rounded reference and the other
   255 differed by one ULP. No result was more than 0.68 ULP from the exact value. The trig instructions reduce arguments with Intel's
   66-bit pi, so for large arguments they match Intel's convention rather than
@@ -145,8 +147,9 @@ and [x86 80-bit](results/prism86-80bit.txt) rounding captures.
 
 ## Square root and transcendental instructions
 
-These are **separate tests** from the 320 cases above. Each entry counts passing
-results per guest width. The recorded 32-bit and 64-bit runs had equal counts.
+These are **separate tests** from the 320 cases above. Each entry counts
+passing values per guest width. The [status checks](#status-from-f2xm1-and-fyl2xp1)
+are scored separately. The recorded 32-bit and 64-bit runs had equal counts.
 Rosetta 2 runs only 64-bit code.
 
 | Implementation | `FSQRT` exact / 204 | Trig within 2 ULP / 70 | `F2XM1`, `FYL2XP1` within 2 ULP / 12 |
@@ -168,13 +171,13 @@ input set directly against the software implementation.
 
 ### Intel hardware comparison
 
-The [verbose Intel transcript](intel-tx87ops.txt) was identical in 32-bit and
-64-bit code on Windows and Linux after normalizing line endings. The x86 Linux
-emulators, which use the host x87, reproduced all 425 lines. The software x87
-differed on three raw results, each by one ULP. Both guest widths gave the
-same results on Windows Arm64, macOS (Apple M5 Pro) and Arm Linux. Running both widths inside
+Native 32-bit and 64-bit code on Windows and Linux and both Intel Linux
+emulators reproduced the [425-line Intel transcript](intel-tx87ops.txt)
+after normalizing line endings, including with the updated C1 and PE checks.
+The software x87 passed and differed from the saved transcript on three raw
+results, each by one ULP. Both guest widths gave the same results on Windows
+(Intel and Arm64), macOS (Apple M5 Pro) and Arm Linux. Running both widths inside
 the big-endian m68 and sparcos emulators reproduced all 425 software lines.
-All printed status and environment checks agreed.
 
 The reference column is the exact result rounded to 64 bits. Trig references
 use Intel's 66-bit pi. The distances compare rounded results.
@@ -182,7 +185,7 @@ use Intel's 66-bit pi. The distances compare rounded results.
 | Execution path | Trig exact / 70 | Exponential and logarithmic exact / 12 | Largest distance from reference |
 |---|---:|---:|---:|
 | Intel hardware and x86 Linux emulators | 70 | 11 | 1 ULP |
-| x64os and x32os, software x87 (Windows Arm64, macOS, Arm Linux) | 68 | 12 | 1 ULP |
+| x64os and x32os, software x87 (Windows, macOS, Arm Linux) | 68 | 12 | 1 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 66 | 10 | 2 ULP |
 | QEMU 10.2.1 on Arm Linux, both widths | 13 | 12 | over 1000 ULP |
 | Prism, both widths and both modes | 13 | 2 | over 1000 ULP |
@@ -229,14 +232,62 @@ The native x87 path is unchanged.
 
 ### Status from F2XM1 and FYL2XP1
 
-The Intel manual says both instructions set C1 when the result was rounded
-up and clear it otherwise. Like any inexact result, they also set the
-precision flag (PE). The software x87 had masked C1 out of these two
-instructions, so it always reported C1 clear. It now reports C1 from the
-rounding it performs. The exact results of `F2XM1(1)` = 1 and `F2XM1(−1)` = −0.5
-report neither PE nor C1.
+**The Intel Core Ultra 9 285H sets PE and clears C1 for both `F2XM1(1)` and
+`F2XM1(−1)`.** The values are exactly 1 and −0.5. The software x87 now
+reproduces these flags. Both paths preserve the sign of `F2XM1(±0)` and
+raise no exception there. Intel hardware and both Windows emulators agreed
+on all four inputs across three precision settings and four rounding modes.
 
-The December 14 check used 612 inputs with normal results in the defined
+The measurements used `FNINIT` before each case (control word `037f`,
+nearest-even, exceptions masked) and `FNSTSW` immediately after the
+instruction, before storing the result. The table gives the status word
+masked with `023f`, retaining C1 (`0200`) and the six exception flags,
+including PE (`0020`). These are the 12 [tx87ops](../c_tests/tx87ops.c) cases.
+
+| Instruction and inputs | Intel and Linux native x87 | Software x87 |
+|---|---:|---:|
+| `F2XM1` of 1, −1 | `020` | `020` |
+| `F2XM1` of −2⁻⁶⁰ | `220` | `220` |
+| `F2XM1` of 2⁻³³, 0.1, −0.5, 0.75 | `020` | `020` |
+| `FYL2XP1` of (−2⁻⁴⁰, 3), (−0.25, 1) | `220` | `220` |
+| `FYL2XP1` of (2⁻⁵⁰, 1), (0.1, 1) | `020` | `020` |
+| `FYL2XP1` of (0.28, −2) | `220` | `020` |
+
+In the last row Intel returned the larger magnitude ending in `501c` and
+software returned `501b`. Each C1 agrees with the direction of its own
+result relative to the exact value. The test accepts both. At `5dbb3ca`
+the test expected PE clear at ±1, causing 20 Linux `runall` failures.
+It now requires PE set and C1 clear at both endpoints and checks that
+both signed zeros retain their sign with C1 and the exception flags clear.
+All 1,488 regressions passed on each of Windows and Linux after the change.
+
+### Intel status on the seeded random inputs
+
+The [software test](../tests/test_x87_exp_log.py) supplies 2,000 random
+inputs per instruction with seed 123. Running those same binary operands
+through x87 instructions gave identical values and status in 32-bit and
+64-bit Windows and Linux code and both Linux emulators. Both Windows
+emulators matched the software references on all 4,019 inputs, including
+the nonrandom cases. Recomputing the random references at 220
+decimal digits preserved the 110-digit results and rounding directions.
+
+| Intel instruction | Correctly rounded | One ULP from rounded reference | PE set | C1 agrees with returned direction |
+|---|---:|---:|---:|---:|
+| `F2XM1` | 1,907 | 93 | 2,000 | 1,917 |
+| `FYL2XP1` | 1,732 | 268 | 2,000 | 1,754 |
+
+The last column checks whether C1 was set when the **returned magnitude**
+exceeded the exact mathematical magnitude and clear when it was smaller.
+All 329 disagreements occurred on correctly rounded values. For example,
+`F2XM1` of `bffe ec771f544016d6e2` gave `bffd f21858bcdd15c485` with C1 set,
+although its magnitude was about 0.020 ULP below the exact magnitude.
+On this CPU, C1 alone cannot reliably locate the returned value relative
+to the mathematical result. The software x87 continues to report its own
+rounding direction for inexact results.
+
+### Other hosts
+
+A separate December 14 check used 612 inputs with normal results in the defined
 ranges, 306 for each instruction. It compared C1 and PE with the
 exact results:
 * **x64os, software x87:** matched on all 612.
@@ -245,14 +296,11 @@ exact results:
   magnitude, and for only 46 of the 72 larger arguments. Its C1 matched the
   rounding direction on 341 of the 612. Its `FYL2XP1` always set PE.
 
-[tx87ops.c](../c_tests/tx87ops.c) now checks C1 and PE for its 12 exponential and
-logarithmic inputs. It prints a line only when the status is wrong, so a passing
-transcript is unchanged. Under Rosetta it reports the missing PE for `F2XM1` of
-2⁻³³ and −2⁻⁶⁰. Under QEMU it reports the missing C1 for the three results
+[tx87ops.c](../c_tests/tx87ops.c) prints a diagnostic only when the status
+check fails. The runs before the endpoint correction reported missing PE
+under Rosetta for `F2XM1` of 2⁻³³ and −2⁻⁶⁰. Under QEMU they reported missing C1 for the three results
 that were rounded up: `F2XM1` of −2⁻⁶⁰, and `FYL2XP1` of (−2⁻⁴⁰, 3) and
-(−0.25, 1). The Intel status for these
-inputs hasn't been recorded yet. [test_x87_exp_log.py](../tests/test_x87_exp_log.py)
-checks the same status for its 4,000 random cases and the boundary cases.
+(−0.25, 1).
 
 ### Why the value of pi matters
 
@@ -413,9 +461,9 @@ for bits in 64 32; do
         "$cxx" -msse2 -O2 -static c_tests/$test.c -o "$exe" || exit 1
         "$exe" verbose > "$exe.native" || exit 1
         ./x${bits}os "$exe" verbose > "$exe.emulated" || exit 1
-        diff -u "$exe.native" "$exe.emulated"
+        diff -u "$exe.native" "$exe.emulated" || exit 1
     done
-    diff -u fp_rounding/intel-tx87ops.txt "fp_rounding/build/$bits-tx87ops.native"
+    diff -u fp_rounding/intel-tx87ops.txt "fp_rounding/build/$bits-tx87ops.native" || exit 1
 done
 ```
 

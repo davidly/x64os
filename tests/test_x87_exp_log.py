@@ -80,15 +80,15 @@ def vectors():
     point28 = 0x8f5c28f5c28f5c29 * two ** -65
     edge = 0x95f619980c4336f7 * two ** -65
     for x in (two ** -33, -two ** -60, tenth, Decimal('-.5'), Decimal('.75'),
-              Decimal(1), Decimal(-1), 1 - two ** -64, two ** -64 - 1):
+              1 - two ** -64, two ** -64 - 1):
         yield bits(x) + ' ' + bits(0), expect((x * ln2).exp() - 1)
     for x, y in ((two ** -50, 1), (-two ** -40, 3), (tenth, 1),
                  (Decimal('-.25'), 1), (point28, -2), (edge, -2), (-edge, -2)):
         yield bits(x) + ' ' + bits(y), expect((1 + x).ln() * y / ln2)
 
-    # The exact results 2^1 - 1 and 2^-1 - 1 report neither PE nor C1.
-    yield bits(Decimal(1)) + ' ' + bits(0), '3fff 8000000000000000 000'
-    yield bits(Decimal(-1)) + ' ' + bits(0), 'bffe 8000000000000000 000'
+    # Intel sets PE and clears C1 at both F2XM1 endpoints despite the exact values.
+    yield bits(Decimal(1)) + ' ' + bits(0), '3fff 8000000000000000 020'
+    yield bits(Decimal(-1)) + ' ' + bits(0), 'bffe 8000000000000000 020'
 
     # The smallest subnormal times 2^16383 is 2^-62. Scaling the log
     # before rounding preserves its significant bits in the normal result.
