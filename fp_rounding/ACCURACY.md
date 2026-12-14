@@ -15,7 +15,9 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
 
 * **Intel hardware** is the reference for this page, but even it isn't exact
   everywhere. `FYL2XP1` isn't always correctly rounded: one tested result is
-  0.53 ULP from the exact value. The trig instructions reduce arguments with Intel's
+  0.53 ULP from the exact value. On the [3,600-argument sample](#a-larger-trigonometry-sample),
+  10,545 of 10,800 trig results matched the rounded reference and the other
+  255 differed by one ULP. The trig instructions reduce arguments with Intel's
   66-bit pi, so for large arguments they match Intel's convention rather than
   the mathematical sine ([see below](#why-the-value-of-pi-matters)).
 * **Rosetta 2** matches Intel on every rounding case, flags and C1 included,
@@ -167,7 +169,8 @@ The 70 trig results come from 14 inputs, each producing a sine, cosine,
 tangent and both outputs of `FSINCOS`. The software path differed on the
 sine of `c00c c0e6b7318fc50481` in both `FSIN` and `FSINCOS`.
 Rosetta's four trig differences are the sine of 2⁶² (`403d 8000000000000000`) in
-`FSIN` and `FSINCOS`, and `FPTAN` of 2⁶² and of 2⁶³ − 1.
+`FSIN` and `FSINCOS`, and `FPTAN` of 2⁶² and of 2⁶³ − ½
+(`403d ffffffffffffffff`, the largest extended value below 2⁶³).
 
 The seven `F2XM1` and five `FYL2XP1` results show that "exact" depends on the
 reference. For `FYL2XP1` with x ≈ 0.28 and y = −2, the exact result lies 0.47 ULP
@@ -208,22 +211,31 @@ The 14 inputs above are a spot check. On December 14 a separate harness ran
 * 638 from 2¹⁰ to 2³²;
 * 1,001 from 2³² to just below 2⁶³.
 
-It compared each result with the exact result rounded to 64 bits, computed with
-500-digit arithmetic. Intel hardware hasn't run this sample yet: the harness and
-the steps to add a machine are in [trig/](trig/README.md). The first table
-counts results that equal the reference.
+The [harness](trig/README.md) compares each result with a reference computed
+using 500-digit arithmetic and rounded to a 64-bit significand. An independent
+MPFR calculation at 3,584 bits reproduced both reference files for all 3,600
+arguments. The first table counts exact matches to the 66-bit pi reference.
+The [full results](trig/RESULTS.md) list each build separately.
 
 | Implementation | Sine exact | Cosine exact | Tangent exact | Largest distance |
 |---|---:|---:|---:|---:|
-| x64os software x87 at `a7cdd38`, macOS | 3,553 | 3,538 | 3,543 | 1 ULP |
+| Intel Core Ultra 9 285H and native x87 emulators on Intel Linux | 3,552 | 3,538 | 3,455 | 1 ULP |
+| x64os and x32os, software x87 on Windows, macOS and Arm Linux | 3,553 | 3,538 | 3,543 | 1 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 3,490 | 3,517 | 3,320 | 1 ULP |
 | QEMU 10.2.1 on Arm Linux | 167 | 893 | 1 | wrong sign |
+
+The four native Intel runs (32-bit and 64-bit on Windows and Linux) and both
+Linux emulators on that machine produced identical results. Windows x64os and
+x32os matched the macOS and Arm Linux builds bit for bit. Comparing software
+directly with Intel, 79 sines, 64 cosines and 176 tangents differed by one ULP.
+All other results agreed. Even though the two paths have the same cosine
+count, they missed different inputs.
 
 The second table gives the median number of correct significand bits for
 sine and cosine together, by argument size. The count is 64 − log₂ of the error
 in ULPs of the reference, and errors of at most 1 ULP count as 64 bits.
 
-| Argument magnitude | x64os and Rosetta vs Intel's pi | QEMU vs Intel's pi | Intel's pi vs true pi |
+| Argument magnitude | Intel, x64os, x32os and Rosetta vs Intel's pi | QEMU vs Intel's pi | Intel hardware vs true pi |
 |---|---:|---:|---:|
 | below 1 | 64 | 55.6 | 64 |
 | 1 to 2¹⁰ | 64 | 50.2 | 64 |
@@ -236,9 +248,9 @@ about double precision (53 to 56 correct bits) on small arguments. Large argumen
 lose the operand's low 11 bits before reduction, and some results come back with
 the wrong sign.
 
-The last column measures the convention rather than any implementation. It
-compares the exact result with Intel's 66-bit pi against the true sine and
-cosine. Even a perfect implementation of Intel's convention drifts from the
+The last column compares measured Intel results with the true sine and cosine.
+Using the correctly rounded 66-bit pi reference in place of hardware gives
+the same medians to one decimal place. Even a perfect implementation of Intel's convention drifts from the
 mathematical functions as arguments grow. Near a multiple of pi the true sine
 is tiny and nearly all bits can differ: the worst case below 2¹⁰ kept 1.4 bits.
 

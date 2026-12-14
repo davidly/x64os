@@ -16,9 +16,10 @@ discusses the results, and [RESULTS.md](RESULTS.md) has the current tables.
 
 It works like the rounding probe in the parent folder and shares its host detection and result names.
 
-## Adding Intel hardware results
+## Reproducing the Intel results
 
-Intel hardware is the main missing column. On an Intel machine, from the repository root:
+The Intel Core Ultra 9 285H gave identical results on Windows and Linux (WSL) in both widths.
+To repeat the measurements, run these commands from the repository root.
 
 ```sh
 git pull
@@ -32,7 +33,12 @@ python3 fp_rounding/trig/run.py run x32os
 python3 fp_rounding/trig/compare.py --write
 ```
 
-Then commit the new results/*.txt files and RESULTS.md together, and push.
+The Linux machine lacked multilib headers. For the 32-bit native run we copied the freshly built static
+`fp_rounding/trig/build/trig32.elf` to `fp_rounding/trig/build/trig_native32` before running `native32`.
+This runs the same i686 binary directly on the CPU and under x32os. It requires 32-bit kernel support.
+
+When collecting results on multiple hosts, combine the new results/*.txt files before the final
+`compare.py --write`. Then commit the captures and RESULTS.md together, and push.
 
 What to look for:
 - **native64 and native32** are the hardware answer. If they don't equal ref-pi66.txt in every case, the table shows
