@@ -62260,8 +62260,8 @@ filelen: 0
 filelen: 31
 tfo completed with great success
 c_tests/x32bin0/tld
-sprintf double 3.14159265358979000737
-long double from printf: 3.14159265358979000737
+sprintf double 3.14159265358979323851
+long double from printf: 3.14159265358979323851
 sqrt of pi: 1.772454
 pi in radians: 0.523599
 sin of 30 degress is 0.500000
@@ -64619,6 +64619,2746 @@ maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
 after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
 intrinsics: 0 errors, checksum cf6b28ef
 tsse2 completed with great success
+c_tests/x32bin0/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32clangbin0/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32bin1/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32clangbin1/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32bin2/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32clangbin2/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32bin3/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32clangbin3/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32binfast/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
+c_tests/x32clangbinfast/tx87ops
+fld1 nearest               3fff 8000000000000000
+fldl2t nearest             4000 d49a784bcd1b8afe
+fldl2e nearest             3fff b8aa3b295c17f0bc
+fldpi nearest              4000 c90fdaa22168c235
+fldlg2 nearest             3ffd 9a209a84fbcff799
+fldln2 nearest             3ffe b17217f7d1cf79ac
+fldz nearest               0000 0000000000000000
+fld1 down                  3fff 8000000000000000
+fldl2t down                4000 d49a784bcd1b8afe
+fldl2e down                3fff b8aa3b295c17f0bb
+fldpi down                 4000 c90fdaa22168c234
+fldlg2 down                3ffd 9a209a84fbcff798
+fldln2 down                3ffe b17217f7d1cf79ab
+fldz down                  0000 0000000000000000
+fld1 up                    3fff 8000000000000000
+fldl2t up                  4000 d49a784bcd1b8aff
+fldl2e up                  3fff b8aa3b295c17f0bc
+fldpi up                   4000 c90fdaa22168c235
+fldlg2 up                  3ffd 9a209a84fbcff799
+fldln2 up                  3ffe b17217f7d1cf79ac
+fldz up                    0000 0000000000000000
+fld1 truncate              3fff 8000000000000000
+fldl2t truncate            4000 d49a784bcd1b8afe
+fldl2e truncate            3fff b8aa3b295c17f0bb
+fldpi truncate             4000 c90fdaa22168c234
+fldlg2 truncate            3ffd 9a209a84fbcff798
+fldln2 truncate            3ffe b17217f7d1cf79ab
+fldz truncate              0000 0000000000000000
+fprem 10, 3                3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem -10, 3               bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem 7, 3                 3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 8, 3                 4000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem 6, 4                 4000 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem 3, 4                 4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 2, 4                 4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 1, 4                 3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem 5.5, 1.25            3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem 1e30, 3              403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem loop 1e30, 3         0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem loop 1e4000, 7       4001 c000000000000000
+                           steps 277
+                           c3c2c1c0 1001  exceptions 00
+fprem loop 1e4000, pi      3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem denormal, tiny       0000 7fffffffffffffff
+                           c3c2c1c0 0000  exceptions 02
+fprem tiny, denormal       0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem 3, denormal          3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem 7, inf               4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem -0, 3                8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem inf, 3               ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem 3, 0                 ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem qnan, 3              7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem 3, snan              7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fprem1 10, 3               3fff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 -10, 3              bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 7, 3                3fff 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 8, 3                bfff 8000000000000000
+                           c3c2c1c0 1010  exceptions 00
+fprem1 6, 4                c000 8000000000000000
+                           c3c2c1c0 1000  exceptions 00
+fprem1 3, 4                bfff 8000000000000000
+                           c3c2c1c0 0010  exceptions 00
+fprem1 2, 4                4000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 1, 4                3fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 5.5, 1.25           3ffe 8000000000000000
+                           c3c2c1c0 0001  exceptions 00
+fprem1 1e30, 3             403d 8ce9dbe000000000
+                           c3c2c1c0 0100  exceptions 00
+fprem1 loop 1e30, 3        0000 0000000000000000
+                           steps 2
+                           c3c2c1c0 0000  exceptions 00
+fprem1 loop 1e4000, 7      bfff 8000000000000000
+                           steps 277
+                           c3c2c1c0 1011  exceptions 00
+fprem1 loop 1e4000, pi     3ffe c5a73a0c784638c0
+                           steps 252
+                           c3c2c1c0 0000  exceptions 00
+fprem1 denormal, tiny      8000 0000000000000001
+                           c3c2c1c0 0010  exceptions 02
+fprem1 tiny, denormal      0000 000000000000262d
+                           c3c2c1c0 1011  exceptions 02
+fprem1 3, denormal         3fd0 cae6000000000000
+                           c3c2c1c0 0100  exceptions 02
+fprem1 7, inf              4001 e000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 -0, 3               8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fprem1 inf, 3              ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 3, 0                ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fprem1 qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fprem1 3, snan             7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fxam 3                     c3c2c1c0 0100  exceptions 00
+fxam -3                    c3c2c1c0 0110  exceptions 00
+fxam +0                    c3c2c1c0 1000  exceptions 00
+fxam -0                    c3c2c1c0 1010  exceptions 00
+fxam denormal              c3c2c1c0 1100  exceptions 00
+fxam -denormal             c3c2c1c0 1110  exceptions 00
+fxam +inf                  c3c2c1c0 0101  exceptions 00
+fxam -inf                  c3c2c1c0 0111  exceptions 00
+fxam qnan                  c3c2c1c0 0001  exceptions 00
+fxam snan                  c3c2c1c0 0001  exceptions 00
+fxam empty                 c3c2c1c0 1001  exceptions 00
+fxam freed                 c3c2c1c0 1001  exceptions 00
+fxtract 8 sig              3fff 8000000000000000
+fxtract 8 exp              4000 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract -0.375 sig         bfff c000000000000000
+fxtract -0.375 exp         c000 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract denormal sig       3fff 91a2800000000000
+fxtract denormal exp       c00d 805a000000000000
+                           c3c2c1c0 0000  exceptions 02
+fxtract +0 sig             0000 0000000000000000
+fxtract +0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -0 sig             8000 0000000000000000
+fxtract -0 exp             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 04
+fxtract -inf sig           ffff 8000000000000000
+fxtract -inf exp           7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fxtract qnan sig           7fff c000000000001234
+fxtract qnan exp           7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fxtract snan sig           7fff c000000000005678
+fxtract snan exp           7fff c000000000005678
+                           c3c2c1c0 0000  exceptions 01
+fscale 1.5, 3.7            4002 c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 1.5, -3.7           3ffc c000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, +inf             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, -inf             0000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 0, +inf             ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -0, -inf            8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale inf, -inf           ffff c000000000000000
+                           c3c2c1c0 0000  exceptions 01
+fscale -inf, 3             ffff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale 3, 1e10             7fff 8000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale -3, -1e10           8000 0000000000000000
+                           c3c2c1c0 0000  exceptions 00
+fscale qnan, 3             7fff c000000000001234
+                           c3c2c1c0 0000  exceptions 00
+fsin 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos 2^63                  403e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos 2^63               403e 8000000000000000
+                           c2 1 depth 1
+fptan 2^63                 403e 8000000000000000
+                           c2 1 depth 1
+fsin -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fcos -2^63                 c03e 8000000000000000
+                           c3c2c1c0 0100  exceptions 00
+fsincos -2^63              c03e 8000000000000000
+                           c2 1 depth 1
+fptan -2^63                c03e 8000000000000000
+                           c2 1 depth 1
+fsin, fsincos below 2^63   c2 0 0 depth 2
+fptan, fcos 1              c2 0 0
+f2xm1 2^-33                ok
+f2xm1 -2^-60               ok
+f2xm1 0.1                  ok
+f2xm1 -0.5                 ok
+f2xm1 0.75                 ok
+f2xm1 1                    ok
+f2xm1 -1                   ok
+fyl2xp1 2^-50, 1           ok
+fyl2xp1 -2^-40, 3          ok
+fyl2xp1 0.1, 1             ok
+fyl2xp1 -0.25, 1           ok
+fyl2xp1 0.28, -2           ok
+f2xm1 -0                   8000 0000000000000000
+fyl2xp1 -0, 3              8000 0000000000000000
+fnstenv                    cw 037f sw 1000 tw 398f top 2 cw after 037f
+fnstenv unmasked           cw 0b60 cw after 0b7f
+fldenv st(0) empty fxam    c3c2c1c0 1001  exceptions 00
+fldenv                     cw 077f top 6
+fldenv st(1)               3fff 8000000000000000
+fnstenv 16-bit             cw 037f sw 3000 tw 1fff byte 14 aa
+fldenv 16-bit              cw 0f7f top 6
+fnsave                     cw 077f top 5 tw 07ff
+fnsave st(0)               0000 0000000000000000
+fnsave st(1)               4000 c90fdaa22168c235
+fnsave st(2)               3fff 8000000000000000
+after fnsave               cw 037f sw 0000 tw ffff
+frstor st(0)               0000 0000000000000000
+frstor st(1)               4000 8000000000000000
+frstor st(2)               3fff 8000000000000000
+frstor                     cw 077f
+fnsave 16-bit              cw 037f top 6 tw 0fff byte 94 aa
+fnsave 16-bit st(0)        3fff b8aa3b295c17f0bc
+fnsave 16-bit st(1)        3fff 8000000000000000
+frstor 16-bit st(0)        3fff b8aa3b295c17f0bc
+frstor 16-bit st(1)        3fff 8000000000000000
+fxsave                     fcw 037f fsw 2800 ftw a0 mxcsr 1f80
+fxsave st(0)               0000 0000000000000000
+fxsave st(1)               4000 c90fdaa22168c235
+fxsave st(2)               3fff 8000000000000000
+fxsave xmm1               efcdab8967452301fedcba9876543210
+fxsave area 464            untouched
+fxrstor st(0)              4001 e000000000000000
+fxrstor st(2)              3fff 8000000000000000
+fxrstor st(1) fxam         c3c2c1c0 1001  exceptions 00
+fxrstor                    fcw 077f mxcsr rc 1
+fxrstor xmm1              afaeadacabaaa9a8a7a6a5a4a3a2a1a0
+ffree st(1)                tw cfff top 6
+fxch empty to st(0) fxam   c3c2c1c0 0001  exceptions 00
+ffreep st(0)               3fff 8000000000000000
+                           top 7
+fstp1 st(1)                4000 c90fdaa22168c235
+                           top 7
+fstp8 st(1)                3fff b8aa3b295c17f0bc
+fstp9 st(1)                3ffe b17217f7d1cf79ac
+fxch4 st(0)                3fff 8000000000000000
+fxch4 st(1)                4000 c90fdaa22168c235
+fxch7 st(0)                3fff 8000000000000000
+fxch7 st(1)                0000 0000000000000000
+fcom2 1, pi                c3c2c1c0 0001  exceptions 00
+                           top 6
+fcomp3 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp5 1, pi               c3c2c1c0 0001  exceptions 00
+                           top 7
+fcomp3 pi, pi              c3c2c1c0 1000  exceptions 00
+fcomp5 pi, 1               c3c2c1c0 0000  exceptions 00
+feni fdisi fsetpm          cw 037f 037f sw 3800
+                           3fff 8000000000000000
+123456789012345678         00123456789012345678  exceptions 00
+-2.5 nearest               80000000000000000002  exceptions 20
+-2.5 up                    80000000000000000002  exceptions 20
+-0                         80000000000000000000  exceptions 00
+1e18                       ffffc000000000000000  exceptions 01
+qnan                       ffffc000000000000000  exceptions 01
+tx87ops completed with great success
 c_tests/e_x32
 271828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813232862794349076323382988075319
 done

@@ -414,6 +414,19 @@ FLDT/FSQRT/FSTPT instructions against checked-in MPFR vectors in the normal x32
 and x64 test matrices. Regenerate those vectors by building
 `tests/generate_x87_sqrt_vectors.cxx` with `-DX87_SQRT_MPFR -lmpfr -lgmp`.
 
+`c_tests/tx87ops.c` covers x87 instructions that compilers rarely generate: FPREM and
+FPREM1 (exact remainders, quotient bits, partial results), FXAM, FXTRACT, FSCALE, the
+load-constant instructions in each rounding mode, F2XM1 and FYL2XP1 accuracy,
+out-of-range FSIN/FCOS/FSINCOS/FPTAN, the tag word, FNSTENV/FLDENV and FNSAVE/FRSTOR
+in their 32-bit and 16-bit (66 prefix) forms, FXSAVE/FXRSTOR, FFREE/FFREEP, FBSTP,
+and the undocumented register aliases. The emulator follows the Intel manual where
+references differ. QEMU leaves FPREM1 quotient bits clear, computes FSIN and related
+instructions for arguments of 2^63 and above, doesn't mask exceptions after FNSTENV,
+and ignores stack underflow in FXCH. Rosetta 2 also doesn't mask after FNSTENV,
+ignores the 66 prefix on FNSTENV/FNSAVE, and faults on FFREEP, FSETPM, and the
+aliases, so the test skips them on macOS. Built with `clang -arch x86_64`, the test
+otherwise matches Rosetta.
+
 The Linux compiler-sensitive `ttypes` and fast-math `td` references use fresh
 builds with GCC 14.3.0 and Ubuntu Clang 21.1.8. Every updated static binary must
 produce identical full output in QEMU and the emulator before its reference is

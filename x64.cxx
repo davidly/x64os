@@ -102,9 +102,9 @@ static const char * xmm_names[16] = { "xmm0", "xmm1", "xmm2", "xmm3", "xmm4", "x
 static const char * math_names[8] = { "add", "or", "addc", "sbb", "and", "sub", "xor", "cmp" };
 static const char * condition_names[16] = { "o", "no", "b", "ae", "e", "ne", "be", "a", "s", "ns", "p", "np", "l", "ge", "le", "g" };
 static const char * shift_names[ 8 ] = { "rol", "ror", "rcl", "rcr", "sal", "shr", "!invalid!", "sar" };
-static const char * float_d9_e8[ 7 ] = { "fld1", "fldl2t", "fldl2e", "fldpi", "fldgl2", "fldln2", "fldz" };
+static const char * float_d9_e8[ 7 ] = { "fld1", "fldl2t", "fldl2e", "fldpi", "fldlg2", "fldln2", "fldz" };
 static const double float_d9_e8_constants[ 7 ] = { 1.0, 3.3219280949, 1.44269504088, 3.14159265358979, 0.301029995664, 0.6931471805599453, 0.0 };
-static const char * float_d9_f0[ 8 ] = { "f2xm1 st", "fyl2x st1, st", "fptan st", "fpatan st1, st", "extract st", "fprem1 st st1", "fdecstp", "fincstp" };
+static const char * float_d9_f0[ 8 ] = { "f2xm1 st", "fyl2x st1, st", "fptan st", "fpatan st1, st", "fxtract st", "fprem1 st, st1", "fdecstp", "fincstp" };
 static const char * float_d9_f8[ 8 ] = { "fprem st, st1", "fyl2xp1 st1, st", "fsqrt st", "fsincos st", "frndint st", "fscale st, st1", "fsin st", "fcos st" };
 
 template <typename T> inline void do_swap( T & a, T & b ) { T tmp = a; a = b; b = tmp; }
@@ -1154,7 +1154,7 @@ void x64::trace_state()
                     tracer.Trace( "shrd %s, %s, cl\n", rm_string( op_width() ), register_name( _reg, op_width() ) );
                     break;
                 }
-                case 0xae: // stmxcsr / ldmxcsr
+                case 0xae: // fxsave / fxrstor / ldmxcsr / stmxcsr / fences / clflush
                 {
                     uint8_t imm = get_rip8();
                     if ( 0xe8 == imm )
@@ -1167,7 +1167,9 @@ void x64::trace_state()
                     {
                         rip--;
                         decode_rm();
-                        if ( 2 == _reg )
+                        if ( _reg <= 1 && _mod < 3 )
+                            tracer.Trace( "%s%s %s\n", ( 0 == _reg ) ? "fxsave" : "fxrstor", _rex.W ? "64" : "", rm_string( 8 ) );
+                        else if ( 2 == _reg )
                             tracer.Trace( "ldmxcsr %s\n", rm_string( 8 ) );
                         else if ( 3 == _reg )
                             tracer.Trace( "stmxcsr %s\n", rm_string( 8 ) );
@@ -2388,12 +2390,14 @@ void x64::trace_state()
                 tracer.Trace( "fxch st(%u)\n", ( op1 & 7 ) % _countof( fregs ) );
             else if ( 0xd0 == op1 )
                 tracer.Trace( "fnop\n" );
+            else if ( op1 >= 0xd8 && op1 <= 0xdf )
+                tracer.Trace( "fstp1 st(%u)\n", op1 & 7 );
             else if ( 0xe0 == op1 )
                 tracer.Trace( "fchs\n" );
             else if ( 0xe1 == op1 )
                 tracer.Trace( "fabs\n" );
             else if ( 0xe4 == op1 )
-                tracer.Trace( "test\n" );
+                tracer.Trace( "ftst\n" );
             else if ( 0xe5 == op1 )
                 tracer.Trace( "fxam\n" );
             else if ( op1 >= 0xe8 && op1 <= 0xee )
@@ -2402,6 +2406,8 @@ void x64::trace_state()
                 tracer.Trace( "%s\n", float_d9_f0[ op1 & 7 ] );
             else if ( op1 >= 0xf8 && op1 <= 0xff )
                 tracer.Trace( "%s\n", float_d9_f8[ op1 & 7 ] );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else
             {
                 rip--;
@@ -2413,7 +2419,7 @@ void x64::trace_state()
                 else if ( 3 == _reg ) // fstp m32fp copy st to m32fp and pop register stack
                     tracer.Trace( "fstp %s  # m32fp\n", rm_string( 4 ) );
                 else if ( 4 == _reg ) // fldenv   load x87 fpu environment from a memory location
-                    tracer.Trace( "fnldenv %s\n", rm_string( 8 ) );
+                    tracer.Trace( "fldenv %s\n", rm_string( 8 ) );
                 else if ( 5 == _reg ) // fldcw  load fpu control word from m2byte
                     tracer.Trace( "fldcw %s  # current %#04x, new %#04x\n", rm_string( 2 ), x87_fpu_control_word, get_rm16() );
                 else if ( 6 == _reg ) // fnstenv m14/28byte  stores fpu status info in mrmory
@@ -2438,6 +2444,8 @@ void x64::trace_state()
                 tracer.Trace( "fcmovu st(0), st(%u)\n", op1 & 7 );
             else if ( 0xe9 == op1 ) // fucompp. compare st(0) with st(1) and pop register stack twice
                 tracer.Trace( "fucompp\n" );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else
             {
                 rip--;
@@ -2480,22 +2488,28 @@ void x64::trace_state()
                 tracer.Trace( "fucomi st(0), st(%u)\n", op1 & 7 );
             else if ( 0xe2 == op1 ) // fnclex
                 tracer.Trace( "fnclex\n" );
-            else if ( 0xe3 == op1 ) // finit
-                tracer.Trace( "finit\n" );
+            else if ( 0xe3 == op1 ) // fninit
+                tracer.Trace( "fninit\n" );
+            else if ( 0xe0 == op1 )
+                tracer.Trace( "feni  # ignored\n" );
+            else if ( 0xe1 == op1 )
+                tracer.Trace( "fdisi  # ignored\n" );
+            else if ( 0xe4 == op1 )
+                tracer.Trace( "fsetpm  # ignored\n" );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else
             {
                 rip--;
                 decode_rm();
                 if ( 0 == _reg ) // fild m32int
-                    tracer.Trace( "fild %d\n", get_rip32() );
+                    tracer.Trace( "fild %s  # m32int\n", rm_string( 4 ) );
                 else if ( 1 == _reg ) // fisttp m32int   store st(0) in m32int with truncation
-                    tracer.Trace( "fisstp %s  # m32int\n", rm_string( 4 ) );
-                else if ( 2 == _reg ) // fstp m32int   store st(0) in m32int
+                    tracer.Trace( "fisttp %s  # m32int\n", rm_string( 4 ) );
+                else if ( 2 == _reg ) // fist m32int   store st(0) in m32int
                     tracer.Trace( "fist %s  # m32int\n", rm_string( 4 ) );
                 else if ( 3 == _reg ) // fistp m32int
                     tracer.Trace( "fistp %s  # m32int\n", rm_string( 4 ) );
-                else if ( 4 == _reg ) // nop, clear exceptions, init fp unit
-                    tracer.Trace( "f nop of some sort\n" );
                 else if ( 5 == _reg ) // fld m80fp push m80fp onto the fpu register stack
                     tracer.Trace( "fld %s  # push m80fp\n", rm_string( 8 ) );
                 else if ( 7 == _reg ) // fstp m80fp   copy top of stack to m80fp and pop it
@@ -2516,6 +2530,10 @@ void x64::trace_state()
                 tracer.Trace( "fadd st(%u), st(0)\n", op1 & 7 );
             else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fmul st(i), st(0)
                 tracer.Trace( "fmul st(%u), st(0)\n", op1 & 7 );
+            else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fcom2 st(i)
+                tracer.Trace( "fcom2 st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fcomp3 st(i)
+                tracer.Trace( "fcomp3 st(%u)\n", op1 & 7 );
             else if ( op1 >= 0xf0 && op1 <= 0xf7 ) // fdivr st(i), st(0)
                 tracer.Trace( "fdivr st(%u), st(0)\n", op1 & 7 );
             else if ( op1 >= 0xf8 && op1 <= 0xff ) // fdiv st(i), st(0)
@@ -2550,6 +2568,8 @@ void x64::trace_state()
             uint8_t op1 = get_rip8();
             if ( op1 >= 0xc0 && op1 <= 0xc7 ) // ffree st(i)
                 tracer.Trace( "ffree st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fxch4 st(i)
+                tracer.Trace( "fxch4 st(%u)\n", op1 & 7 );
             else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fst st(i)
                 tracer.Trace( "fst st(%u), st(0)\n", op1 & 7 );
             else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fstp st(i)
@@ -2558,6 +2578,8 @@ void x64::trace_state()
                 tracer.Trace( "fucom st(%u)\n", op1 & 7 );
             else if ( op1 >= 0xe8 && op1 <= 0xef ) // fucomp st(i).  compare st(0) with st(i) and pop
                 tracer.Trace( "fucomp st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else
             {
                 rip--;
@@ -2565,17 +2587,17 @@ void x64::trace_state()
                 if ( 0 == _reg ) // fld m64fp. convert then push double on the fp stack
                     tracer.Trace( "fld %s\n", rm_string( 8 ) );
                 else if ( 1 == _reg ) // fisttp m64int   store st(0) in m64int with truncation
-                    tracer.Trace( "fisstp %s  # m64int\n", rm_string( 4 ) );
+                    tracer.Trace( "fisttp %s  # m64int\n", rm_string( 8 ) );
                 else if ( 2 == _reg ) // fst m64fp   copy st(0) to m64fp
                     tracer.Trace( "fst %s\n", rm_string( 8 ) );
                 else if ( 3 == _reg ) // fstp m64fp  copy st(0) to m64fp and pop register stack
                     tracer.Trace( "fstp %s\n", rm_string( 8 ) );
-                else if ( 4 == _reg ) // frstor m108byte  restore fpu state
+                else if ( 4 == _reg ) // frstor m94/108byte  restore fpu state
                     tracer.Trace( "frstor %s\n", rm_string( 8 ) );
-                else if ( 6 == _reg ) // fsave m108byte  save fpu state then reinitialize
-                    tracer.Trace( "fsave %s\n", rm_string( 8 ) );
-                else if ( 7 == _reg ) // fstsw m2byte
-                    tracer.Trace( "fstsw %s\n", rm_string( 8 ) );
+                else if ( 6 == _reg ) // fnsave m94/108byte  save fpu state then reinitialize
+                    tracer.Trace( "fnsave %s\n", rm_string( 8 ) );
+                else if ( 7 == _reg ) // fnstsw m2byte
+                    tracer.Trace( "fnstsw %s\n", rm_string( 2 ) );
                 else
                     unhandled();
             }
@@ -2598,6 +2620,10 @@ void x64::trace_state()
                 tracer.Trace( "fdivp st(%u), st(0)\n", ( op1 & 7 ) % _countof( fregs ) );
             else if ( 0xd9 == op1 ) // fcompp  compare st(0) with st(1) and pop register stack twice
                 tracer.Trace( "fcompp\n" );
+            else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fcomp5 st(i)
+                tracer.Trace( "fcomp5 st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else
             {
                 rip--;
@@ -2632,12 +2658,22 @@ void x64::trace_state()
                 tracer.Trace( "fcomip st(0), st(%u)\n", op1 & 7 );
             else if ( 0xe0 == op1 )
                 tracer.Trace( "fnstsw ax\n" );
+            else if ( op1 >= 0xc0 && op1 <= 0xc7 )
+                tracer.Trace( "ffreep st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xc8 && op1 <= 0xcf )
+                tracer.Trace( "fxch7 st(%u)\n", op1 & 7 );
+            else if ( op1 >= 0xd0 && op1 <= 0xdf )
+                tracer.Trace( "fstp%c st(%u)\n", ( op1 >= 0xd8 ) ? '9' : '8', op1 & 7 );
+            else if ( op1 >= 0xc0 )
+                unhandled();
             else if ( 0 == _prefix.sse2_repeat )
             {
                 rip--;
                 decode_rm();
                 if ( 0 == _reg ) // fild m16int
                     tracer.Trace( "fild %s  # m16int\n", rm_string( 2 ) );
+                else if ( 1 == _reg ) // fisttp m16int
+                    tracer.Trace( "fisttp %s  # m16int\n", rm_string( 2 ) );
                 else if ( 2 == _reg ) // fist m16int   store st(0) in m16int
                     tracer.Trace( "fist %s  # m16int\n", rm_string( 2 ) );
                 else if ( 3 == _reg ) // fistp m16int   store st(0) in m16int and pop register stack
@@ -3011,6 +3047,7 @@ void x64::push_fp( float80_t f80 )
         fp_sp--;
 
     fregs[ fp_sp ] = f80;
+    fp_tag_empty &= (uint8_t) ~( 1 << fp_sp );
     trace_fregs();
 } //push_fp
 
@@ -3024,6 +3061,7 @@ void x64::push_fp( double val )
 float80_t x64::pop_fp()
 {
     uint8_t location = fp_sp;
+    fp_tag_empty |= (uint8_t) ( 1 << location );
     fp_sp = ( fp_sp + 1 ) % _countof( fregs );
     trace_fregs();
     return fregs[ location ];
@@ -3036,9 +3074,20 @@ float80_t x64::peek_fp( uint8_t offset )
 
 void x64::poke_fp( uint8_t offset, float80_t f80 )
 {
-    fregs[ ( offset + fp_sp ) % _countof( fregs ) ] = f80;
+    uint8_t location = ( offset + fp_sp ) % _countof( fregs );
+    fregs[ location ] = f80;
+    fp_tag_empty &= (uint8_t) ~( 1 << location ); // storing to a register makes it valid
     trace_fregs();
 } //poke_fp
+
+void x64::x87_set_empty( uint8_t offset, bool empty )
+{
+    uint8_t mask = (uint8_t) ( 1 << ( ( offset + fp_sp ) % _countof( fregs ) ) );
+    if ( empty )
+        fp_tag_empty |= mask;
+    else
+        fp_tag_empty &= (uint8_t) ~mask;
+} //x87_set_empty
 
 template <typename T> T absolute_difference( T a, T b )
 {
@@ -4262,7 +4311,10 @@ void x64::x87_set_flags( uint16_t sw )
     x87_fpu_status_word = (uint16_t) ( ( x87_fpu_status_word & ~0x200 ) | ( sw & 0x23f ) );
 } //x87_set_flags
 
-static inline uint16_t f80_sign_exponent( float80_t x ) { uint16_t se; memcpy( &se, x.get_bytes() + 8, 2 ); return se; }
+static inline uint16_t f80_sign_exponent( float80_t x ) // the bytes are little-endian on every host
+{
+    return (uint16_t) ( x.get_bytes()[ 8 ] | ( x.get_bytes()[ 9 ] << 8 ) );
+} //f80_sign_exponent
 
 static inline bool f80_is_nan_bits( float80_t x )
 {
@@ -4356,6 +4408,622 @@ static inline bool f80_is_denormal_bits( float80_t x )
         x87_set_flags( ext80::get_status() );
         return ext80_to_float80_t( r );
     } //x87_binop
+
+#endif
+
+// x87 state and the instructions that work on the bits of registers. Working on bits keeps results exact and the
+// same on every host, whether or not it has an x87.
+
+static float80_t f80_pack( bool sign, uint16_t biased_exponent, uint64_t significand )
+{
+    float80_t r = f80_from_d( 0.0 );
+    uint8_t * p = r.get_bytes();
+    for ( int i = 0; i < 8; i++ )
+        p[ i ] = (uint8_t) ( significand >> ( 8 * i ) );
+    uint16_t se = (uint16_t) ( ( biased_exponent & 0x7fff ) | ( sign ? 0x8000 : 0 ) );
+    p[ 8 ] = (uint8_t) se;
+    p[ 9 ] = (uint8_t) ( se >> 8 );
+    return r;
+} //f80_pack
+
+static inline float80_t f80_indefinite() { return f80_pack( true, 0x7fff, 0xc000000000000000 ); }
+
+// fld1, fldl2t, fldl2e, fldpi, fldlg2, fldln2, and fldz. Rounding the infinitely precise constants to 64 bits gives
+// these significands for round to nearest. The rounding control picks the one below or above where they differ.
+
+float80_t x64::x87_constant( uint8_t which )
+{
+    static const uint16_t exponents[ 7 ] = { 0x3fff, 0x4000, 0x3fff, 0x4000, 0x3ffd, 0x3ffe, 0 };
+    static const uint64_t significands[ 7 ] = { 0x8000000000000000, 0xd49a784bcd1b8afe, 0xb8aa3b295c17f0bc, 0xc90fdaa22168c235,
+                                                0x9a209a84fbcff799, 0xb17217f7d1cf79ac, 0 };
+    uint64_t sig = significands[ which ];
+    uint8_t rc = get_x87_rounding_mode();
+    if ( 1 == which && ROUNDING_MODE_CEILING == rc ) // log2(10) rounds down to nearest
+        sig++;
+    else if ( which >= 2 && which <= 5 && ( ROUNDING_MODE_FLOOR == rc || ROUNDING_MODE_TRUNCATE == rc ) ) // these round up to nearest
+        sig--;
+    return f80_pack( false, exponents[ which ], sig );
+} //x87_constant
+
+static uint16_t f80_tag( float80_t x ) // 0 valid, 1 zero, 2 special. 3 (empty) comes from fp_tag_empty
+{
+    uint16_t e = f80_sign_exponent( x ) & 0x7fff;
+    uint64_t s = f80_significand( x );
+    if ( 0 == e )
+        return ( 0 == s ) ? 1 : 2; // zero, or a denormal
+    if ( 0x7fff == e || 0 == ( s >> 63 ) )
+        return 2; // infinity, NaN, or an unsupported encoding
+    return 0;
+} //f80_tag
+
+uint16_t x64::x87_tag_word() // indexed by physical register, not by stack position
+{
+    uint16_t tw = 0;
+    for ( uint32_t i = 0; i < _countof( fregs ); i++ )
+    {
+        uint16_t tag = ( fp_tag_empty & ( 1 << i ) ) ? 3 : f80_tag( fregs[ i ] );
+        tw |= (uint16_t) ( tag << ( 2 * i ) );
+    }
+    return tw;
+} //x87_tag_word
+
+void x64::x87_set_tag_word( uint16_t tw ) // only empty matters. the other tags follow from the values
+{
+    fp_tag_empty = 0;
+    for ( uint32_t i = 0; i < _countof( fregs ); i++ )
+        if ( 3 == ( ( tw >> ( 2 * i ) ) & 3 ) )
+            fp_tag_empty |= (uint8_t) ( 1 << i );
+} //x87_set_tag_word
+
+void x64::x87_init() // fninit
+{
+    x87_fpu_control_word = 0x37f;
+    set_x87_control_word( x87_fpu_control_word );
+    x87_fpu_status_word = 0;
+    fp_sp = 0;
+    fp_tag_empty = 0xff;
+} //x87_init
+
+// fnstenv, fldenv, fnsave and frstor. With a 66 prefix the environment is 14 bytes of 16-bit fields. Otherwise it's
+// 28 bytes, with each field in a 4-byte slot. The instruction and data pointers and the last opcode aren't tracked,
+// so they're stored as 0. Returns the size of the environment, which is where fnsave puts st(0) through st(7).
+
+uint32_t x64::x87_store_env( uint64_t ea )
+{
+    update_x87_status_top();
+    if ( 0x66 == _prefix.size )
+    {
+        setui16( ea + 0, x87_fpu_control_word );
+        setui16( ea + 2, x87_fpu_status_word );
+        setui16( ea + 4, x87_tag_word() );
+        for ( uint32_t o = 6; o < 14; o += 2 )
+            setui16( ea + o, 0 );
+        return 14;
+    }
+
+    // the upper halves of the first three slots are reserved. Intel CPUs store them as 1s
+    setui32( ea + 0, 0xffff0000 | x87_fpu_control_word );
+    setui32( ea + 4, 0xffff0000 | x87_fpu_status_word );
+    setui32( ea + 8, 0xffff0000 | x87_tag_word() );
+    for ( uint32_t o = 12; o < 28; o += 4 )
+        setui32( ea + o, 0 );
+    return 28;
+} //x87_store_env
+
+uint32_t x64::x87_load_env( uint64_t ea )
+{
+    uint16_t cw, sw, tw;
+    uint32_t len;
+    if ( 0x66 == _prefix.size )
+    {
+        cw = getui16( ea + 0 );
+        sw = getui16( ea + 2 );
+        tw = getui16( ea + 4 );
+        len = 14;
+    }
+    else
+    {
+        cw = (uint16_t) getui32( ea + 0 );
+        sw = (uint16_t) getui32( ea + 4 );
+        tw = (uint16_t) getui32( ea + 8 );
+        len = 28;
+    }
+
+    x87_fpu_control_word = cw;
+    set_x87_control_word( cw );
+    x87_fpu_status_word = sw;
+    fp_sp = ( sw >> 11 ) & 7;
+    x87_set_tag_word( tw );
+    return len;
+} //x87_load_env
+
+void x64::x87_fsave( uint64_t ea ) // registers are stored in stack order: st(0) first
+{
+    uint32_t len = x87_store_env( ea );
+    for ( uint8_t i = 0; i < _countof( fregs ); i++ )
+        memcpy( getmem( ea + len + i * 10 ), peek_fp( i ).get_bytes(), 10 );
+    x87_init();
+} //x87_fsave
+
+void x64::x87_frstor( uint64_t ea )
+{
+    uint32_t len = x87_load_env( ea );
+    for ( uint8_t i = 0; i < _countof( fregs ); i++ )
+        memcpy( fregs[ ( i + fp_sp ) % _countof( fregs ) ].get_bytes(), getmem( ea + len + i * 10 ), 10 );
+    trace_fregs();
+} //x87_frstor
+
+// fxsave and fxrstor: 512 bytes. The tag byte has a bit set for each physical register that isn't empty. st(0)
+// through st(7) are 16 bytes apart in stack order, then the xmm registers: 8 in 32-bit mode, 16 in 64-bit mode.
+
+void x64::x87_fxsave( uint64_t ea )
+{
+    update_x87_status_top();
+    setui16( ea + 0, x87_fpu_control_word );
+    setui16( ea + 2, x87_fpu_status_word );
+    setui8( ea + 4, (uint8_t) ~fp_tag_empty );
+    setui8( ea + 5, 0 );
+    setui16( ea + 6, 0 );  // last opcode
+    setui64( ea + 8, 0 );  // instruction pointer
+    setui64( ea + 16, 0 ); // data pointer
+    setui32( ea + 24, mxcsr );
+    setui32( ea + 28, 0xffff ); // mxcsr_mask: the bits ldmxcsr can set, including DAZ
+
+    for ( uint8_t i = 0; i < _countof( fregs ); i++ )
+    {
+        uint8_t * p = getmem( ea + 32 + i * 16 );
+        memcpy( p, peek_fp( i ).get_bytes(), 10 );
+        memset( p + 10, 0, 6 );
+    }
+
+    uint32_t count = mode32 ? 8 : 16;
+    for ( uint32_t i = 0; i < count; i++ )
+        memcpy( getmem( ea + 160 + i * 16 ), &xregs[ i ], 16 );
+} //x87_fxsave
+
+void x64::x87_fxrstor( uint64_t ea )
+{
+    x87_fpu_control_word = getui16( ea + 0 );
+    set_x87_control_word( x87_fpu_control_word );
+    x87_fpu_status_word = getui16( ea + 2 );
+    fp_sp = ( x87_fpu_status_word >> 11 ) & 7;
+    fp_tag_empty = (uint8_t) ~getui8( ea + 4 );
+    mxcsr = getui32( ea + 24 );
+
+    for ( uint8_t i = 0; i < _countof( fregs ); i++ )
+        memcpy( fregs[ ( i + fp_sp ) % _countof( fregs ) ].get_bytes(), getmem( ea + 32 + i * 16 ), 10 );
+
+    uint32_t count = mode32 ? 8 : 16;
+    for ( uint32_t i = 0; i < count; i++ )
+        memcpy( &xregs[ i ], getmem( ea + 160 + i * 16 ), 16 );
+    trace_fregs();
+} //x87_fxrstor
+
+void x64::x87_fxch( uint8_t offset ) // swap st(0) and st(i)
+{
+    float80_t tmp = peek_fp( 0 );
+    float80_t other = peek_fp( offset );
+    bool empty0 = x87_is_empty( 0 );
+    bool emptyi = x87_is_empty( offset );
+    if ( empty0 || emptyi ) // stack underflow. the masked response swaps in the indefinite NaN for an empty register
+    {
+        x87_set_flags( 1 );            // invalid, and C1 = 0 for underflow
+        x87_fpu_status_word |= 0x40;   // stack fault
+        if ( empty0 )
+            tmp = f80_indefinite();
+        if ( emptyi )
+            other = f80_indefinite();
+    }
+    poke_fp( 0, other );
+    poke_fp( offset, tmp );
+} //x87_fxch
+
+void x64::x87_fxam() // c3 c2 c0: 000 unsupported, 001 NaN, 010 normal, 011 infinity, 100 zero, 101 empty, 110 denormal
+{
+    float80_t f = peek_fp( 0 );
+    uint16_t se = f80_sign_exponent( f );
+    uint16_t e = se & 0x7fff;
+    uint64_t s = f80_significand( f );
+    bool c3, c2, c0;
+
+    if ( x87_is_empty( 0 ) )
+    {
+        c3 = true; c2 = false; c0 = true;
+    }
+    else if ( 0 == e ) // zero or denormal
+    {
+        c3 = true; c2 = ( 0 != s ); c0 = false;
+    }
+    else if ( 0 == ( s >> 63 ) ) // unnormal, pseudo-NaN, or pseudo-infinity
+    {
+        c3 = false; c2 = false; c0 = false;
+    }
+    else if ( 0x7fff == e ) // infinity or NaN
+    {
+        c3 = false; c2 = ( 0 == ( s << 1 ) ); c0 = true;
+    }
+    else
+    {
+        c3 = false; c2 = true; c0 = false;
+    }
+
+    set_x87_status_c320( c3, c2, c0 );
+    set_x87_status_c1( 0 != ( se & 0x8000 ) );
+} //x87_fxam
+
+// fprem and fprem1 divide the exact significands, so the remainder is exact and C0 C3 C1 get the low three bits of
+// the quotient: Q2 Q1 Q0. When the exponents differ by 64 or more, the result is partial: like Intel and AMD CPUs,
+// one step reduces the difference by 32 to 63 bits, sets C2, and clears C0 C3 C1. Software loops until C2 is clear.
+
+void x64::x87_fprem( bool ieee )
+{
+    float80_t a = peek_fp( 0 );
+    float80_t b = peek_fp( 1 );
+    uint16_t sea = f80_sign_exponent( a );
+    uint16_t seb = f80_sign_exponent( b );
+    bool sign = ( 0 != ( sea & 0x8000 ) );
+    int ea = sea & 0x7fff;
+    int eb = seb & 0x7fff;
+    uint64_t ma = f80_significand( a );
+    uint64_t mb = f80_significand( b );
+
+    x87_fpu_status_word &= ~0x4700; // C3 C2 C1 C0
+
+    bool unsupported = ( 0 != ea && 0 == ( ma >> 63 ) ) || ( 0 != eb && 0 == ( mb >> 63 ) );
+    if ( !unsupported && ( f80_is_nan_bits( a ) || f80_is_nan_bits( b ) ) )
+    {
+        x87_set_flags( ( f80_is_snan_bits( a ) || f80_is_snan_bits( b ) ) ? 1 : 0 );
+        poke_fp( 0, handle_f80_math_nan( a, b ) );
+        return;
+    }
+
+    bool a_inf = ( 0x7fff == ea );
+    bool b_inf = ( 0x7fff == eb );
+    if ( unsupported || a_inf || ( 0 == eb && 0 == mb ) ) // invalid: the dividend is infinite or the divisor is zero
+    {
+        x87_set_flags( 1 );
+        poke_fp( 0, f80_indefinite() );
+        return;
+    }
+
+    if ( f80_is_denormal_bits( a ) || f80_is_denormal_bits( b ) )
+        x87_set_flags( 2 );
+    else
+        x87_set_flags( 0 );
+
+    if ( b_inf || ( 0 == ea && 0 == ma ) ) // the result is the dividend
+        return;
+
+    // make both values m * 2^(e - 16383 - 63) with the top bit of m set. denormals get exponents below 1.
+
+    if ( 0 == ea )
+        ea = 1;
+    while ( 0 == ( ma >> 63 ) )
+    {
+        ma <<= 1;
+        ea--;
+    }
+
+    if ( 0 == eb )
+        eb = 1;
+    while ( 0 == ( mb >> 63 ) )
+    {
+        mb <<= 1;
+        eb--;
+    }
+
+    int d = ea - eb;
+    uint64_t rem;
+    uint32_t q = 0; // the low bits of the quotient
+    int er;         // rem is at the scale of 2^(er - 16383 - 63)
+    bool complete = true;
+
+    if ( d < 0 )
+    {
+        // |a| < |b|. fprem leaves a. fprem1 rounds the quotient to 1 when |a| is more than half of |b|
+        if ( ! ( ieee && -1 == d && ma > mb ) )
+            return;
+
+        rem = mb - ( ma - mb ); // |b| - |a| at a's scale
+        er = ea;
+        q = 1;
+        sign = !sign;
+    }
+    else
+    {
+        int steps = d;
+        if ( d >= 64 )
+        {
+            steps = 32 + ( d % 32 );
+            complete = false;
+        }
+
+        // long division of ma * 2^steps by mb
+        if ( ma >= mb )
+        {
+            rem = ma - mb;
+            q = 1;
+        }
+        else
+            rem = ma;
+
+        for ( int i = 0; i < steps; i++ )
+        {
+            bool carry = ( 0 != ( rem >> 63 ) );
+            rem <<= 1;
+            q <<= 1;
+            if ( carry || rem >= mb )
+            {
+                rem -= mb;
+                q |= 1;
+            }
+        }
+
+        er = ea - steps;
+
+        if ( ieee && complete ) // round the quotient to nearest even
+        {
+            uint64_t other = mb - rem;
+            if ( rem > other || ( rem == other && ( q & 1 ) ) )
+            {
+                rem = other;
+                q++;
+                sign = !sign;
+            }
+        }
+    }
+
+    float80_t r;
+    if ( 0 == rem )
+        r = f80_pack( 0 != ( sea & 0x8000 ), 0, 0 ); // an exact zero has the dividend's sign
+    else
+    {
+        while ( 0 == ( rem >> 63 ) )
+        {
+            rem <<= 1;
+            er--;
+        }
+
+        if ( er <= 0 ) // a denormal. the bits shifted out are zero since the remainder is exact
+        {
+            int shift = 1 - er;
+            rem = ( shift >= 64 ) ? 0 : ( rem >> shift );
+            er = 0;
+        }
+
+        r = f80_pack( sign, (uint16_t) er, rem );
+    }
+
+    if ( complete )
+    {
+        set_x87_status_c0( 0 != ( q & 4 ) );
+        set_x87_status_c3( 0 != ( q & 2 ) );
+        set_x87_status_c1( 0 != ( q & 1 ) );
+    }
+    else
+        set_x87_status_c2( true );
+
+    poke_fp( 0, r );
+} //x87_fprem
+
+void x64::x87_fxtract() // st(0) becomes the exponent, then the significand in [1,2) is pushed
+{
+    float80_t x = peek_fp( 0 );
+    uint16_t se = f80_sign_exponent( x );
+    bool sign = ( 0 != ( se & 0x8000 ) );
+    int e = se & 0x7fff;
+    uint64_t s = f80_significand( x );
+    float80_t exponent, significand;
+
+    if ( f80_is_nan_bits( x ) )
+    {
+        x87_set_flags( f80_is_snan_bits( x ) ? 1 : 0 );
+        exponent = significand = f80_pack( sign, 0x7fff, s | 0x4000000000000000 );
+    }
+    else if ( 0x7fff == e ) // infinity
+    {
+        x87_set_flags( 0 );
+        exponent = f80_pack( false, 0x7fff, 0x8000000000000000 );
+        significand = x;
+    }
+    else if ( 0 == s ) // zero: divide by zero, and the exponent is -infinity
+    {
+        x87_set_flags( 4 );
+        exponent = f80_pack( true, 0x7fff, 0x8000000000000000 );
+        significand = x;
+    }
+    else
+    {
+        x87_set_flags( ( 0 == e ) ? 2 : 0 );
+        if ( 0 == e )
+            e = 1;
+        while ( 0 == ( s >> 63 ) )
+        {
+            s <<= 1;
+            e--;
+        }
+        int64_to_ieee80( e - 16383, exponent.get_bytes() );
+        significand = f80_pack( sign, 0x3fff, s );
+    }
+
+    poke_fp( 0, exponent );
+    push_fp( significand );
+} //x87_fxtract
+
+bool x64::x87_trig_out_of_range() // fsin, fcos, fsincos, and fptan leave st(0) alone and set C2 when |st(0)| >= 2^63
+{
+    float80_t x = peek_fp( 0 );
+    uint16_t e = f80_sign_exponent( x ) & 0x7fff;
+    bool out = ( e >= 0x3fff + 63 && e != 0x7fff );
+    set_x87_status_c2( out );
+    return out;
+} //x87_trig_out_of_range
+
+float80_t x64::x87_fscale( float80_t a, float80_t b ) // a * 2^trunc(b)
+{
+    if ( f80_is_nan_bits( a ) || f80_is_nan_bits( b ) )
+    {
+        x87_set_flags( ( f80_is_snan_bits( a ) || f80_is_snan_bits( b ) ) ? 1 : 0 );
+        return handle_f80_math_nan( a, b );
+    }
+
+    if ( do_f80_isinf( b ) )
+    {
+        bool neg = do_f80_signbit( b );
+        bool a_zero = do_f80_iszero( a );
+        bool a_inf = do_f80_isinf( a );
+        if ( ( !neg && a_zero ) || ( neg && a_inf ) ) // 0 * 2^inf and inf * 2^-inf are invalid
+        {
+            x87_set_flags( 1 );
+            return f80_indefinite();
+        }
+        if ( a_zero || a_inf )
+            return a;
+        bool sa = do_f80_signbit( a );
+        return neg ? f80_pack( sa, 0, 0 ) : f80_pack( sa, 0x7fff, 0x8000000000000000 );
+    }
+
+    double t = do_f80_trunc( b ).getd();
+    int n = ( t > 100000.0 ) ? 100000 : ( t < -100000.0 ) ? -100000 : (int) t; // beyond these, every result is 0 or infinity
+    return do_f80_ldexp( a, n );
+} //x87_fscale
+
+void x64::x87_fbstp( uint64_t ea )
+{
+    float80_t f = pop_fp();
+    int64_t val = 0;
+    i80_to_i64_status status = ieee80_to_int64( f.get_bytes(), &val, (i80_round_mode) get_x87_rounding_mode() );
+    uint8_t * p = (uint8_t *) getmem( ea );
+    const int64_t largest = 999999999999999999; // 18 digits
+
+    if ( I80I64_INVALID == status || I80I64_OVERFLOW == status || val > largest || val < -largest )
+    {
+        x87_set_flags( 1 );
+        memset( p, 0, 7 ); // packed bcd indefinite
+        p[ 7 ] = 0xc0;
+        p[ 8 ] = 0xff;
+        p[ 9 ] = 0xff;
+        return;
+    }
+
+    x87_set_flags( ( I80I64_INEXACT == status ) ? 0x20 : 0 );
+    memset( p, 0, 10 );
+    if ( val < 0 || ( 0 == val && do_f80_signbit( f ) ) )
+        p[ 9 ] = 0x80;
+    if ( val < 0 )
+        val = -val;
+    for ( int b = 0; b <= 8; b++ )
+    {
+        p[ b ] = (uint8_t) ( ( val % 10 ) | ( ( ( val / 10 ) % 10 ) << 4 ) );
+        val /= 100;
+    }
+} //x87_fbstp
+
+#if NATIVE_X87_LONG_DOUBLE
+
+    float80_t x64::x87_f2xm1( float80_t x )
+    {
+        long double a = x.getld(), r;
+        uint16_t sw;
+        NATIVE_X87_UNARY( "f2xm1" );
+        x87_set_flags( sw );
+        return f80_from_ld( r );
+    } //x87_f2xm1
+
+    float80_t x64::x87_fyl2xp1( float80_t x, float80_t y )
+    {
+        long double a = x.getld(), b = y.getld(), r;
+        uint16_t sw;
+        __asm__ __volatile__( "fnclex; fldt %3; fldt %2; fyl2xp1; fnstsw %1; fstpt %0"
+                              : "=m"( r ), "=m"( sw ) : "m"( a ), "m"( b ) : "st", "st(1)", "memory" );
+        x87_set_flags( sw );
+        return f80_from_ld( r );
+    } //x87_fyl2xp1
+
+#else
+
+    // Series that keep full precision when x is tiny, where 2^x - 1 and log2( 1 + x ) from pow and log2 would cancel.
+    // Transcendental instructions ignore the precision control, so the series run at 64 bits.
+
+    static ext80 ext80_from_bits( uint16_t biased_exponent, uint64_t significand )
+    {
+        ext80 r;
+        r.exp = biased_exponent;
+        r.sig = significand;
+        return r;
+    } //ext80_from_bits
+
+    float80_t x64::x87_f2xm1( float80_t x ) // defined for -1 <= x <= 1
+    {
+        ext80 ex = ext80::from_bytes_le( x.get_bytes() );
+        if ( ex.is_nan() )
+        {
+            x87_set_flags( ex.is_snan() ? 1 : 0 );
+            return handle_f80_math_nan( x, x );
+        }
+
+        if ( ex.is_zero() ) // keeps the sign
+        {
+            x87_set_flags( 0 );
+            return x;
+        }
+
+        uint16_t e = f80_sign_exponent( x ) & 0x7fff;
+        if ( e > 0x3fff ) // |x| > 1 is outside the defined range
+        {
+            x87_set_flags( 0 );
+            return do_f80_sub( do_f80_pow( f80_from_d( 2.0 ), x ), f80_from_d( 1.0 ) );
+        }
+
+        ext80::fp_control_guard guard( ext80::CW_PC_64, ext80::CW_RC_NEAR );
+        ext80::clear_status();
+        const ext80 ln2 = ext80_from_bits( 0x3ffe, 0xb17217f7d1cf79ac );
+        const ext80 one = ext80::make_one( false );
+        ext80 t = ex * ln2;
+
+        // expm1( t ) = t * ( 1 + t/2 * ( 1 + t/3 * ( 1 + ... ) ) ). |t| <= ln 2, so 22 terms are enough
+        ext80 sum = one;
+        for ( int n = 22; n >= 2; n-- )
+            sum = one + ( t * sum ) / ext80::from_double( (double) n );
+        ext80 r = t * sum;
+
+        x87_set_flags( ext80::get_status() & 0x3f );
+        return ext80_to_float80_t( r );
+    } //x87_f2xm1
+
+    float80_t x64::x87_fyl2xp1( float80_t x, float80_t y ) // defined for |x| < 1 - sqrt( 2 ) / 2
+    {
+        ext80 ex = ext80::from_bytes_le( x.get_bytes() );
+        ext80 ey = ext80::from_bytes_le( y.get_bytes() );
+        if ( ex.is_nan() || ey.is_nan() )
+        {
+            x87_set_flags( ( ex.is_snan() || ey.is_snan() ) ? 1 : 0 );
+            return handle_f80_math_nan( x, y );
+        }
+
+        ext80::fp_control_guard guard( ext80::CW_PC_64, ext80::CW_RC_NEAR );
+        ext80::clear_status();
+        const ext80 log2e = ext80_from_bits( 0x3fff, 0xb8aa3b295c17f0bc );
+        const ext80 two = ext80::from_double( 2.0 );
+        const ext80 one = ext80::make_one( false );
+        ext80 r;
+
+        if ( ex.is_inf() || ex.abs().to_double() > 0.29289321881345247 )
+            r = ey * ( one + ex ).log2(); // outside the defined range
+        else
+        {
+            // ln( 1 + x ) = 2 atanh( u ) = 2u ( 1 + u^2/3 + u^4/5 + ... ), u = x / ( 2 + x ). |u| < 0.172
+            ext80 u = ex / ( two + ex );
+            ext80 u2 = u * u;
+            ext80 sum = one / ext80::from_double( 31.0 );
+            for ( int k = 29; k >= 1; k -= 2 )
+                sum = one / ext80::from_double( (double) k ) + u2 * sum;
+            r = ey * ( ( two * u * sum ) * log2e );
+        }
+
+        x87_set_flags( ext80::get_status() & 0x3f );
+        return ext80_to_float80_t( r );
+    } //x87_fyl2xp1
 
 #endif
 
@@ -8337,7 +9005,14 @@ _prefix_is_set:
                         else
                         {
                             decode_rm();
-                            if ( 2 == _reg )
+                            if ( _reg <= 1 && _mod < 3 && 0 == _prefix.size && 0 == _prefix.sse2_repeat ) // fxsave / fxrstor m512byte
+                            {
+                                if ( 0 == _reg )
+                                    x87_fxsave( effective_address() );
+                                else
+                                    x87_fxrstor( effective_address() );
+                            }
+                            else if ( 2 == _reg )
                                 mxcsr = get_rm32();
                             else if ( 3 == _reg )
                                 set_rm32( mxcsr );
@@ -10792,13 +11467,14 @@ _prefix_is_set:
                 if ( op1 >= 0xc0 && op1 <= 0xc7 ) // fld st(i)
                     push_fp( peek_fp( offset ) );
                 else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fxch st(i)
-                {
-                    float80_t tmp = peek_fp( 0 );
-                    poke_fp( 0, peek_fp( offset ) );
-                    poke_fp( offset, tmp );
-                }
+                    x87_fxch( offset );
                 else if ( 0xd0 == op1 ) // fnop
                     {}
+                else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fstp1 st(i). an undocumented alias of fstp st(i)
+                {
+                    poke_fp( offset, peek_fp( 0 ) );
+                    pop_fp();
+                }
                 else if ( 0xe0 == op1 ) // fchs
                     poke_fp( 0, do_f80_chs( peek_fp( 0 ) ) );
                 else if ( 0xe1 == op1 ) // fabs
@@ -10806,23 +11482,11 @@ _prefix_is_set:
                 else if ( 0xe4 == op1 ) // ftst
                     set_x87_status_compare( x87_compare( peek_fp( 0 ), f80_from_f( 0.0 ), true ) );
                 else if ( 0xe5 == op1 ) // fxam
-                {
-                    float80_t f = peek_fp( 0 );
-                    if ( do_f80_isnan( f ) )
-                        set_x87_status_c320( false, false, true );
-                    else if ( do_f80_isinf( f ) )
-                        set_x87_status_c320( false, true, true );
-                    else if ( do_f80_iszero( f ) )
-                        set_x87_status_c320( true, false, false );
-                    else // normal number
-                        set_x87_status_c320( false, true, false );
-
-                    set_x87_status_c1( do_f80_signbit( f ) );
-                }
+                    x87_fxam();
                 else if ( op1 >= 0xe8 && op1 <= 0xee ) // load one of various constants
-                    push_fp( float_d9_e8_constants[ offset ] );
+                    push_fp( x87_constant( offset ) );
                 else if ( 0xf0 == op1 ) // f2xm1 -- compute 2 to the x minus 1
-                    poke_fp( 0, do_f80_sub( do_f80_pow( f80_from_d( 2.0 ), peek_fp( 0 ) ), f80_from_d( 1.0 ) ) );
+                    poke_fp( 0, x87_f2xm1( peek_fp( 0 ) ) );
                 else if ( 0xf1 == op1 ) // fyl2x
                 {
                     float80_t top = pop_fp();
@@ -10830,9 +11494,11 @@ _prefix_is_set:
                 }
                 else if ( 0xf2 == op1 ) // fptan
                 {
-                    set_x87_status_c2( false );
-                    poke_fp( 0, do_f80_tan( peek_fp( 0 ) ) );
-                    push_fp( 1.0L );
+                    if ( !x87_trig_out_of_range() )
+                    {
+                        poke_fp( 0, do_f80_tan( peek_fp( 0 ) ) );
+                        push_fp( 1.0L );
+                    }
                 }
                 else if ( 0xf3 == op1 ) // fpatan. replace st(1) with arctan(st(1)/st(0)). must use atan2() (not atan()) to get the correct quadrant
                 {
@@ -10840,26 +11506,9 @@ _prefix_is_set:
                     pop_fp();
                 }
                 else if ( 0xf4 == op1 ) // fxtract extract exponent and significand
-                {
-                    float80_t top = peek_fp( 0 );
-                    int exponent;
-                    float80_t significand = do_f80_frexp( top, &exponent );
-                    float80_t f80_exponent;
-                    double_to_ieee80( (double) exponent, f80_exponent.get_bytes() );
-                    poke_fp( 0, f80_exponent );
-                    push_fp( significand );
-                }
+                    x87_fxtract();
                 else if ( 0xf5 == op1 ) // fprem1  ieee partial remainder; round() not trunc() for Q
-                {
-                    float80_t d0 = peek_fp( 0 );
-                    float80_t d1 = peek_fp( 1 );
-                    float80_t Q = do_f80_round( do_f80_div( d0, d1 ), 0 );
-                    float80_t remainder = do_f80_sub( d0, do_f80_mul( Q, d1 ) );
-
-                    // to do set c0, c3, c1 to be least significant bits of Q: q2, q1, q0
-                    set_x87_status_c2( false );
-                    poke_fp( 0, remainder );
-                }
+                    x87_fprem( true );
                 else if ( 0xf6 == op1 ) // fdecstp decrement stack top
                 {
                     if ( 0 == fp_sp )
@@ -10870,39 +11519,39 @@ _prefix_is_set:
                 else if ( 0xf7 == op1 ) // fincstp increment stack top
                     fp_sp = ( fp_sp + 1 ) % _countof( fregs );
                 else if ( 0xf8 == op1 ) // fprem  use trunc(), not round()
-                {
-                    float80_t d0 = peek_fp( 0 );
-                    float80_t d1 = peek_fp( 1 );
-                    float80_t Q = do_f80_trunc( do_f80_div( d0, d1 ) );
-                    float80_t remainder = do_f80_sub( d0, do_f80_mul( Q, d1 ) );
-                    if ( ( g_State & stateTraceInstructions ) && tracer.IsEnabled() )
-                        tracer.Trace( "remainder %lf = d0 (%.20lf) - ( Q (%.20lf) * d1 (%.20lf) )\n", remainder.getd(), d0.getd(), Q.getd(), d1.getd() );
-
-                    // to do: set c0, c3, c1 to be least significant bits of Q: q2, q1, q0
-                    set_x87_status_c2( false ); // we always complete the remainder calculation
-                    poke_fp( 0, remainder );
-                }
+                    x87_fprem( false );
                 else if ( 0xf9 == op1 ) // fyl2xp1    replace st(1) with st(1) * log2( st(0) + 1.0 ) and pop
                 {
                     float80_t top = pop_fp();
-                    poke_fp( 0, do_f80_mul( peek_fp( 0 ), do_f80_log2( do_f80_add( top, f80_from_d( 1.0 ) ) ) ) );
+                    poke_fp( 0, x87_fyl2xp1( top, peek_fp( 0 ) ) );
                 }
                 else if ( 0xfa == op1 ) // fsqrt
                     poke_fp( 0, x87_sqrt( peek_fp( 0 ) ) );
                 else if ( 0xfb == op1 ) // fsincos
                 {
-                    float80_t top = peek_fp( 0 );
-                    poke_fp( 0, do_f80_sin( top ) );
-                    push_fp( do_f80_cos( top ) );
+                    if ( !x87_trig_out_of_range() )
+                    {
+                        float80_t top = peek_fp( 0 );
+                        poke_fp( 0, do_f80_sin( top ) );
+                        push_fp( do_f80_cos( top ) );
+                    }
                 }
                 else if ( 0xfc == op1 ) // frndint. round st(0) to an integer
                     poke_fp( 0, x87_frndint( peek_fp( 0 ) ) );
                 else if ( 0xfd == op1 ) // fscale
-                    poke_fp( 0, do_f80_ldexp( peek_fp( 0 ), (int) do_f80_trunc( peek_fp( 1 ) ).getd() ) ); // in the range of -16382..16384, so using double is OK
+                    poke_fp( 0, x87_fscale( peek_fp( 0 ), peek_fp( 1 ) ) );
                 else if ( 0xfe == op1 ) // fsin
-                    poke_fp( 0, do_f80_sin( peek_fp( 0 ) ) );
+                {
+                    if ( !x87_trig_out_of_range() )
+                        poke_fp( 0, do_f80_sin( peek_fp( 0 ) ) );
+                }
                 else if ( 0xff == op1 ) // fcos
-                    poke_fp( 0, do_f80_cos( peek_fp( 0 ) ) );
+                {
+                    if ( !x87_trig_out_of_range() )
+                        poke_fp( 0, do_f80_cos( peek_fp( 0 ) ) );
+                }
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else
                 {
                     rip--;
@@ -10913,29 +11562,18 @@ _prefix_is_set:
                         set_rmfloat( x87_to_m32( peek_fp( 0 ) ) );
                     else if ( 3 == _reg ) // fstp m32fp copy st to m32fp and pop register stack
                         set_rmfloat( x87_to_m32( pop_fp() ) );
-                    else if ( 4 == _reg ) // fnldenv m14/28byte  loads fpu status info from memory
-                    {
-                        // 32-bit protected-mode format packs each 16-bit field into its own 4-byte
-                        // slot: control word at +0, status word at +4, tag word at +8 (upper 16 bits
-                        // of each slot are reserved). Must match the layout used by fnstenv below and
-                        // by fsave/frstor, since real code (e.g. glibc's fegetenv/fesetenv) reads and
-                        // writes these offsets directly rather than round-tripping only through this
-                        // emulator's own fnstenv/fldenv pair.
-                        uint64_t ea = effective_address();
-                        x87_fpu_control_word = (uint16_t) getui32( ea + 0 );
-                        x87_fpu_status_word = (uint16_t) getui32( ea + 4 );
-                        set_x87_control_word( x87_fpu_control_word );
-                    }
+                    else if ( 4 == _reg ) // fldenv m14/28byte  loads the control, status, and tag words from memory
+                        x87_load_env( effective_address() );
                     else if ( 5 == _reg ) // fldcw  load fpu control word from m2byte
                     {
                         x87_fpu_control_word = get_rm16();
                         set_x87_control_word( x87_fpu_control_word );
                     }
-                    else if ( 6 == _reg ) // fnstenv m14/28byte  stores fpu status info in memory
+                    else if ( 6 == _reg ) // fnstenv m14/28byte  stores the control, status, and tag words in memory, then masks all exceptions
                     {
-                        uint64_t ea = effective_address();
-                        setui32( ea + 0, x87_fpu_control_word );
-                        setui32( ea + 4, x87_fpu_status_word );
+                        x87_store_env( effective_address() );
+                        x87_fpu_control_word |= 0x3f;
+                        set_x87_control_word( x87_fpu_control_word );
                     }
                     else if ( 7 == _reg ) // fnstcw m2byte. store fpu control word to m2byte
                         set_rm16( x87_fpu_control_word );
@@ -10974,6 +11612,8 @@ _prefix_is_set:
                     float80_t f1 = pop_fp();
                     set_x87_status_compare( x87_compare( f0, f1, false ) );
                 }
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else
                 {
                     rip--;
@@ -11029,13 +11669,12 @@ _prefix_is_set:
                     set_eflags_from_fcc( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
                 else if ( 0xe2 == op1 ) // fnclex  clear fpu exception flags
                     x87_fpu_status_word &= ~0x80ff; // clear exception flags and busy bit
-                else if ( 0xe3 == op1 ) // finit
-                {
-                    x87_fpu_control_word = 0x37f;
-                    set_x87_control_word( x87_fpu_control_word );
-                    x87_fpu_status_word = 0;
-                    fp_sp = 0;
-                }
+                else if ( 0xe3 == op1 ) // fninit
+                    x87_init();
+                else if ( 0xe0 == op1 || 0xe1 == op1 || 0xe4 == op1 ) // feni, fdisi, fsetpm: 8087 and 80287 instructions that later CPUs ignore
+                    {}
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else
                 {
                     rip--;
@@ -11044,16 +11683,10 @@ _prefix_is_set:
                         push_fp( (double) (int32_t) get_rm32() );
                     else if ( 1 == _reg ) // fisttp m32int
                         set_rm32( x87_to_int<int32_t>( pop_fp(), true ) );
-                    else if ( 2 == _reg ) // fstp m32int   store st(0) in m32int
+                    else if ( 2 == _reg ) // fist m32int   store st(0) in m32int
                         set_rm32( x87_to_int<int32_t>( peek_fp( 0 ), false ) );
                     else if ( 3 == _reg ) // fistp m32int
                         set_rm32( x87_to_int<int32_t>( pop_fp(), false ) );
-                    else if ( 4 == _reg ) // nop, clear exceptions, init fp unit
-                    {
-                        x87_fpu_control_word = 0x37f;
-                        set_x87_control_word( x87_fpu_control_word );
-                        x87_fpu_status_word = 0;
-                    }
                     else if ( 5 == _reg ) // fld m80fp  push m80fp onto the fpu register stack
                     {
                         float80_t f80;
@@ -11066,7 +11699,7 @@ _prefix_is_set:
                         memcpy( getmem( effective_address() ), f80.get_bytes(), 10 );
                     }
                     else
-                        unhandled(); // note that _reg 6 is invalid/reserved for this opcode
+                        unhandled(); // _reg 4 and 6 are reserved for this opcode
                 }
                 break;
             }
@@ -11078,6 +11711,13 @@ _prefix_is_set:
                     poke_fp( offset, do_f80_add( peek_fp( offset ), peek_fp( 0 ) ) );
                 else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fmul st(i), st(0)
                     poke_fp( offset, do_f80_mul( peek_fp( offset ), peek_fp( 0 ) ) );
+                else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fcom2 st(i). an undocumented alias of fcom st(i)
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
+                else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fcomp3 st(i). an undocumented alias of fcomp st(i)
+                {
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
+                    pop_fp();
+                }
                 else if ( op1 >= 0xe0 && op1 <= 0xe7 ) // fsubr st(i), st(0)
                     poke_fp( offset, do_f80_sub( peek_fp( 0 ), peek_fp( offset ) ) );
                 else if ( op1 >= 0xe8 && op1 <= 0xef ) // fsub st(i), st(0)
@@ -11115,8 +11755,10 @@ _prefix_is_set:
             {
                 uint8_t op1 = get_rip8();
                 uint8_t offset = op1 & 7;
-                if ( op1 >= 0xc0 && op1 <= 0xc7 ) // ffree st(i)  mark register as empty (tag word not tracked; no-op)
-                    ;
+                if ( op1 >= 0xc0 && op1 <= 0xc7 ) // ffree st(i)  mark register as empty
+                    x87_set_empty( offset, true );
+                else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fxch4 st(i). an undocumented alias of fxch st(i)
+                    x87_fxch( offset );
                 else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fst st(i)
                     poke_fp( offset, peek_fp( 0 ) );
                 else if ( op1 >= 0xd8 && op1 <= 0xdf ) // fstp st(i)
@@ -11131,6 +11773,8 @@ _prefix_is_set:
                     set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), false ) );
                     pop_fp();
                 }
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else
                 {
                     rip--;
@@ -11145,36 +11789,15 @@ _prefix_is_set:
                         set_rmdouble( x87_to_m64( peek_fp( 0 ) ) );
                     else if ( 3 == _reg ) // fstp m64fp  copy st(0) to m64fp and pop register stack
                         set_rmdouble( x87_to_m64( pop_fp() ) );
-                    else if ( 4 == _reg ) // frstor m108byte  restore fpu state
+                    else if ( 4 == _reg ) // frstor m94/108byte  restore fpu state
+                        x87_frstor( effective_address() );
+                    else if ( 6 == _reg ) // fnsave m94/108byte  save fpu state then reinitialize
+                        x87_fsave( effective_address() );
+                    else if ( 7 == _reg ) // fnstsw m2byte
                     {
-                        uint64_t ea = effective_address();
-                        x87_fpu_control_word = (uint16_t) getui32( ea + 0 );
-                        uint32_t sw = getui32( ea + 4 );
-                        x87_fpu_status_word = (uint16_t) sw;
-                        fp_sp = ( sw >> 11 ) & 7;
-                        set_x87_control_word( x87_fpu_control_word );
-                        for ( int i = 0; i < 8; i++ )
-                            memcpy( fregs[ i ].get_bytes(), getmem( ea + 28 + i * 10 ), 10 );
-                    }
-                    else if ( 6 == _reg ) // fsave m108byte  save fpu state then reinitialize
-                    {
-                        uint64_t ea = effective_address();
-                        setui32( ea + 0,  x87_fpu_control_word );
-                        setui32( ea + 4,  ( x87_fpu_status_word & ~0x3800u ) | ( (uint32_t)( fp_sp & 7 ) << 11 ) );
-                        setui32( ea + 8,  0 ); // tag word not tracked; assume all valid
-                        setui32( ea + 12, 0 ); // FPU instruction pointer
-                        setui32( ea + 16, 0 ); // FPU CS selector / last opcode
-                        setui32( ea + 20, 0 ); // FPU data pointer
-                        setui32( ea + 24, 0 ); // FPU data segment
-                        for ( int i = 0; i < 8; i++ )
-                            memcpy( getmem( ea + 28 + i * 10 ), fregs[ i ].get_bytes(), 10 );
-                        x87_fpu_control_word = 0x37f;
-                        set_x87_control_word( x87_fpu_control_word );
-                        x87_fpu_status_word = 0;
-                        fp_sp = 0;
-                    }
-                    else if ( 7 == _reg ) // fstsw m2byte
+                        update_x87_status_top();
                         set_rm16( x87_fpu_status_word );
+                    }
                     else
                         unhandled();
                 }
@@ -11192,6 +11815,11 @@ _prefix_is_set:
                 else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fmulp st(i), st(0)
                 {
                     poke_fp( offset, do_f80_mul( peek_fp( offset ), peek_fp( 0 ) ) );
+                    pop_fp();
+                }
+                else if ( op1 >= 0xd0 && op1 <= 0xd7 ) // fcomp5 st(i). an undocumented alias of fcomp st(i)
+                {
+                    set_x87_status_compare( x87_compare( peek_fp( 0 ), peek_fp( offset ), true ) );
                     pop_fp();
                 }
                 else if ( 0xd9 == op1 ) // fcompp  compare st(0) with st(1) and pop register stack twice
@@ -11220,6 +11848,8 @@ _prefix_is_set:
                     poke_fp( offset, do_f80_div( peek_fp( offset ), peek_fp( 0 ) ) );
                     pop_fp();
                 }
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else
                 {
                     rip--;
@@ -11260,15 +11890,29 @@ _prefix_is_set:
                     update_x87_status_top();
                     regs[ rax ].w = x87_fpu_status_word;
                 }
+                else if ( op1 >= 0xc0 && op1 <= 0xc7 ) // ffreep st(i). mark st(i) empty and pop
+                {
+                    x87_set_empty( offset, true );
+                    pop_fp();
+                }
+                else if ( op1 >= 0xc8 && op1 <= 0xcf ) // fxch7 st(i). an undocumented alias of fxch st(i)
+                    x87_fxch( offset );
+                else if ( op1 >= 0xd0 && op1 <= 0xdf ) // fstp8 st(i) and fstp9 st(i). undocumented aliases of fstp st(i)
+                {
+                    poke_fp( offset, peek_fp( 0 ) );
+                    pop_fp();
+                }
+                else if ( op1 >= 0xc0 )
+                    unhandled();
                 else if ( 0 == _prefix.sse2_repeat )
                 {
                     rip--;
                     decode_rm();
-                    if ( 0 == _reg ) // fild m64int
+                    if ( 0 == _reg ) // fild m16int
                         push_fp( (double) (int16_t) get_rm16() );
                     else if ( 1 == _reg ) // fisttp m16int
                         set_rm16( x87_to_int<int16_t>( pop_fp(), true ) );
-                    else if ( 2 == _reg ) // fistp m16int   store st(0) in m16int
+                    else if ( 2 == _reg ) // fist m16int   store st(0) in m16int
                         set_rm16( x87_to_int<int16_t>( peek_fp( 0 ), false ) );
                     else if ( 3 == _reg ) // fistp m16int   store st(0) in m16int and pop register stack
                         set_rm16( x87_to_int<int16_t>( pop_fp(), false ) );
@@ -11295,23 +11939,7 @@ _prefix_is_set:
                         push_fp( f );
                     }
                     else if ( 6 == _reg ) // fbstp m80bcd  store the stack top as a packed bcd integer in memory and pops stack
-                    {
-                        float80_t f = pop_fp();
-                        int64_t val = 0;
-                        ieee80_to_int64( f.get_bytes(), &val, (i80_round_mode) get_x87_rounding_mode() );
-                        uint8_t * p = (uint8_t *) getmem( effective_address() );
-                        memset( p, 0, 10 );
-                        if ( val < 0 )
-                        {
-                            p[9] = 0x80;
-                            val = -val;
-                        }
-                        for ( int b = 0; b <= 8; b++ )
-                        {
-                            p[b] = (uint8_t) ( ( val % 10 ) | ( ( ( val / 10 ) % 10 ) << 4 ) );
-                            val /= 100;
-                        }
-                    }
+                        x87_fbstp( effective_address() );
                     else if ( 7 == _reg ) // fistp m64int store st(0) as an m64int and pop fp stack
                     {
                         set_rm64( x87_to_int<int64_t>( pop_fp(), false ) );

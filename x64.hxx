@@ -207,6 +207,8 @@ struct x64
         memset( this, 0, sizeof( *this ) );
         mode32 = false;                            // start in 64-bit long mode
         x87_fpu_control_word = 0x37f;              // hardware boots in this state
+        fp_tag_empty = 0xff;                       // and with every x87 register empty
+        mxcsr = 0x1f80;                            // the abi's initial state: every sse exception masked, round to nearest
         rip = start;                               // execution starts here
         stack_size = stack_commit;                 // remember how much of the top of RAM is allocated to the stack
         stack_top = top_of_stack;                  // where the stack started
@@ -313,6 +315,7 @@ struct x64
     uint16_t x87_fpu_control_word;  // for fldcw, fstcw/fnstcw. applies to sse as well as x87
     uint16_t x87_fpu_status_word;   // for fstsw/fnstsw.
     uint8_t fp_sp;                  // current stack pointer for fregs[]
+    uint8_t fp_tag_empty;           // bit i is set when fregs[ i ] is empty. the rest of the tag word is computed from the values
     reg8_t sregs[ 6 ];              // segment registers es/cs/ss/ds/fs/gs. fs is used by glibc for thread state on x64 and on x32 it's gs. as a simplification, store and use the address the segment
 
     void Mode32( bool m32 ) { mode32 = m32; } // flip from 64-bit long mode to 32-bit compatibility mode for running 32-bit apps. or back.
@@ -907,6 +910,27 @@ private:
     float80_t x87_operand_m32( uint32_t x );
     float80_t x87_operand_m64( uint64_t x );
     uint32_t x87_compare( float80_t a, float80_t b, bool quiet_nan_is_invalid );
+    uint16_t x87_tag_word();
+    void x87_set_tag_word( uint16_t tw );
+    void x87_set_empty( uint8_t offset, bool empty );
+    bool x87_is_empty( uint8_t offset ) { return 0 != ( fp_tag_empty & ( 1 << ( ( offset + fp_sp ) & 7 ) ) ); }
+    void x87_init();
+    uint32_t x87_store_env( uint64_t ea );
+    uint32_t x87_load_env( uint64_t ea );
+    void x87_fsave( uint64_t ea );
+    void x87_frstor( uint64_t ea );
+    void x87_fxsave( uint64_t ea );
+    void x87_fxrstor( uint64_t ea );
+    void x87_fxam();
+    void x87_fxch( uint8_t offset );
+    float80_t x87_constant( uint8_t which );
+    void x87_fprem( bool ieee );
+    void x87_fxtract();
+    bool x87_trig_out_of_range();
+    float80_t x87_f2xm1( float80_t x );
+    float80_t x87_fyl2xp1( float80_t x, float80_t y );
+    float80_t x87_fscale( float80_t a, float80_t b );
+    void x87_fbstp( uint64_t ea );
 
     /*
         fp control word
