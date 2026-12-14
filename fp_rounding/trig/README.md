@@ -12,7 +12,7 @@ discusses the results, and [RESULTS.md](RESULTS.md) has the current tables.
 | ref-true.txt | Exact results with true pi, rounded to 64 bits: the mathematical functions |
 | ref.py | Regenerates both references with 500-digit arithmetic, about 45 seconds each |
 | run.py | Builds the probe for this host and runs one implementation into results/NAME.txt |
-| compare.py | Compares every results/*.txt with both references; `--write` regenerates RESULTS.md |
+| compare.py | Compares every results/*.txt with both references; `--write` regenerates RESULTS.md, `--errors` prints the largest error from the exact value |
 
 It works like the rounding probe in the parent folder and shares its host detection and result names.
 
@@ -57,9 +57,18 @@ cd ../..
 
 On the M5 Pro captures, Rosetta differs from Intel on 120 sines, 97 cosines
 and 355 tangents. Each Mac emulator differs on 79, 64 and 176 respectively.
-Every difference is one ULP. Start with tangent at index 27, where software
-matches the reference and Intel differs. At index 15 Intel matches the
-reference and Rosetta differs. Check both comparisons before changing a kernel.
+Every difference is one ULP, and in each one exactly one side matches the
+rounded reference:
+* Against Rosetta, Intel matches it on 91 sines, 59 cosines and 245 tangents.
+* Against the software x87, Intel matches it on 39, 32 and 44, and software on
+  40, 32 and 132.
+
+Start with tangent at index 27, where software matches the reference and Intel
+differs. At index 15 Intel matches the reference and Rosetta differs. Check
+both comparisons before changing a kernel. Measured against the exact value,
+the largest errors are 0.68 ULP for Intel and for the software x87, and 1.19 ULP
+for Rosetta. [ACCURACY.md](../ACCURACY.md#a-larger-trigonometry-sample) records
+these results.
 
 To retest after a change, use a native Arm terminal with Xcode Clang and
 Rosetta installed. The emulator probes need static Linux binaries. If the

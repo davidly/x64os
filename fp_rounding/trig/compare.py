@@ -4,6 +4,8 @@ Usage:
   compare.py                 print the summary tables
   compare.py --write         also regenerate RESULTS.md
   compare.py --detail NAME   list the results in results/NAME.txt that differ from the Intel-pi reference
+  compare.py --errors        print each implementation's largest error from the exact Intel-pi value, in ULPs
+                             (recomputes the exact values of the inexact cases with ref.py; takes about a minute)
 
 ref-pi66.txt reduces arguments with Intel's 66-bit pi, the convention FSIN, FCOS and FPTAN follow. ref-true.txt uses
 true pi: the mathematical functions. ref.py regenerates both.
@@ -98,6 +100,30 @@ def tables(rows, n, header):
     return '\n'.join(header + out) + '\n'
 
 
+def largest_errors(files, ref, inputs):
+    """Largest |result - exact| / ulp(exact) per implementation and column, under Intel's 66-bit pi."""
+    import os
+    from decimal import Decimal
+    os.environ['PIBITS'] = '66'
+    g = {}
+    exec(open(HERE/'ref.py').read().split('for line in sys.stdin:')[0], g)
+    results = {f.stem: pairs(f) for f in files}
+    results = {k: v for k, v in results.items() if len(v) == len(inputs)}
+    # Exact results are within 0.5 ULP, so only inputs some implementation got inexact can set the maximum.
+    todo = sorted({i for rows in results.values() for i in range(len(inputs)) for j in range(3) if rows[i][j] != ref[i][j]})
+    worst = {k: [Decimal(0)] * 3 for k in results}
+    for i in todo:
+        s, c = g['sincos'](g['val'](*inputs[i][0]))
+        for j, e in enumerate((s, c, s / c)):
+            ulp = Decimal(2) ** (g['enc'](e)[0] % 0x8000 - 16383 - 63)
+            for k, rows in results.items():
+                if rows[i][j] != ref[i][j]:
+                    worst[k][j] = max(worst[k][j], abs(g['val'](*rows[i][j]) - e) / ulp)
+    for k in sorted(worst):
+        print('%-22s %s' % (k, '  '.join(('%s %.3f' if w < 1000 else '%s %.2e') % (n, w) if w > Decimal('0.5') else '%s <=0.5' % n
+                                          for n, w in zip(NAMES, worst[k]))))
+
+
 def main(argv):
     inputs = pairs(HERE/'inputs.txt')
     ref = pairs(HERE/'ref-pi66.txt')
@@ -113,6 +139,9 @@ def main(argv):
                     print('%4d %04x %016x %-7s got %04x %016x expected %04x %016x  %s' % (
                         i, x[0][0], x[0][1], NAMES[col], g[col][0], g[col][1], r[col][0], r[col][1],
                         'wrong sign' if d is None else '%d ulp' % d))
+        return
+    if '--errors' in argv:
+        largest_errors(files, ref, inputs)
         return
     rows = []
     # The convention itself: a perfect implementation of Intel's reduction, measured against true pi.

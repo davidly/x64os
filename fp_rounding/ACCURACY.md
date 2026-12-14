@@ -5,7 +5,8 @@ Measured through 2026-12-14, including x64os and x32os at `a7cdd38`.
 **x64os, x32os and Rosetta 2 matched Intel hardware on every rounding case they ran
 directly.** QEMU 10.2.1 returned the same values but differed on the x87 C1 bit
 in 70 cases, and its x87 trigonometry is double precision at best. Prism's
-80-bit setting fixed all the arithmetic value differences in this probe. Integer conversions, flags and trigonometric accuracy still differed.
+80-bit setting fixed all the arithmetic value differences in this probe.
+Integer conversions, flags and trigonometric accuracy still differed.
 
 Three questions need separate answers. Does the instruction produce the right
 bits? Does it leave the right processor state? For an approximate instruction
@@ -17,31 +18,37 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   everywhere. `FYL2XP1` isn't always correctly rounded: one tested result is
   0.53 ULP from the exact value. On the [3,600-argument sample](#a-larger-trigonometry-sample),
   10,545 of 10,800 trig results matched the rounded reference and the other
-  255 differed by one ULP. The trig instructions reduce arguments with Intel's
+  255 differed by one ULP. No result was more than 0.68 ULP from the exact value. The trig instructions reduce arguments with Intel's
   66-bit pi, so for large arguments they match Intel's convention rather than
   the mathematical sine ([see below](#why-the-value-of-pi-matters)).
 * **Rosetta 2** matches Intel on every rounding case, flags and C1 included,
   and on every `FSQRT` vector. Its transcendental results are within 2 ULP.
-  On a 3,600-argument sample every sine, cosine and tangent was within 1 ULP of
-  Intel's convention. The differences are in processor state and encodings.
+  On the 3,600-argument sample every sine, cosine and tangent was within 1.19 ULP
+  of the exact value under Intel's convention, against 0.68 ULP for Intel. Where
+  Rosetta and Intel disagreed, Intel was the correctly rounded one about
+  two times in three. The differences are in processor state and encodings.
   `FNSTENV` doesn't mask exceptions, and the 16-bit forms of `FNSTENV` and
   `FNSAVE` write the 32-bit layout. `FFREEP`, `FSETPM` and the undocumented
   aliases stop the program with `SIGILL`. GCC emits `FFREEP` when it tunes for
   AMD processors.
 * **x64os and x32os** match Intel on every rounding case on every host
-  tested except under QEMU. With the software x87 their trig results are within
-  1 ULP of Intel's convention. Their
+  tested except under QEMU. The x86 Linux build reproduced Intel's trig results
+  bit for bit. The software x87 used everywhere else stayed within 0.68 ULP of the exact
+  value, as Intel does. It differed from Intel by one ULP on 319 of 10,800 trig
+  results, and its tangent was correctly rounded more often than Intel's. Their
   exception responses are masked only: unmasking an exception doesn't fault. The
   x86-64 Linux build uses the host's x87, so it inherits the host's behavior,
   including QEMU's when it runs under QEMU.
 * **QEMU 10.2.1** gets arithmetic values and exception flags right. It leaves C1
   and the `FPREM1` quotient bits clear, and it computes a sine of ±2⁶³ where
   Intel reports the argument out of range. It computes the x87 trig
-  instructions in double precision. Even below 1 that leaves about 55 of 64 bits correct, and near 2⁶³ only about 5.
+  instructions in double precision. Even below 1 that leaves about 55 of 64
+  bits correct, and near 2⁶³ only about 5.
   Its `F2XM1` and `FYL2XP1` were correctly rounded on all 12 tested inputs.
 * **Prism** reduces x87 precision by default. Its **Disable floating point
   optimization** setting fixes x87 arithmetic, but its trig, like QEMU's,
-  passes 13 of 70 checks. Some integer stores still differ from Intel. 32-bit Prism also follows
+  passes 13 of 70 checks. Some integer stores still differ from Intel. 32-bit
+  Prism also follows
   Arm rules rather than x86 rules for NaNs, FTZ, DAZ and MXCSR flags.
 
 If a program needs trigonometry that matches the mathematical functions,
@@ -217,19 +224,31 @@ MPFR calculation at 3,584 bits reproduced both reference files for all 3,600
 arguments. The first table counts exact matches to the 66-bit pi reference.
 The [full results](trig/RESULTS.md) list each build separately.
 
-| Implementation | Sine exact | Cosine exact | Tangent exact | Largest distance |
-|---|---:|---:|---:|---:|
-| Intel Core Ultra 9 285H and native x87 emulators on Intel Linux | 3,552 | 3,538 | 3,455 | 1 ULP |
-| x64os and x32os, software x87 on Windows, macOS and Arm Linux | 3,553 | 3,538 | 3,543 | 1 ULP |
-| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 3,490 | 3,517 | 3,320 | 1 ULP |
-| QEMU 10.2.1 on Arm Linux | 167 | 893 | 1 | wrong sign |
+| Implementation | Sine exact | Cosine exact | Tangent exact | Largest distance | Largest error, sine / cosine / tangent |
+|---|---:|---:|---:|---:|---:|
+| Intel Core Ultra 9 285H and native x87 emulators on Intel Linux | 3,552 | 3,538 | 3,455 | 1 ULP | 0.58 / 0.61 / 0.68 ULP |
+| x64os and x32os, software x87 on Windows, macOS and Arm Linux | 3,553 | 3,538 | 3,543 | 1 ULP | 0.68 / 0.68 / 0.68 ULP |
+| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 3,490 | 3,517 | 3,320 | 1 ULP | 1.03 / 0.95 / 1.19 ULP |
+| QEMU 10.2.1 on Arm Linux | 167 | 893 | 1 | wrong sign | |
+
+"Largest distance" compares rounded results with the rounded reference. "Largest
+error" compares each result with the exact value under Intel's 66-bit pi: a
+correctly rounded result is at most 0.5 ULP away. `trig/compare.py --errors`
+reproduces that column.
 
 The four native Intel runs (32-bit and 64-bit on Windows and Linux) and both
 Linux emulators on that machine produced identical results. Windows x64os and
 x32os matched the macOS and Arm Linux builds bit for bit. Comparing software
 directly with Intel, 79 sines, 64 cosines and 176 tangents differed by one ULP.
 All other results agreed. Even though the two paths have the same cosine
-count, they missed different inputs.
+count, they missed different inputs. Every one of those differences was a
+near-tie that one side rounded correctly and the other didn't:
+* Sines: Intel was correctly rounded on 39 and software on 40.
+* Cosines: 32 each.
+* Tangents: Intel on 44 and software on 132.
+
+Rosetta differed from Intel on 120 sines, 97 cosines and 355 tangents, all
+by one ULP. Intel was the correctly rounded side on 91, 59 and 245 of them.
 
 The second table gives the median number of correct significand bits for
 sine and cosine together, by argument size. The count is 64 − log₂ of the error
