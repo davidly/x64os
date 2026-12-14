@@ -27,7 +27,8 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   On the 3,600-argument sample every sine, cosine and tangent was within 1.19 ULP
   of the exact value under Intel's convention, against 0.68 ULP for Intel. Where
   Rosetta and Intel disagreed, Intel was the correctly rounded one about
-  two times in three. The differences are in processor state and encodings.
+  two times in three. Its `F2XM1` doesn't report inexact results reliably
+  ([see below](#status-from-f2xm1-and-fyl2xp1)). The other differences are in processor state and encodings.
   `FNSTENV` doesn't mask exceptions, and the 16-bit forms of `FNSTENV` and
   `FNSAVE` write the 32-bit layout. `FFREEP`, `FSETPM` and the undocumented
   aliases stop the program with `SIGILL`. GCC emits `FFREEP` when it tunes for
@@ -171,10 +172,9 @@ The [verbose Intel transcript](intel-tx87ops.txt) was identical in 32-bit and
 64-bit code on Windows and Linux after normalizing line endings. The x86 Linux
 emulators, which use the host x87, reproduced all 425 lines. The software x87
 differed on three raw results, each by one ULP. Both guest widths gave the
-same results on Windows Arm64 and Arm Linux. Running both widths inside
+same results on Windows Arm64, macOS (Apple M5 Pro) and Arm Linux. Running both widths inside
 the big-endian m68 and sparcos emulators reproduced all 425 software lines.
-All printed status and environment checks agreed. The earlier macOS run
-predates the series update.
+All printed status and environment checks agreed.
 
 The reference column is the exact result rounded to 64 bits. Trig references
 use Intel's 66-bit pi. The distances compare rounded results.
@@ -182,7 +182,7 @@ use Intel's 66-bit pi. The distances compare rounded results.
 | Execution path | Trig exact / 70 | Exponential and logarithmic exact / 12 | Largest distance from reference |
 |---|---:|---:|---:|
 | Intel hardware and x86 Linux emulators | 70 | 11 | 1 ULP |
-| x64os and x32os, software x87 (Windows Arm64, Arm Linux) | 68 | 12 | 1 ULP |
+| x64os and x32os, software x87 (Windows Arm64, macOS, Arm Linux) | 68 | 12 | 1 ULP |
 | Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 66 | 10 | 2 ULP |
 | QEMU 10.2.1 on Arm Linux, both widths | 13 | 12 | over 1000 ULP |
 | Prism, both widths and both modes | 13 | 2 | over 1000 ULP |
@@ -226,6 +226,33 @@ cases above and seven boundary cases passed. Both Windows emulators also
 matched all 4,000 random references when executing guest x87 instructions.
 These samples give no guarantee of correct rounding for every input.
 The native x87 path is unchanged.
+
+### Status from F2XM1 and FYL2XP1
+
+The Intel manual says both instructions set C1 when the result was rounded
+up and clear it otherwise. Like any inexact result, they also set the
+precision flag (PE). The software x87 had masked C1 out of these two
+instructions, so it always reported C1 clear. It now reports C1 from the
+rounding it performs. The exact results of `F2XM1(1)` = 1 and `F2XM1(−1)` = −0.5
+report neither PE nor C1.
+
+The December 14 check used 612 inputs with normal results in the defined
+ranges, 306 for each instruction. It compared C1 and PE with the
+exact results:
+* **x64os, software x87:** matched on all 612.
+* **QEMU 10.2.1:** set PE on every inexact result but never set C1.
+* **Rosetta 2:** its `F2XM1` reported PE for no argument below 2⁻¹⁵ in
+  magnitude, and for only 46 of the 72 larger arguments. Its C1 matched the
+  rounding direction on 341 of the 612. Its `FYL2XP1` always set PE.
+
+[tx87ops.c](../c_tests/tx87ops.c) now checks C1 and PE for its 12 exponential and
+logarithmic inputs. It prints a line only when the status is wrong, so a passing
+transcript is unchanged. Under Rosetta it reports the missing PE for `F2XM1` of
+2⁻³³ and −2⁻⁶⁰. Under QEMU it reports the missing C1 for the three results
+that were rounded up: `F2XM1` of −2⁻⁶⁰, and `FYL2XP1` of (−2⁻⁴⁰, 3) and
+(−0.25, 1). The Intel status for these
+inputs hasn't been recorded yet. [test_x87_exp_log.py](../tests/test_x87_exp_log.py)
+checks the same status for its 4,000 random cases and the boundary cases.
 
 ### Why the value of pi matters
 

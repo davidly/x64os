@@ -1865,6 +1865,12 @@ private:
   public:
   // Finite nonzero operands in the instructions' defined ranges.
   static ext80 f2xm1_series(const ext80& x) {
+    // 2^1 - 1 = 1 and 2^-1 - 1 = -0.5 are exact: no precision exception and C1 stays clear.
+    if (x.exp == EXP_BIAS && x.sig == 0x8000000000000000ULL) {
+      ext80 r = make_one(x.sign);
+      if (x.sign) r.exp--;
+      return r;
+    }
     const u128 one = shl(u128_from64(1), 124);
     const u128 ln2 = add(shl(u128_from64(0x0b17217f7d1cf79aULL), 64), u128_from64(0xbc9e3b39803f2f6bULL));
     // expm1(t) = x ln(2) (1 + t/2 (1 + t/3 (...))), t = x ln(2).

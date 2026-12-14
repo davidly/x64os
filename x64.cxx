@@ -4977,7 +4977,7 @@ void x64::x87_fbstp( uint64_t ea )
         ext80::clear_status();
         ext80 r = ext80::f2xm1_series( ex );
 
-        x87_set_flags( ext80::get_status() & 0x3f );
+        x87_set_flags( ext80::get_status() ); // exceptions and C1 (rounded up)
         return ext80_to_float80_t( r );
     } //x87_f2xm1
 
@@ -5002,7 +5002,7 @@ void x64::x87_fbstp( uint64_t ea )
         else
             r = ext80::fyl2xp1_series( ex, ey );
 
-        x87_set_flags( ext80::get_status() & 0x3f );
+        x87_set_flags( ext80::get_status() ); // exceptions and C1 (rounded up)
         return ext80_to_float80_t( r );
     } //x87_fyl2xp1
 

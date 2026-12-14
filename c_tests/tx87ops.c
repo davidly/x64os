@@ -311,7 +311,8 @@ static void test_trig_range()
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // f2xm1 and fyl2xp1 must be within 2 units in the last place of the correctly rounded results, computed with
-// 60 decimal digits. The old emulation lost most of the precision for tiny inputs.
+// 60 decimal digits. The old emulation lost most of the precision for tiny inputs. check_status also checks C1 and
+// the precision exception.
 
 static int64_t ulps( const x80 & a, const x80 & b )
 {
@@ -349,36 +350,69 @@ static void check_close( const char * name, const x80 & got, const x80 & expecte
         errors++;
 }
 
+// C1 reports whether the result was rounded up in magnitude, and PE whether it was inexact. up is 1 when the
+// correctly rounded expected value is above the exact result in magnitude, 0 when below, and -1 when the result is
+// exact. A result one ulp from the expected value on the exact result's side is its other neighbor, so its C1 is the
+// opposite; results further away aren't checked. Nothing is printed when the status is right, so the transcript stays
+// comparable with hardware.
+
+static bool larger_magnitude( const x80 & a, const x80 & b )
+{
+    uint16_t ea = se_of( a ) & 0x7fff, eb = se_of( b ) & 0x7fff;
+    return ( ea != eb ) ? ( ea > eb ) : ( sig_of( a ) > sig_of( b ) );
+}
+
+static void check_status( const char * name, const x80 & got, const x80 & expected, int up, uint16_t sw )
+{
+    int c1 = ( sw >> 9 ) & 1, pe = ( sw >> 5 ) & 1;
+    bool ok = true;
+    if ( up < 0 )
+        ok = ( 0 == c1 && 0 == pe && 0 == ulps( got, expected ) );
+    else if ( 0 == ulps( got, expected ) )
+        ok = ( pe && c1 == up );
+    else if ( 1 == ulps( got, expected ) && larger_magnitude( got, expected ) == !up )
+        ok = ( pe && c1 == !up );
+    if ( !ok )
+    {
+        printf( "%-26s status wrong: c1 %d pe %d\n", name, c1, pe );
+        errors++;
+    }
+}
+
 static void test_f2xm1_fyl2xp1()
 {
-    struct { const char * name; x80 x, expected; } f2[] = {
-        { "f2xm1 2^-33", X( 0x3fde, 0x8000000000000000ull ), X( 0x3fdd, 0xb17217f7f08f37abull ) },
-        { "f2xm1 -2^-60", X( 0xbfc3, 0x8000000000000000ull ), X( 0xbfc2, 0xb17217f7d1cf79a8ull ) },
-        { "f2xm1 0.1", X( 0x3ffb, 0xcccccccccccccccdull ), X( 0x3ffb, 0x92fdf71283321315ull ) },
-        { "f2xm1 -0.5", X( 0xbffe, 0x8000000000000000ull ), X( 0xbffd, 0x95f619980c4336f7ull ) },
-        { "f2xm1 0.75", X( 0x3ffe, 0xc000000000000000ull ), X( 0x3ffe, 0xae89f995ad3ad5e8ull ) },
-        { "f2xm1 1", one, one },
-        { "f2xm1 -1", X( 0xbfff, 0x8000000000000000ull ), X( 0xbffe, 0x8000000000000000ull ) },
+    struct { const char * name; x80 x, expected; int up; } f2[] = {
+        { "f2xm1 2^-33", X( 0x3fde, 0x8000000000000000ull ), X( 0x3fdd, 0xb17217f7f08f37abull ), 0 },
+        { "f2xm1 -2^-60", X( 0xbfc3, 0x8000000000000000ull ), X( 0xbfc2, 0xb17217f7d1cf79a8ull ), 1 },
+        { "f2xm1 0.1", X( 0x3ffb, 0xcccccccccccccccdull ), X( 0x3ffb, 0x92fdf71283321315ull ), 0 },
+        { "f2xm1 -0.5", X( 0xbffe, 0x8000000000000000ull ), X( 0xbffd, 0x95f619980c4336f7ull ), 0 },
+        { "f2xm1 0.75", X( 0x3ffe, 0xc000000000000000ull ), X( 0x3ffe, 0xae89f995ad3ad5e8ull ), 0 },
+        { "f2xm1 1", one, one, -1 },
+        { "f2xm1 -1", X( 0xbfff, 0x8000000000000000ull ), X( 0xbffe, 0x8000000000000000ull ), -1 },
     };
     for ( size_t i = 0; i < sizeof( f2 ) / sizeof( f2[ 0 ] ); i++ )
     {
         x80 r;
-        __asm__ volatile( "fninit\n fldt %1\n f2xm1\n fstpt %0\n fninit\n" : "=m"( r ) : "m"( f2[ i ].x ) : X87_CLOBBERS );
+        uint16_t sw;
+        __asm__ volatile( "fninit\n fldt %2\n f2xm1\n fnstsw %%ax\n fstpt %0\n fninit\n" : "=m"( r ), "=&a"( sw ) : "m"( f2[ i ].x ) : X87_CLOBBERS );
         check_close( f2[ i ].name, r, f2[ i ].expected );
+        check_status( f2[ i ].name, r, f2[ i ].expected, f2[ i ].up, sw );
     }
 
-    struct { const char * name; x80 x, y, expected; } fy[] = {
-        { "fyl2xp1 2^-50, 1", X( 0x3fcd, 0x8000000000000000ull ), one, X( 0x3fcd, 0xb8aa3b295c17d9a6ull ) },
-        { "fyl2xp1 -2^-40, 3", X( 0xbfd7, 0x8000000000000000ull ), three, X( 0xbfd9, 0x8a7fac5f05573463ull ) },
-        { "fyl2xp1 0.1, 1", X( 0x3ffb, 0xcccccccccccccccdull ), one, X( 0x3ffc, 0x8ccdb9465ce83fffull ) },
-        { "fyl2xp1 -0.25, 1", X( 0xbffd, 0x8000000000000000ull ), one, X( 0xbffd, 0xd47fcb8c0852f0c1ull ) },
-        { "fyl2xp1 0.28, -2", X( 0x3ffd, 0x8f5c28f5c28f5c29ull ), X( 0xc000, 0x8000000000000000ull ), X( 0xbffe, 0xb6587b432e47501bull ) },
+    struct { const char * name; x80 x, y, expected; int up; } fy[] = {
+        { "fyl2xp1 2^-50, 1", X( 0x3fcd, 0x8000000000000000ull ), one, X( 0x3fcd, 0xb8aa3b295c17d9a6ull ), 0 },
+        { "fyl2xp1 -2^-40, 3", X( 0xbfd7, 0x8000000000000000ull ), three, X( 0xbfd9, 0x8a7fac5f05573463ull ), 1 },
+        { "fyl2xp1 0.1, 1", X( 0x3ffb, 0xcccccccccccccccdull ), one, X( 0x3ffc, 0x8ccdb9465ce83fffull ), 0 },
+        { "fyl2xp1 -0.25, 1", X( 0xbffd, 0x8000000000000000ull ), one, X( 0xbffd, 0xd47fcb8c0852f0c1ull ), 1 },
+        { "fyl2xp1 0.28, -2", X( 0x3ffd, 0x8f5c28f5c28f5c29ull ), X( 0xc000, 0x8000000000000000ull ), X( 0xbffe, 0xb6587b432e47501bull ), 0 },
     };
     for ( size_t i = 0; i < sizeof( fy ) / sizeof( fy[ 0 ] ); i++ )
     {
         x80 r;
-        __asm__ volatile( "fninit\n fldt %2\n fldt %1\n fyl2xp1\n fstpt %0\n fninit\n" : "=m"( r ) : "m"( fy[ i ].x ), "m"( fy[ i ].y ) : X87_CLOBBERS );
+        uint16_t sw;
+        __asm__ volatile( "fninit\n fldt %3\n fldt %2\n fyl2xp1\n fnstsw %%ax\n fstpt %0\n fninit\n" : "=m"( r ), "=&a"( sw ) : "m"( fy[ i ].x ), "m"( fy[ i ].y ) : X87_CLOBBERS );
         check_close( fy[ i ].name, r, fy[ i ].expected );
+        check_status( fy[ i ].name, r, fy[ i ].expected, fy[ i ].up, sw );
     }
 
     // exact cases

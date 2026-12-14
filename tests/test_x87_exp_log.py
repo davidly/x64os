@@ -26,25 +26,41 @@ int main() {
         ext80 x, y;
         x.sign = xe >> 15; x.exp = xe & 0x7fff; x.sig = xs;
         y.sign = ye >> 15; y.exp = ye & 0x7fff; y.sig = ys;
+        ext80::clear_status();
         ext80 r = ys ? ext80::fyl2xp1_series(x, y) : ext80::f2xm1_series(x);
-        std::printf("%04x %016llx\n", unsigned(r.exp | (r.sign << 15)), (unsigned long long)r.sig);
+        std::printf("%04x %016llx %03x\n", unsigned(r.exp | (r.sign << 15)), (unsigned long long)r.sig,
+                    unsigned(ext80::get_status() & 0x23f));
     }
 }
 """
 
 
-def bits(value):
-    """Round to nearest even. Zero in the y field selects F2XM1."""
+def rounded(value):
+    """Rounds to nearest even. Returns the bits and the status the instructions report: PE (0x20) when inexact,
+    and C1 (0x200) when the result was rounded up in magnitude."""
     if not value:
-        return '0000 0000000000000000'
+        return '0000 0000000000000000', 0
     a, b = abs(value).as_integer_ratio()
     e = a.bit_length() - b.bit_length()
     if (a << max(0, -e)) < (b << max(0, e)):
         e -= 1
-    sig = round(abs(value) * Decimal(2) ** (63 - e))
+    scaled = abs(value) * Decimal(2) ** (63 - e)
+    sig = round(scaled)
+    status = 0 if sig == scaled else 0x220 if sig > scaled else 0x20
     if sig == 2 * ONE:
         sig, e = ONE, e + 1
-    return f'{(e + BIAS) | (0x8000 if value < 0 else 0):04x} {sig:016x}'
+    return f'{(e + BIAS) | (0x8000 if value < 0 else 0):04x} {sig:016x}', status
+
+
+def bits(value):
+    """Round to nearest even. Zero in the y field selects F2XM1."""
+    return rounded(value)[0]
+
+
+def expect(value):
+    """The expected output line for a normal result: bits and status."""
+    text, status = rounded(value)
+    return f'{text} {status:03x}'
 
 
 def vectors():
@@ -56,7 +72,7 @@ def vectors():
             x = Decimal(rng.randrange(-ONE, ONE)) * two ** (-65 if log else -63)
             y = Decimal(rng.randrange(ONE, 2 * ONE)) * two ** -63 if log else 0
             result = (1 + x).ln() * y / ln2 if log else (x * ln2).exp() - 1
-            yield bits(x) + ' ' + bits(y), bits(result)
+            yield bits(x) + ' ' + bits(y), expect(result)
 
     # tx87ops allows hardware approximation error. Require exact agreement
     # here using the actual binary operands for the two decimal literals.
@@ -65,16 +81,22 @@ def vectors():
     edge = 0x95f619980c4336f7 * two ** -65
     for x in (two ** -33, -two ** -60, tenth, Decimal('-.5'), Decimal('.75'),
               Decimal(1), Decimal(-1), 1 - two ** -64, two ** -64 - 1):
-        yield bits(x) + ' ' + bits(0), bits((x * ln2).exp() - 1)
+        yield bits(x) + ' ' + bits(0), expect((x * ln2).exp() - 1)
     for x, y in ((two ** -50, 1), (-two ** -40, 3), (tenth, 1),
                  (Decimal('-.25'), 1), (point28, -2), (edge, -2), (-edge, -2)):
-        yield bits(x) + ' ' + bits(y), bits((1 + x).ln() * y / ln2)
+        yield bits(x) + ' ' + bits(y), expect((1 + x).ln() * y / ln2)
+
+    # The exact results 2^1 - 1 and 2^-1 - 1 report neither PE nor C1.
+    yield bits(Decimal(1)) + ' ' + bits(0), '3fff 8000000000000000 000'
+    yield bits(Decimal(-1)) + ' ' + bits(0), 'bffe 8000000000000000 000'
 
     # The smallest subnormal times 2^16383 is 2^-62. Scaling the log
     # before rounding preserves its significant bits in the normal result.
-    yield '0000 0000000000000001 7ffe 8000000000000000', bits(two ** -62 / ln2)
-    yield '8000 0000000000000001 0000 0000000000000000', '8000 0000000000000001'
-    yield '0000 0000000000000001 8001 8000000000000000', '8000 0000000000000000'
+    # DE (0x02) reports the subnormal operand; tiny results also report UE (0x10).
+    text, status = rounded(two ** -62 / ln2)
+    yield '0000 0000000000000001 7ffe 8000000000000000', f'{text} {status | 0x02:03x}'
+    yield '8000 0000000000000001 0000 0000000000000000', '8000 0000000000000001 232'
+    yield '0000 0000000000000001 8001 8000000000000000', '8000 0000000000000000 032'
 
 
 class ExpLogTests(unittest.TestCase):
