@@ -15,7 +15,7 @@ if [ "$#" -gt 0 ]; then
     apps=("$1")
     shift
 else
-    apps=(tcmp t e printint sieve simple tmuldiv tpi ts tarray tbits trw trw2 tmmap tstr tdir fileops ttime tm glob tap tsimplef tphi tf ttt td terrno t_setjmp tex tprintf pis mm tao ttypes nantst sleeptm tatomic lenum tregex trename nqueens ff an ba fopentst fact triangle mm_old hidave targs tgets tscas tpopcnt na termiosf mandle wumpus taux tx87sqrt tfo tld tunwind)
+    apps=(tcmp t e printint sieve simple tmuldiv tpi ts tarray tbits trw trw2 tmmap tstr tdir fileops ttime tm glob tap tsimplef tphi tf ttt td terrno t_setjmp tex tprintf pis mm tao ttypes nantst sleeptm tatomic lenum tregex trename nqueens ff an ba fopentst fact triangle mm_old hidave targs tgets tscas tpopcnt na termiosf mandle wumpus taux tx87sqrt tfo tld tunwind tsse2)
 fi
 opts=("${1:-all}")
 if [ "${opts[0]}" = all ]; then opts=(0 1 2 3 fast); fi
@@ -31,7 +31,8 @@ build_one() {
     clang_flags=(-mpopcnt -fcf-protection=none -U_FORTIFY_SOURCE)
     if [ "$bits" = 32 ]; then
         gnu_flags+=(-msse2 -mfpmath=sse)
-        if [ "$app" != tatomic ]; then clang_flags+=(-march=i386); fi
+        # tatomic and tsse2 need instructions newer than the i386.
+        if [ "$app" != tatomic ] && [ "$app" != tsse2 ]; then clang_flags+=(-march=i386); fi
     fi
     mkdir -p "${prefix}bin$opt" "${prefix}clangbin$opt"
     echo "$app -O$opt (GCC and Clang)"
@@ -55,7 +56,7 @@ done
 # Build hand-written instruction tests on a complete suite build.
 if [ "${#apps[@]}" -gt 1 ]; then
     if [ "$bits" = 64 ]; then
-        asm_apps=(sieve_x64 e_x64 tttu_x64 xlat64 incdec64 pushpop64 string64 jmpcall64 sse2_64 muldiv64 tfildstp bt_bts64 rotate64 bcd64 lzcnt64 movrs zext64)
+        asm_apps=(sieve_x64 e_x64 tttu_x64 xlat64 incdec64 pushpop64 string64 jmpcall64 sse2_64 muldiv64 tfildstp bt_bts64 rotate64 bcd64 lzcnt64 movrs zext64 xchg64)
     else
         asm_apps=(sieve_x32 e_x32 tttu_x32 aaxlat32 aaaaas pushpop32 jmpcall32 x87tst32 rotate32)
     fi

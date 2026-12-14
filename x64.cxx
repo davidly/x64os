@@ -720,9 +720,11 @@ void x64::trace_state()
                 case 0x5b:
                 {
                     decode_rm();
-                    if ( 0 != _prefix.size )
+                    if ( 0x66 == _prefix.size && 0 == _prefix.sse2_repeat ) // cvtps2dq xmm1, xmm2/m128
+                        tracer.Trace( "cvtps2dq %s, %s\n", xmm_names[ _reg ], rm_string( 4, true ) );
+                    else if ( 0 != _prefix.size )
                         unhandled();
-                    if ( 0xf3 == _prefix.sse2_repeat ) // cvttps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using trucation
+                    else if ( 0xf3 == _prefix.sse2_repeat ) // cvttps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using trucation
                         tracer.Trace( "cvttps2dq %s, %s\n", xmm_names[ _reg ], rm_string( 4, true ) );
                     else if ( 0 == _prefix.sse2_repeat ) // cvtdq2ps xmm1, xmm2/m128   convert 4 packed signed dwords from xmm2/m128 t 4 packed signed floats in xmm1
                         tracer.Trace( "cvtdq2ps %s, %s\n", xmm_names[ _reg ], rm_string( 4, true ) );
@@ -1169,6 +1171,8 @@ void x64::trace_state()
                             tracer.Trace( "ldmxcsr %s\n", rm_string( 8 ) );
                         else if ( 3 == _reg )
                             tracer.Trace( "stmxcsr %s\n", rm_string( 8 ) );
+                        else if ( 7 == _reg && _mod < 3 )
+                            tracer.Trace( "clflush %s\n", rm_string( 1 ) );
                         else
                             unhandled();
                     }
@@ -1362,13 +1366,49 @@ void x64::trace_state()
                     tracer.Trace( "bswap %s\n", register_name( _rm, _rex.W ? 8 : 4 ) );
                     break;
                 }
+                case 0x2b: // movntps / movntpd m128, xmm1
+                {
+                    decode_rm();
+                    tracer.Trace( "%s %s, %s\n", ( 0x66 == _prefix.size ) ? "movntpd" : "movntps", rm_string( 8, true ), xmm_names[ _reg ] );
+                    break;
+                }
+                case 0xc3: // movnti m32/m64, r32/r64
+                {
+                    decode_rm();
+                    tracer.Trace( "movnti %s, %s\n", rm_string( _rex.W ? 8 : 4 ), register_name( _reg, _rex.W ? 8 : 4 ) );
+                    break;
+                }
+                case 0xd1: case 0xe1: case 0xf1: // psrlw / psraw / psllw xmm1, xmm2/m128
+                case 0xdc: case 0xdd: case 0xe8: case 0xe9: case 0xec: case 0xed: // paddusb/w, psubsb/w, paddsb/w
+                case 0xe0: case 0xe3: case 0xf5: // pavgb, pavgw, pmaddwd
+                {
+                    decode_rm();
+                    const char * name = ( 0xd1 == op1 ) ? "psrlw" : ( 0xe1 == op1 ) ? "psraw" : ( 0xf1 == op1 ) ? "psllw" :
+                                        ( 0xdc == op1 ) ? "paddusb" : ( 0xdd == op1 ) ? "paddusw" : ( 0xe8 == op1 ) ? "psubsb" :
+                                        ( 0xe9 == op1 ) ? "psubsw" : ( 0xec == op1 ) ? "paddsb" : ( 0xed == op1 ) ? "paddsw" :
+                                        ( 0xe0 == op1 ) ? "pavgb" : ( 0xe3 == op1 ) ? "pavgw" : "pmaddwd";
+                    if ( 0x66 == _prefix.size && 0 == _prefix.sse2_repeat )
+                        tracer.Trace( "%s %s, %s\n", name, xmm_names[ _reg ], rm_string( 8, true ) );
+                    else
+                        unhandled();
+                    break;
+                }
+                case 0xf7: // maskmovdqu xmm1, xmm2
+                {
+                    decode_rm();
+                    if ( 0x66 == _prefix.size && 3 == _mod )
+                        tracer.Trace( "maskmovdqu %s, %s\n", xmm_names[ _reg ], xmm_names[ _rm ] );
+                    else
+                        unhandled();
+                    break;
+                }
                 case 0xd2:
                 {
                     decode_rm();
                     if ( 0 != _prefix.sse2_repeat )
                         unhandled();
                     if ( 0x66 == _prefix.size ) // psrld xmm1, xmm2/m128   shift dwords in xmm1 right by amount specified
-                        tracer.Trace( "paddq, %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
+                        tracer.Trace( "psrld %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
                     else
                         unhandled();
                     break;
@@ -1390,7 +1430,7 @@ void x64::trace_state()
                     if ( 0 != _prefix.sse2_repeat )
                         unhandled();
                     if ( 0x66 == _prefix.size )  // paddq xmm1, xmm2/m128
-                        tracer.Trace( "paddq, %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
+                        tracer.Trace( "paddq %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
                     else
                         unhandled();
                     break;
@@ -1506,7 +1546,7 @@ void x64::trace_state()
                         unhandled();
                     decode_rm();
                     if ( 0x66 == _prefix.size ) // pmulhw xmm1, xmm2/m128   multiply packed signed words and store high 16 bits of results
-                        tracer.Trace( "pmulhuw %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
+                        tracer.Trace( "pmulhw %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
                     else
                         unhandled();
                     break;
@@ -1518,6 +1558,8 @@ void x64::trace_state()
                         tracer.Trace( "cvtdq2pd %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
                     else if ( 0x66 == _prefix.size ) // cvttpd2dq xmm1, xmm2/m128  convert two doubles to two signed dword integers
                         tracer.Trace( "cvttpd2dq %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
+                    else if ( 0xf2 == _prefix.sse2_repeat ) // cvtpd2dq xmm1, xmm2/m128
+                        tracer.Trace( "cvtpd2dq %s, %s\n", xmm_names[ _reg ], rm_string( 8, true ) );
                     else
                         unhandled();
                     break;
@@ -1938,10 +1980,12 @@ void x64::trace_state()
             break;
         }
         case 0x90:
-        {
-            tracer.Trace( "nop\n" ); // aka exch ax ax
-            break;
-        }
+            if ( 0 == ( _prefix.rex & 1 ) )
+            {
+                tracer.Trace( "%s\n", ( 0xf3 == _prefix.sse2_repeat ) ? "pause" : "nop" ); // aka exch ax ax
+                break;
+            }
+            // fall through: REX.B makes it xchg r8, rax
         case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97: // xchg ax, r  (widths 16, 32, 64)
         {
             _rm = op & 0xf;
@@ -1950,6 +1994,8 @@ void x64::trace_state()
                 decode_rex();
                 if ( _rex.W )
                     tracer.Trace( "xchg rax, %s\n", register_names[ _rm ] );
+                else if ( 0x66 == _prefix.size )
+                    tracer.Trace( "xchg ax, %s\n", register_names16[ _rm ] );
                 else
                     tracer.Trace( "xchg eax, %s\n", register_names32[ _rm ] );
             }
@@ -3007,6 +3053,15 @@ template <typename T> T subtract_and_saturate_unsigned( T a, T b )
         return a - b;
     return 0;
 } //subtract_and_saturate_unsigned
+
+template <typename T> T saturate( int32_t x ) // clamp a sum or difference of two 8 or 16-bit values to T's range
+{
+    if ( x < (int32_t) std::numeric_limits<T>::min() )
+        return std::numeric_limits<T>::min();
+    if ( x > (int32_t) std::numeric_limits<T>::max() )
+        return std::numeric_limits<T>::max();
+    return (T) x;
+} //saturate
 
 template <typename T> bool get_bit( T x, uint8_t bit_number )
 {
@@ -7091,7 +7146,7 @@ _prefix_is_set:
                     case 0x16:
                     {
                         decode_rm();
-                        if ( 0x66 == _prefix.size ) // movlpd xmm1, m64. moves double from m64 to low qword of xmm1 and doesn't touch high qword
+                        if ( 0x66 == _prefix.size ) // movhpd xmm1, m64. moves double from m64 to high qword of xmm1 and doesn't touch low qword
                             xregs[ _reg ].set64( 1, get_rm64() );
                         else // movlhps xmm1, xmm2/m64
                         {
@@ -7316,9 +7371,9 @@ _prefix_is_set:
                         decode_rm();
                         if ( 0 != _prefix.size )
                             unhandled();
-                        if ( 0xf3 == _prefix.sse2_repeat ) // rcpss xmm1, xmm2/m32  compute reciprocal of square root of the float in xmm2/m32 and store result in xmm1
+                        if ( 0xf3 == _prefix.sse2_repeat ) // rsqrtss xmm1, xmm2/m32  compute reciprocal of square root of the float in xmm2/m32 and store result in xmm1
                             xregs[ _reg ].setf( 0, 1.0f / sqrtf( get_rmxfloat( 0 ) ) );
-                        else if ( 0 == _prefix.sse2_repeat ) // rcpps xmm1, xmm2/m128  compute reciprocals of the packed floats in xmm2/m128 and store results in xmm1
+                        else if ( 0 == _prefix.sse2_repeat ) // rsqrtps xmm1, xmm2/m128  compute reciprocals of the square roots of the packed floats in xmm2/m128
                         {
                             for ( uint32_t e = 0; e < 4; e++ )
                                 xregs[ _reg ].setf( e, 1.0f / sqrtf( get_rmxfloat( e ) ) );
@@ -7466,6 +7521,7 @@ _prefix_is_set:
                             double val1 = get_rmxdouble( 1 );
                             xregs[ _reg ].setf( 0, sse_cvtsd2ss( val0 ) );
                             xregs[ _reg ].setf( 1, sse_cvtsd2ss( val1 ) );
+                            xregs[ _reg ].set64( 1, 0 ); // the high qword is zeroed
                         }
                         else if ( 0xf3 == _prefix.sse2_repeat ) // cvtss2sd xmm1, xmm2/m32   convert scalar float to scalar double
                             xregs[ _reg ].setd( 0, sse_cvtss2sd( get_rmxfloat( 0 ) ) );
@@ -7484,10 +7540,17 @@ _prefix_is_set:
                     case 0x5b:
                     {
                         decode_rm();
-                        if ( 0 != _prefix.size )
-                            unhandled();
                         vec16_t & xmm1 = xregs[ _reg ];
-                        if ( 0xf3 == _prefix.sse2_repeat ) // cvttps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using trucation
+                        if ( 0x66 == _prefix.size ) // cvtps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using the mxcsr rounding mode
+                        {
+                            if ( 0 != _prefix.sse2_repeat )
+                                unhandled();
+                            uint8_t rounding = get_mxcsr_rounding_mode();
+                            float f[ 4 ] = { get_rmxfloat( 0 ), get_rmxfloat( 1 ), get_rmxfloat( 2 ), get_rmxfloat( 3 ) };
+                            for ( uint32_t e = 0; e < 4; e++ )
+                                xmm1.set32( e, sse_to_int<int32_t>( f[ e ], rounding ) );
+                        }
+                        else if ( 0xf3 == _prefix.sse2_repeat ) // cvttps2dq xmm1, xmm2/m128   convert 4 packed floats to signed dwords using trucation
                         {
                             xmm1.set32( 0, sse_to_int<int32_t>( get_rmxfloat( 0 ), ROUNDING_MODE_TRUNCATE ) );
                             xmm1.set32( 1, sse_to_int<int32_t>( get_rmxfloat( 1 ), ROUNDING_MODE_TRUNCATE ) );
@@ -7601,6 +7664,8 @@ _prefix_is_set:
                     case 0x60: // punpcklbw xmm1, xmm2/m128
                     {
                         decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled(); // mmx not supported
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target = xregs[ _reg ];
                         for ( uint32_t x = 0; x < 8; x++ )
@@ -7615,6 +7680,8 @@ _prefix_is_set:
                     case 0x61: // punpcklwd xmm1, xmm2/m128
                     {
                         decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled(); // mmx not supported
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target = xregs[ _reg ];
                         for ( uint32_t x = 0; x < 4; x++ )
@@ -8274,6 +8341,8 @@ _prefix_is_set:
                                 mxcsr = get_rm32();
                             else if ( 3 == _reg )
                                 set_rm32( mxcsr );
+                            else if ( 7 == _reg && _mod < 3 && 0 == _prefix.size && 0 == _prefix.sse2_repeat )
+                                {} // clflush m8. there is no cache to flush
                             else
                                 unhandled();
                         }
@@ -8747,6 +8816,130 @@ _prefix_is_set:
                             regs[ _rm ].q = flip_endian32( regs[ _rm ].d );
                         break;
                     }
+                    case 0x2b: // movntps m128, xmm1 / movntpd m128, xmm1  store packed floats or doubles with a non-temporal hint
+                    {
+                        decode_rm();
+                        if ( 3 == _mod || 0 != _prefix.sse2_repeat )
+                            unhandled();
+                        set_rmx64_2( xregs[ _reg ].get64( 0 ), xregs[ _reg ].get64( 1 ) );
+                        break;
+                    }
+                    case 0xc3: // movnti m32/m64, r32/r64  store a register with a non-temporal hint
+                    {
+                        decode_rm();
+                        if ( 3 == _mod || 0 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled();
+                        if ( _rex.W )
+                            set_rm64( regs[ _reg ].q );
+                        else
+                            set_rm32( regs[ _reg ].d );
+                        break;
+                    }
+                    case 0xd1: // psrlw xmm1, xmm2/m128   shift words right logical by the count in the low qword of xmm2/m128
+                    case 0xe1: // psraw xmm1, xmm2/m128   shift words right arithmetic
+                    case 0xf1: // psllw xmm1, xmm2/m128   shift words left logical
+                    {
+                        decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled(); // mmx not supported
+                        vec16_t & xmm1 = xregs[ _reg ];
+                        uint64_t count = get_rmx64( 0 );
+                        for ( uint32_t e = 0; e < 8; e++ )
+                        {
+                            uint16_t val = xmm1.get16( e );
+                            if ( 0xe1 == op1 )
+                                val = (uint16_t) ( (int16_t) val >> ( count > 15 ? 15 : count ) );
+                            else if ( count > 15 )
+                                val = 0;
+                            else
+                                val = (uint16_t) ( ( 0xd1 == op1 ) ? ( val >> count ) : ( val << count ) );
+                            xmm1.set16( e, val );
+                        }
+                        trace_xreg( _reg );
+                        break;
+                    }
+                    case 0xdc: // paddusb xmm1, xmm2/m128   add unsigned bytes with saturation
+                    case 0xdd: // paddusw xmm1, xmm2/m128   add unsigned words with saturation
+                    case 0xe8: // psubsb xmm1, xmm2/m128    subtract signed bytes with saturation
+                    case 0xe9: // psubsw xmm1, xmm2/m128    subtract signed words with saturation
+                    case 0xec: // paddsb xmm1, xmm2/m128    add signed bytes with saturation
+                    case 0xed: // paddsw xmm1, xmm2/m128    add signed words with saturation
+                    case 0xe0: // pavgb xmm1, xmm2/m128     average unsigned bytes, rounding up
+                    case 0xe3: // pavgw xmm1, xmm2/m128     average unsigned words, rounding up
+                    {
+                        decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled(); // mmx not supported
+                        vec16_t xmm1 = xregs[ _reg ];
+                        vec16_t target;
+                        bool words = ( 0xdd == op1 || 0xe9 == op1 || 0xed == op1 || 0xe3 == op1 );
+                        if ( words )
+                        {
+                            for ( uint32_t e = 0; e < 8; e++ )
+                            {
+                                uint16_t a = xmm1.get16( e ), b = get_rmx16( e ), r;
+                                if ( 0xdd == op1 )
+                                    r = saturate<uint16_t>( (int32_t) a + (int32_t) b );
+                                else if ( 0xe9 == op1 )
+                                    r = (uint16_t) saturate<int16_t>( (int32_t) (int16_t) a - (int32_t) (int16_t) b );
+                                else if ( 0xed == op1 )
+                                    r = (uint16_t) saturate<int16_t>( (int32_t) (int16_t) a + (int32_t) (int16_t) b );
+                                else
+                                    r = (uint16_t) ( ( (uint32_t) a + (uint32_t) b + 1 ) >> 1 );
+                                target.set16( e, r );
+                            }
+                        }
+                        else
+                        {
+                            for ( uint32_t e = 0; e < 16; e++ )
+                            {
+                                uint8_t a = xmm1.get8( e ), b = get_rmx8( e ), r;
+                                if ( 0xdc == op1 )
+                                    r = saturate<uint8_t>( (int32_t) a + (int32_t) b );
+                                else if ( 0xe8 == op1 )
+                                    r = (uint8_t) saturate<int8_t>( (int32_t) (int8_t) a - (int32_t) (int8_t) b );
+                                else if ( 0xec == op1 )
+                                    r = (uint8_t) saturate<int8_t>( (int32_t) (int8_t) a + (int32_t) (int8_t) b );
+                                else
+                                    r = (uint8_t) ( ( (uint32_t) a + (uint32_t) b + 1 ) >> 1 );
+                                target.set8( e, r );
+                            }
+                        }
+                        xregs[ _reg ] = target;
+                        trace_xreg( _reg );
+                        break;
+                    }
+                    case 0xf5: // pmaddwd xmm1, xmm2/m128   multiply signed words and add adjacent pairs of products into dwords
+                    {
+                        decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
+                            unhandled(); // mmx not supported
+                        vec16_t xmm1 = xregs[ _reg ];
+                        vec16_t target;
+                        for ( uint32_t e = 0; e < 4; e++ )
+                        {
+                            int64_t lo = (int64_t) (int16_t) xmm1.get16( 2 * e ) * (int16_t) get_rmx16( 2 * e );
+                            int64_t hi = (int64_t) (int16_t) xmm1.get16( 2 * e + 1 ) * (int16_t) get_rmx16( 2 * e + 1 );
+                            target.set32( e, (uint32_t) ( lo + hi ) ); // only 0x8000 * 0x8000 twice overflows; it wraps to 0x80000000
+                        }
+                        xregs[ _reg ] = target;
+                        trace_xreg( _reg );
+                        break;
+                    }
+                    case 0xf7: // maskmovdqu xmm1, xmm2   store the bytes of xmm1 whose mask byte in xmm2 has its high bit set to [rdi]
+                    {
+                        decode_rm();
+                        if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat || 3 != _mod )
+                            unhandled();
+                        uint64_t address = mode32 ? ( 0x67 == _prefix.address_size ? regs[ rdi ].w : regs[ rdi ].d )
+                                                  : ( 0x67 == _prefix.address_size ? regs[ rdi ].d : regs[ rdi ].q );
+                        vec16_t data = xregs[ _reg ];
+                        vec16_t mask = xregs[ _rm ];
+                        for ( uint32_t e = 0; e < 16; e++ )
+                            if ( mask.get8( e ) & 0x80 )
+                                setui8( address + e, data.get8( e ) );
+                        break;
+                    }
                     case 0xd2:
                     {
                         decode_rm();
@@ -8848,7 +9041,7 @@ _prefix_is_set:
                             unhandled();
                         break;
                     }
-                    case 0xd8: // psubsub xmm1, xmm2/m128 subtract unsigned bytes and saturate result
+                    case 0xd8: // psubusb xmm1, xmm2/m128 subtract unsigned bytes and saturate result
                     {
                         decode_rm();
                         if ( 0x66 == _prefix.size )
@@ -8862,7 +9055,7 @@ _prefix_is_set:
                         trace_xreg( _reg );
                         break;
                     }
-                    case 0xd9: // psubsuw xmm1, xmm2/m128 subtract unsigned words and saturate result
+                    case 0xd9: // psubusw xmm1, xmm2/m128 subtract unsigned words and saturate result
                     {
                         decode_rm();
                         if ( 0x66 == _prefix.size )
@@ -8969,7 +9162,7 @@ _prefix_is_set:
                         trace_xreg( _reg );
                         break;
                     }
-                    case 0xe5: // pmulhuw xmm1, xmm2/m128
+                    case 0xe5: // pmulhw xmm1, xmm2/m128
                     {
                         if ( 0 != _prefix.sse2_repeat )
                             unhandled();
@@ -9004,6 +9197,16 @@ _prefix_is_set:
                             double val1 = get_rmxdouble( 1 );
                             xregs[ _reg ].set32( 0, sse_to_int<int32_t>( val0, ROUNDING_MODE_TRUNCATE ) );
                             xregs[ _reg ].set32( 1, sse_to_int<int32_t>( val1, ROUNDING_MODE_TRUNCATE ) );
+                            xregs[ _reg ].set64( 1, 0 ); // the high qword is zeroed
+                        }
+                        else if ( 0xf2 == _prefix.sse2_repeat ) // cvtpd2dq xmm1, xmm2/m128  convert two doubles to two signed dwords using the mxcsr rounding mode
+                        {
+                            double val0 = get_rmxdouble( 0 );
+                            double val1 = get_rmxdouble( 1 );
+                            uint8_t rounding = get_mxcsr_rounding_mode();
+                            xregs[ _reg ].set32( 0, sse_to_int<int32_t>( val0, rounding ) );
+                            xregs[ _reg ].set32( 1, sse_to_int<int32_t>( val1, rounding ) );
+                            xregs[ _reg ].set64( 1, 0 );
                         }
                         else
                             unhandled();
@@ -9811,7 +10014,10 @@ _prefix_is_set:
                     unhandled(); // AMD XOP prefix
                 break;
             }
-            case 0x90: { break; } // nop exch ax, ax
+            case 0x90: // nop (and pause with f3), unless REX.B makes it xchg r8, rax
+                if ( 0 == ( _prefix.rex & 1 ) )
+                    break;
+                // fall through
             case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97: // xchg ax, r  (widths 16, 32, 64)
             {
                 _rm = op & 0xf;
@@ -9820,6 +10026,12 @@ _prefix_is_set:
                     decode_rex();
                     if ( _rex.W )
                         do_swap( regs[ rax ].q, regs[ _rm ].q ); // can use swap here because the full q is updated
+                    else if ( 0x66 == _prefix.size )
+                    {
+                        uint16_t tmp = regs[ rax ].w;
+                        regs[ rax ].w = regs[ _rm ].w;
+                        regs[ _rm ].w = tmp;
+                    }
                     else
                     {
                         uint32_t tmp = regs[ rax ].d;

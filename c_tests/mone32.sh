@@ -27,7 +27,7 @@ do
     mkdir x32clangbin"$optflag" 2>/dev/null
 
     # have clang generate code that uses the i386 + x87 and g++ generate code that uses P6 + sse2 to get more test coverage
-        if [ "$1" == "tatomic" ]; then
+        if [ "$1" == "tatomic" ] || [ "$1" == "tsse2" ]; then
             _clangbuild="clang-18 -m32 -x c++ "$1".c -o x32clangbin"$optflag"/"$1" -O"$optflag"  -ffunction-sections -fdata-sections -static -mpopcnt -Wno-implicit-const-int-float-conversion -fsigned-char -Wno-format -Wno-format-security -std=c++14 -lm -lstdc++ -Wl,--gc-sections"
         else
             _clangbuild="clang-18 -m32 -march=i386 -x c++ "$1".c -o x32clangbin"$optflag"/"$1" -O"$optflag" -ffunction-sections -fdata-sections -static -mpopcnt -Wno-implicit-const-int-float-conversion -fsigned-char -Wno-format -Wno-format-security -std=c++14 -lm -lstdc++ -Wl,--gc-sections"

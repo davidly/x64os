@@ -63009,6 +63009,1616 @@ c_tests/x32binfast/tunwind
 tunwind completed with great success
 c_tests/x32clangbinfast/tunwind
 tunwind completed with great success
+c_tests/x32bin0/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32clangbin0/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32bin1/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32clangbin1/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32bin2/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32clangbin2/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32bin3/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32clangbin3/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32binfast/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
+c_tests/x32clangbinfast/tsse2
+a                     f010aa55 027e3fc0 40fffe81 807f0100
+b                     10f056ab fe8241c0 400102ff 800101ff
+paddsb reg            00000000 00007f80 7f000080 807f02ff
+paddsb mem            00000000 00007f80 7f000080 807f02ff
+paddsw reg            01000100 01007fff 7fff0180 800002ff
+paddsw mem            01000100 01007fff 7fff0180 800002ff
+paddusb reg           ffffffff ffff80ff 80ffffff ff8002ff
+paddusb mem           ffffffff ffff80ff 80ffffff ff8002ff
+paddusw reg           ffffffff ffff8180 8100ffff ffff02ff
+paddusw mem           ffffffff ffff8180 8100ffff ffff02ff
+psubsb reg            e020807f 047ffe00 00fefc82 007e0001
+psubsb mem            e020807f 047ffe00 00fefc82 007e0001
+psubsw reg            df208000 03fcfe00 00fefb82 007eff01
+psubsw mem            df208000 03fcfe00 00fefb82 007eff01
+pavgb reg             80808080 808040c0 408080c0 80400180
+pavgb mem             80808080 808040c0 408080c0 80400180
+pavgw reg             80808080 808040c0 408080c0 80400180
+pavgw mem             80808080 808040c0 408080c0 80400180
+pmaddwd reg           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd mem           e1f163c7 105bd7fc 103b857e 3fc1ff7f
+pmaddwd reg           80000000 80000000 80000000 80000000
+pmaddwd mem           80000000 80000000 80000000 80000000
+shift count 0
+  psllw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw reg           f010aa55 027e3fc0 40fffe81 807f0100
+  psllw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psrlw mem           f010aa55 027e3fc0 40fffe81 807f0100
+  psraw mem           f010aa55 027e3fc0 40fffe81 807f0100
+shift count 0x1
+  psllw reg           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw reg           7808552a 013f1fe0 207f7f40 403f0080
+  psraw reg           f808d52a 013f1fe0 207fff40 c03f0080
+  psllw mem           e02054aa 04fc7f80 81fefd02 00fe0200
+  psrlw mem           7808552a 013f1fe0 207f7f40 403f0080
+  psraw mem           f808d52a 013f1fe0 207fff40 c03f0080
+shift count 0x7
+  psllw reg           08002a80 3f00e000 7f804080 3f808000
+  psrlw reg           01e00154 0004007f 008101fd 01000002
+  psraw reg           ffe0ff54 0004007f 0081fffd ff000002
+  psllw mem           08002a80 3f00e000 7f804080 3f808000
+  psrlw mem           01e00154 0004007f 008101fd 01000002
+  psraw mem           ffe0ff54 0004007f 0081fffd ff000002
+shift count 0xf
+  psllw reg           00008000 00000000 80008000 80000000
+  psrlw reg           00010001 00000000 00000001 00010000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00008000 00000000 80008000 80000000
+  psrlw mem           00010001 00000000 00000001 00010000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x10
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0xff
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+shift count 0x100000000
+  psllw reg           00000000 00000000 00000000 00000000
+  psrlw reg           00000000 00000000 00000000 00000000
+  psraw reg           ffffffff 00000000 0000ffff ffff0000
+  psllw mem           00000000 00000000 00000000 00000000
+  psrlw mem           00000000 00000000 00000000 00000000
+  psraw mem           ffffffff 00000000 0000ffff ffff0000
+rounding nearest
+  cvtps2dq reg        00000000 00000002 00000002 00000000
+  cvtps2dq mem        00000000 00000002 00000002 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffe fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000000
+  cvtpd2dq mem        00000000 00000000 00000002 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 7fffffff
+  cvtpd2dq mem        00000000 00000000 80000000 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding down
+  cvtps2dq reg        ffffffff 00000002 00000001 00000000
+  cvtps2dq mem        ffffffff 00000002 00000001 00000000
+  cvtps2dq reg        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq mem        fffffffd 00000002 fffffffd fffffffe
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff8 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 ffffffff 00000002
+  cvtpd2dq mem        00000000 00000000 ffffffff 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffd
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffd
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding up
+  cvtps2dq reg        00000000 00000003 00000002 00000001
+  cvtps2dq mem        00000000 00000003 00000002 00000001
+  cvtps2dq reg        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000003 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000002 00000001
+  cvtpd2dq mem        00000000 00000000 00000002 00000001
+  cvtpd2dq reg        00000000 00000000 00000000 00000003
+  cvtpd2dq mem        00000000 00000000 00000000 00000003
+  cvtpd2dq reg        00000000 00000000 00000003 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000003 fffffffe
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+rounding zero
+  cvtps2dq reg        00000000 00000002 00000001 00000000
+  cvtps2dq mem        00000000 00000002 00000001 00000000
+  cvtps2dq reg        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq mem        fffffffe 00000002 fffffffe ffffffff
+  cvtps2dq reg        80000000 80000000 80000000 7fffff80
+  cvtps2dq mem        80000000 80000000 80000000 7fffff80
+  cvtps2dq nan        00000000 fffffff9 80000000 00000001
+  cvtpd2dq reg        00000000 00000000 00000001 00000000
+  cvtpd2dq mem        00000000 00000000 00000001 00000000
+  cvtpd2dq reg        00000000 00000000 00000000 00000002
+  cvtpd2dq mem        00000000 00000000 00000000 00000002
+  cvtpd2dq reg        00000000 00000000 00000002 fffffffe
+  cvtpd2dq mem        00000000 00000000 00000002 fffffffe
+  cvtpd2dq reg        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq mem        00000000 00000000 7fffffff 7fffffff
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+  cvtpd2dq reg        00000000 00000000 80000000 80000000
+  cvtpd2dq mem        00000000 00000000 80000000 80000000
+cvttpd2dq             00000000 00000000 00000002 00000001
+cvtpd2ps              00000000 00000000 40266666 3fc00000
+movntps               f010aa55 027e3fc0 40fffe81 807f0100
+movntpd               10f056ab fe8241c0 400102ff 800101ff
+movnti                00000000 00000000 9b9f9b97 eeeeeeee
+maskmovdqu            ee10ee55 027eeec0 eeeeee81 80eeee00
+after clflush         ee10ee55 027eeec0 eeeeee81 80eeee00
+intrinsics: 0 errors, checksum cf6b28ef
+tsse2 completed with great success
 c_tests/e_x32
 271828182845904523536028747135266249775724709369995957496696762772407663035354759457138217852516642742746639193200305992181741359662904357290033429526059563073813232862794349076323382988075319
 done
