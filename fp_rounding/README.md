@@ -5,15 +5,17 @@ implementations and separate x87 transcendental tests.
 
 This folder measures how x86 implementations round floating-point results and set exception flags. It runs the same
 908 cases where supported and compares every result with a reference computed from the Intel SDM rules using
-exact rational arithmetic. Implementations covered so far: Intel hardware (Windows and Linux), x64os, x32os, QEMU,
+rational arithmetic. For irrational square roots the generator uses the midpoint of a 400-bit fractional interval.
+Implementations covered so far include Intel hardware (Windows and Linux), x64os, x32os, QEMU,
 Rosetta 2 and Windows Prism. To add or rerun a machine, see "Adding results from other machines" below.
 
 The cases cover:
-- SSE add/sub/mul/div/sqrt (double and float) under each MXCSR rounding mode, with FTZ and DAZ.
+- SSE arithmetic under each MXCSR rounding mode. Selected binary64 cases vary FTZ and DAZ
+  independently. Selected binary32 cases vary FTZ only.
 - x87 add/sub/mul/div/sqrt under each rounding mode and precision control setting.
-- FST m64/m32, FIST/FISTP m32/m64, FISTTP, FRNDINT.
+- FSTP m64/m32, FISTP m32/m64, FISTTP m32, FRNDINT.
 - CVTSD2SI, CVTTSD2SI, CVTSS2SI, 64-bit CVTSD2SI and CVTSD2SS.
-- ROUNDSD, with every immediate.
+- ROUNDSD with immediates 0, 1, 2, 3, 4, 8 and 12 under all four MXCSR rounding modes.
 
 The inputs include ties, values just above and below a tie, overflow, underflow, denormals, infinities and NaNs.
 Each case records the result bits plus the MXCSR exception flags, or for x87 the status-word exception flags and C1.
@@ -27,6 +29,7 @@ Each case records the result bits plus the MXCSR exception flags, or for x87 the
 | compare.py | Compares every results/*.txt with expected.txt; `--write` regenerates RESULTS.md |
 | results/ | One file per implementation and host. `#` lines say where, when and how it ran |
 | RESULTS.md | The summary table across all results |
+| [intel-tx87ops.txt](intel-tx87ops.txt) | Separate verbose x87 instruction transcript from the [Intel hardware comparison](ACCURACY.md#intel-hardware-comparison) |
 
 The reference follows these rules:
 - Tininess is detected after rounding.
@@ -81,8 +84,11 @@ Every machine listed below has results; these steps rerun them or add another ma
 - The x86 Linux cross toolchains in toolchains/, for the x64os and x32os runs. `tests/x86_toolchain.py` says where
   it looks for them.
 
-On x86 Linux the cross toolchains aren't needed: the static probe built with the host's g++ is also the ELF that
-x64os and x32os run. Anywhere else without the toolchains, copy build/probe64.elf and build/probe32.elf from a
+On x86 Linux, if the corresponding ELF is absent, the build copies the static native probe into its place.
+Building both widths with the host's g++ requires multilib. Without multilib, an x86-64 kernel with 32-bit
+support can still run a freshly cross-compiled `fp_rounding/build/probe32.elf` directly on the CPU.
+Check the build's `built:` line before using `run.py list`, which can include binaries from earlier builds.
+Anywhere else without the toolchains, copy build/probe64.elf and build/probe32.elf from a
 machine that has them. They are static Linux binaries.
 
 macOS and Linux:
@@ -161,8 +167,8 @@ The Prism findings below describe the default settings. For the 2026-12-14 runs 
     doesn't fault. With the software x87 every applicable case matches, flags included, on Windows on Arm,
     Windows on Intel and macOS (Apple M5 Pro).
   - The native x87 path runs the guest's instruction on the host x87 and reads its status word. On Intel hardware
-    (Linux) it matches all applicable cases, C1 included. Under QEMU it matches everything except C1, which QEMU doesn't
-    emulate.
+    (Linux) it matches all applicable cases, C1 included. Under QEMU it matches everything except the 70
+    rounding cases that expect C1 to be set.
   - The rounding probe does not exercise stack faults, transcendental functions or unmasked traps.
   - Flags for instructions this probe doesn't cover were checked against Prism x64, whose SSE matches Intel here, on
     552 more cases. Those cases cover comisd, ucomisd, minsd, maxsd, cmpsd, cvtss2sd, cvtsi2sd and cvtsi2ss, with and
@@ -174,10 +180,13 @@ The Prism findings below describe the default settings. For the 2026-12-14 runs 
     - FIST m64 returned 0 on overflow instead of 0x8000000000000000.
     - 64-bit CVTSD2SI saturated instead of returning 0x8000000000000000.
     - FSQRT of a negative number returned the wrong NaN.
-- **QEMU 10.2.1:** every value is correct. Its only difference is that it never sets x87 C1.
-- **Prism x64 (Windows 11 on Arm, default settings):** SSE is exact, flags included. Its x87 computes at double precision, ignores
-  precision control, and never sets status-word exception flags or C1. As a result, FIST m64 and FST m32 round twice.
-- **Prism x86 (default settings):** everything above, plus Arm rules in SSE and x87:
+- **QEMU 10.2.1:** every value and exception flag matched. C1 stayed clear throughout this rounding probe.
+- **Prism x64 (Windows 11 on Arm, default settings):** SSE is exact, flags included. The x87 arithmetic
+  results show reduced precision and do not consistently follow precision control. Both default Prism
+  captures report at least one x87 exception flag in 95 of 320 cases. C1 is set in 14 cases, all
+  `FSTP m64`. All 36 of those stores match Intel, including flags. One `FSTP m32` and two `FISTP m64`
+  results have incorrect values in each capture.
+- **Prism x86 (default settings):** the SSE probe also shows these differences from Intel.
   - It returns a positive default NaN.
   - FTZ detects tininess before rounding, and FTZ and DAZ each flush both inputs and outputs.
   - Most MXCSR exception flags are never set.

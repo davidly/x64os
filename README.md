@@ -435,8 +435,10 @@ Like Intel hardware, FSIN, FCOS, FSINCOS, and FPTAN reduce the argument by a 66-
 approximation of pi, so sin(fldpi) is -2^-64 rather than the true value. Without a
 native x87, x87.hxx does that reduction exactly with integer division and evaluates
 80-bit kernels; across 3,600 random and near-multiple-of-pi/2 inputs every result is
-within 1 ulp of the correctly rounded value for that reduction, as Rosetta's are. An
-x86 host runs its own instructions. QEMU computes these in double precision.
+within 1 ulp of the correctly rounded value for that reduction, as Rosetta's are.
+On the [tested Intel machine](fp_rounding/ACCURACY.md#intel-hardware-comparison),
+Linux GCC builds used native x87 instructions and Windows Clang builds targeting
+MSVC used the software implementation. QEMU computes these in double precision.
 
 ## Compiler-specific references and other regression tests
 
