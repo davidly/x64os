@@ -61,7 +61,9 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
 * **Prism** benefits from its 80-bit setting for x87 arithmetic and square
   roots. Some integer stores and flags still differ from Intel. The setting
   left all 10,800 results in the [trig sample](#a-larger-trigonometry-sample)
-  unchanged. Both modes returned zero for sine, cosine and tangent on all
+  and all 6,024 [exponential and logarithmic cases](#exponentials-and-logarithms-on-prism)
+  unchanged. Both modes returned a negative result for `F2XM1` of 2⁻⁶⁰.
+  Both modes returned zero for sine, cosine and tangent on all
   1,048 sampled inputs above 2³⁰ in magnitude. The 32-bit build also differs
   from Intel on SSE NaNs, FTZ, DAZ and MXCSR flags.
 
@@ -183,7 +185,8 @@ emulators reproduced the [441-line Intel transcript](intel-tx87ops.txt)
 after normalizing line endings. The eight new out-of-range cases add 16 lines
 and are [scored separately](#intel-results-outside-the-defined-range).
 Both Windows builds on Intel passed and differed from the saved transcript
-on three raw results, each by one ULP. The earlier 425-line software output
+on three raw results, each by one ULP. Both widths on Windows Arm64 and Arm
+Linux reproduced those same three differences at `997d2ed`. The earlier 425-line software output
 also matched across Windows Arm64, macOS (Apple M5 Pro), Arm Linux and
 both guest widths inside the big-endian m68 and sparcos emulators.
 
@@ -308,6 +311,8 @@ Rosetta in macOS.
 | QEMU 10.2.1 | `FYL2XP1` | 2,000 | 0 | 0 | 2,000 | 966 |
 | Rosetta 2 | `F2XM1` | 1,992 | 8 | 0 | 1,996 | 1,994 |
 | Rosetta 2 | `FYL2XP1` | 763 | 107 | 1,130 (up to 649 ULP) | 2,000 | 1,385 |
+| Prism, both widths and modes | `F2XM1` | 0 | 2 | 1,998 (up to 2,470,585 ULP) | 0 | 1,012 |
+| Prism, both widths and modes | `FYL2XP1` | 0 | 1 | 1,999 (up to 5,017 ULP) | 0 | 1,089 |
 
 QEMU never sets C1, so its agreement counts are the results it rounded down.
 
@@ -324,6 +329,34 @@ An earlier sample of 612 inputs, weighted toward tiny arguments, gives a
 clearer view of Rosetta's `F2XM1` flags. It reported PE for no argument below
 2⁻¹⁵ in magnitude and for only 46 of the 72 larger ones. Its `FYL2XP1` always
 set PE.
+
+### Exponentials and logarithms on Prism
+
+On Windows 11 Arm64 build 28000, switching from default to [80-bit
+mode](#prism-on-windows-on-arm) changed **none of the 6,024 results or
+masked status words** in either the x86 or x64 probe. The same executable
+also added 1 and 2⁻⁶⁰ with x87 instructions. That control returned 1 in
+default mode, exactly 1 + 2⁻⁶⁰ in 80-bit mode and 1 again after restoring
+defaults. The restored runs reproduced the original outputs.
+
+The probe loaded the [Python test's binary operands](../tests/test_x87_exp_log.py)
+with `FLDT` after `FNINIT`, read `FNSTSW` immediately after the instruction
+and stored the result with `FSTPT`. All 6,000 random results had the low
+11 significand bits clear, consistent with at most 53 significant bits.
+All 6,024 cases returned `000` under the `023f` mask. C1 therefore agreed
+only when the result did not exceed the exact magnitude. The only x86/x64
+difference was the sign of a quiet NaN for `FYL2XP1` of the smallest
+positive extended subnormal with y = 2¹⁶³⁸³. The correct result is finite.
+
+* **Endpoints and zeros.** Across three precision settings and four rounding
+  modes, both Prism modes preserved both signed zeros and returned exactly
+  1 and −0.5 for `F2XM1(±1)`. PE stayed clear at both endpoints, unlike Intel.
+* **Tiny arguments.** A separate sweep tested x = ±2⁻ⁿ for n = 1 through 100.
+  For every n from 55 through 100, `F2XM1` of the positive input returned
+  **−2⁻⁵³** (`bfca 8000000000000000`), and the negative input gave +0.
+  With y = 1, `FYL2XP1` retained a nonzero result for both signs throughout
+  the sweep. For the small input where Rosetta returned zero below, Prism
+  returned `3fbf afc524231c236000`.
 
 ### FYL2XP1 on Rosetta 2
 
@@ -421,6 +454,20 @@ Windows and Linux results bit for bit, including status.
 All 110 Intel misses were one ULP smaller in magnitude than the rounded
 reference. Both Windows emulators matched the reference values and flags on
 all 2,005 cases. Recomputing at 220 decimal digits confirmed the references.
+
+### Prism outside the defined range
+
+Both widths and both Prism modes gave the same results on the seed 456
+sample. Of 1,000 negative inputs, none matched the rounded reference and
+one was one ULP away. Of 1,000 positive inputs, two matched and all others
+were further than one ULP away. The largest distances from the rounded
+reference were 93,087 and 3,757 ULP respectively. Three of the five exact
+products matched. PE and C1 stayed clear throughout.
+
+Of the eight `tx87ops` cases above, Prism matched the rounded values for
+2¹⁰⁰·√2, 1 and −0.75. At x = −1 + 2⁻⁶⁴ and y = 1 it returned **−1**
+instead of −64. These inputs are outside Intel's specified range, so these
+differences describe compatibility with the tested CPU.
 
 ### Why the value of pi matters
 
