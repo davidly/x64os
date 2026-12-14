@@ -1,7 +1,7 @@
 # Floating-point accuracy on x86
 
 Measured through 2026-12-14. The Intel and Windows software x87 measurements
-include the `F2XM1` endpoint correction after `5dbb3ca`.
+include the expanded `FYL2XP1` tests at `ced53b4`.
 
 **x64os, x32os and Rosetta 2 matched Intel hardware on every rounding case they ran
 directly.** QEMU 10.2.1 returned the same values but differed on the x87 C1 bit
@@ -48,7 +48,7 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   results](#software-exponential-and-logarithmic-precision), and every one of
   4,000 random inputs and 3,815 inputs spread over all magnitudes in the defined
   ranges. Outside the defined `FYL2XP1` range, where Intel documents no result,
-  it also returns [correctly rounded values](#fyl2xp1-outside-its-defined-range). Their
+  it also [correctly rounded all 2,005 additional test cases](#intel-results-outside-the-defined-range). Their
   exception responses are masked only: unmasking an exception doesn't fault. The
   x86-64 Linux build uses the host's x87, so it inherits the host's behavior,
   including QEMU's when it runs under QEMU.
@@ -179,12 +179,13 @@ input set directly against the software implementation.
 ### Intel hardware comparison
 
 Native 32-bit and 64-bit code on Windows and Linux and both Intel Linux
-emulators reproduced the [425-line Intel transcript](intel-tx87ops.txt)
-after normalizing line endings, including with the updated C1 and PE checks.
-The software x87 passed and differed from the saved transcript on three raw
-results, each by one ULP. Both guest widths gave the same results on Windows
-(Intel and Arm64), macOS (Apple M5 Pro) and Arm Linux. Running both widths inside
-the big-endian m68 and sparcos emulators reproduced all 425 software lines.
+emulators reproduced the [441-line Intel transcript](intel-tx87ops.txt)
+after normalizing line endings. The eight new out-of-range cases add 16 lines
+and are [scored separately](#intel-results-outside-the-defined-range).
+Both Windows builds on Intel passed and differed from the saved transcript
+on three raw results, each by one ULP. The earlier 425-line software output
+also matched across Windows Arm64, macOS (Apple M5 Pro), Arm Linux and
+both guest widths inside the big-endian m68 and sparcos emulators.
 
 The reference column is the exact result rounded to 64 bits. Trig references
 use Intel's 66-bit pi. The distances compare rounded results.
@@ -274,8 +275,8 @@ The [software test](../tests/test_x87_exp_log.py) supplies 2,000 random
 inputs per instruction with seed 123. Running those same binary operands
 through x87 instructions gave identical values and status in 32-bit and
 64-bit Windows and Linux code and both Linux emulators. Both Windows
-emulators matched the software references on all 4,019 inputs, including
-the nonrandom cases. Recomputing the random references at 220
+emulators matched the software references on all 6,024 inputs, including
+the original 4,019 and 2,005 additional out-of-range cases. Recomputing the random references at 220
 decimal digits preserved the 110-digit results and rounding directions.
 
 | Intel instruction | Correctly rounded | One ULP from rounded reference | PE set | C1 agrees with returned direction |
@@ -340,8 +341,10 @@ against the exact value, and correct bits are counted as in the trig tables abov
 | 2⁻¹⁰ to 2⁻⁵ | 34 ULP | 571 ULP | 58.9 | 0.50 ULP |
 | 2⁻⁵ to 0.293 | 2.2 ULP | 22 ULP | 62.8 | 0.50 ULP |
 
-For x = `3fbe f3ab48767734d7c1` (about 5.2 × 10⁻²⁰) Rosetta returned zero;
-the exact result is about 7.4 × 10⁻²⁰. The error grows as x shrinks,
+For x = `3fbe f3ab48767734d7c1` (about 5.2 × 10⁻²⁰) and y = 1, Rosetta
+returned zero. Intel and the Windows software x87 both returned the correctly
+rounded `3fbf afc524231c23642d` (about 7.4 × 10⁻²⁰), with PE set and C1 clear.
+The Rosetta error grows as x shrinks,
 consistent with rounding 1 + x to 64 bits before taking the logarithm. The
 five `FYL2XP1` inputs in tx87ops didn't expose this. 2⁻⁵⁰ and −2⁻⁴⁰ are powers
 of two, so 1 + x is exact, and the other three are large. Code
@@ -352,8 +355,9 @@ rounded every argument of both instructions.
 
 ### FYL2XP1 outside its defined range
 
-Intel documents `FYL2XP1` only for |x| < 1 − √2/2, but programs can pass
-any x > −1, and the implementations differ there. A December 14 sample used
+[Intel's instruction reference](https://cdrdv2-public.intel.com/835781/325462-sdm-vol-1-2abcd-3abcd-4.pdf#page=1075)
+leaves the result undefined outside the specified range. The following
+measurements describe the tested implementations. A December 14 sample used
 1,061 such inputs:
 * x between −1 and −0.293;
 * positive x from just above 0.293 to 2⁶⁴, and a few up to 2¹⁶³⁸³;
@@ -371,7 +375,9 @@ any x > −1, and the implementations differ there. A December 14 sample used
   median error of 508 ULP and a largest of 1,020. It now writes
   1 + x = 2ᵏ(1 + x′), with 1 + x′ between √2/2 and √2, and evaluates the same
   wide series for x′. Below 2⁶⁴, 1 + x is formed exactly. When 1 + x is a power of two
-  the result is exact, with neither PE nor C1. Examples are x = 1, −0.5 and −1 + 2⁻⁶⁴.
+  the logarithm is an exact integer, but multiplication by y can still require
+  rounding. For example, at x = 7 and y = 1 + 2⁻⁶³, Intel and software both
+  rounded the product upward and set PE and C1.
   All 11 denormal results and the overflows to infinity matched the exact values and rounding.
 * **Rosetta 2** stayed within 2.5 ULP everywhere outside the range, unlike its
   behavior for small x inside it.
@@ -382,7 +388,39 @@ any x > −1, and the implementations differ there. A December 14 sample used
   x = 0.4, −0.9, 3.5, 10¹⁰, 2¹⁰⁰·√2, 1, −0.75 and −1 + 2⁻⁶⁴. QEMU passes only
   the first.
 
-The Intel status for these inputs hasn't been recorded yet.
+### Intel results outside the defined range
+
+The Core Ultra 9 285H and the Windows software x87 correctly rounded all
+eight new `tx87ops` values. A separate probe captured `FNSTSW` before
+storing each result, using the [same status mask](#status-from-f2xm1-and-fyl2xp1)
+as the in-range tests. The last three results are exact. Intel set PE on all
+eight and also set C1 on two of the exact results.
+
+| x | y | Intel and Linux native x87 | Windows software x87 |
+|---|---:|---:|---:|
+| 0.4 | 1 | `020` | `020` |
+| −0.9 | 1 | `220` | `220` |
+| 3.5 | 1 | `220` | `220` |
+| 10¹⁰ | 1 | `020` | `020` |
+| 2¹⁰⁰·√2 | 0.5 | `220` | `220` |
+| 1 | −2 | `020` | `000` |
+| −0.75 | 3 | `220` | `000` |
+| −1 + 2⁻⁶⁴ | 1 | `220` | `000` |
+
+For a broader comparison we used the [Python test's](../tests/test_x87_exp_log.py)
+seed 456 and five exact cases. These inputs are separate from the 1,061
+above. Both guest widths on Linux reproduced the 32-bit and 64-bit native
+Windows and Linux results bit for bit, including status.
+
+| Inputs | Intel correctly rounded | Intel largest error | Intel PE set | Intel C1 agrees with returned direction |
+|---|---:|---:|---:|---:|
+| 1,000 negative x | 940 | 0.656 ULP | 1,000 | 932 |
+| 1,000 positive x | 950 | 0.649 ULP | 1,000 | 924 |
+| 5 exact products | 5 | 0 ULP | 5 | 3 |
+
+All 110 Intel misses were one ULP smaller in magnitude than the rounded
+reference. Both Windows emulators matched the reference values and flags on
+all 2,005 cases. Recomputing at 220 decimal digits confirmed the references.
 
 ### Why the value of pi matters
 

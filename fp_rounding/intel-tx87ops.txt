@@ -220,6 +220,22 @@ fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
   raw fyl2xp1 0.28, -2     bffe b6587b432e47501c  expected bffe b6587b432e47501b  ulps 1
 fyl2xp1 0.28, -2           ok
+  raw fyl2xp1 0.4, 1       3ffd f889dd76982ede74  expected 3ffd f889dd76982ede74  ulps 0
+fyl2xp1 0.4, 1             ok
+  raw fyl2xp1 -0.9, 1      c000 d49a784bcd1b8afd  expected c000 d49a784bcd1b8afd  ulps 0
+fyl2xp1 -0.9, 1            ok
+  raw fyl2xp1 3.5, 1       4000 8ae00d1cfdeb43d0  expected 4000 8ae00d1cfdeb43d0  ulps 0
+fyl2xp1 3.5, 1             ok
+  raw fyl2xp1 1e10, 1      4004 84e08b2f62abb7e4  expected 4004 84e08b2f62abb7e4  ulps 0
+fyl2xp1 1e10, 1            ok
+  raw fyl2xp1 2^100.5, 0.5 4004 c900000000000000  expected 4004 c900000000000000  ulps 0
+fyl2xp1 2^100.5, 0.5       ok
+  raw fyl2xp1 1, -2        c000 8000000000000000  expected c000 8000000000000000  ulps 0
+fyl2xp1 1, -2              ok
+  raw fyl2xp1 -0.75, 3     c001 c000000000000000  expected c001 c000000000000000  ulps 0
+fyl2xp1 -0.75, 3           ok
+  raw fyl2xp1 -1+2^-64, 1  c005 8000000000000000  expected c005 8000000000000000  ulps 0
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
   raw fsin 3ffe 8000000000000000 3ffd f57743a2582f7f44  expected 3ffd f57743a2582f7f44  ulps 0
