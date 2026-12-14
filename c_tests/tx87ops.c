@@ -415,6 +415,25 @@ static void test_f2xm1_fyl2xp1()
         check_status( fy[ i ].name, r, fy[ i ].expected, fy[ i ].up, sw );
     }
 
+    // Outside the defined range |x| < 1 - sqrt(2)/2 Intel documents no result, but an accurate y * log2(1 + x) is
+    // what programs expect. Only the values are checked; the last three are exact.
+    struct { const char * name; x80 x, y, expected; } fyo[] = {
+        { "fyl2xp1 0.4, 1", X( 0x3ffd, 0xcccccccccccccccdull ), one, X( 0x3ffd, 0xf889dd76982ede74ull ) },
+        { "fyl2xp1 -0.9, 1", X( 0xbffe, 0xe666666666666666ull ), one, X( 0xc000, 0xd49a784bcd1b8afdull ) },
+        { "fyl2xp1 3.5, 1", X( 0x4000, 0xe000000000000000ull ), one, X( 0x4000, 0x8ae00d1cfdeb43d0ull ) },
+        { "fyl2xp1 1e10, 1", X( 0x4020, 0x9502f90000000000ull ), one, X( 0x4004, 0x84e08b2f62abb7e4ull ) },
+        { "fyl2xp1 2^100.5, 0.5", X( 0x4063, 0xb504f333f9de6484ull ), X( 0x3ffe, 0x8000000000000000ull ), X( 0x4004, 0xc900000000000000ull ) },
+        { "fyl2xp1 1, -2", one, X( 0xc000, 0x8000000000000000ull ), X( 0xc000, 0x8000000000000000ull ) },
+        { "fyl2xp1 -0.75, 3", X( 0xbffe, 0xc000000000000000ull ), three, X( 0xc001, 0xc000000000000000ull ) },
+        { "fyl2xp1 -1+2^-64, 1", X( 0xbffe, 0xffffffffffffffffull ), one, X( 0xc005, 0x8000000000000000ull ) },
+    };
+    for ( size_t i = 0; i < sizeof( fyo ) / sizeof( fyo[ 0 ] ); i++ )
+    {
+        x80 r;
+        __asm__ volatile( "fninit\n fldt %2\n fldt %1\n fyl2xp1\n fstpt %0\n fninit\n" : "=m"( r ) : "m"( fyo[ i ].x ), "m"( fyo[ i ].y ) : X87_CLOBBERS );
+        check_close( fyo[ i ].name, r, fyo[ i ].expected );
+    }
+
     // exact cases
     x80 r;
     const x80 zeros[] = { pos_zero, neg_zero };

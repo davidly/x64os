@@ -27,7 +27,9 @@ int main() {
         x.sign = xe >> 15; x.exp = xe & 0x7fff; x.sig = xs;
         y.sign = ye >> 15; y.exp = ye & 0x7fff; y.sig = ys;
         ext80::clear_status();
-        ext80 r = ys ? ext80::fyl2xp1_series(x, y) : ext80::f2xm1_series(x);
+        // FYL2XP1 outside its defined range |x| < 1 - sqrt(2)/2 takes the wide path.
+        bool wide = x.exp > 0x3ffd || (x.exp == 0x3ffd && x.sig > 0x95f619980c4336f7ULL);
+        ext80 r = !ys ? ext80::f2xm1_series(x) : wide ? ext80::fyl2xp1_wide(x, y) : ext80::fyl2xp1_series(x, y);
         std::printf("%04x %016llx %03x\n", unsigned(r.exp | (r.sign << 15)), (unsigned long long)r.sig,
                     unsigned(ext80::get_status() & 0x23f));
     }
@@ -97,6 +99,29 @@ def vectors():
     yield '0000 0000000000000001 7ffe 8000000000000000', f'{text} {status | 0x02:03x}'
     yield '8000 0000000000000001 0000 0000000000000000', '8000 0000000000000001 232'
     yield '0000 0000000000000001 8001 8000000000000000', '8000 0000000000000000 032'
+
+    # FYL2XP1 outside the defined range, with its own generator so the cases above keep their order: x in
+    # (-1, -(1 - sqrt(2)/2)), and positive x from just above the bound to 2^300, with random y.
+    rng = random.Random(456)
+    bound = int((1 - two.sqrt() / 2) * two ** 64)
+    for _ in range(1000):
+        x = -Decimal(rng.randrange(bound + 1, 2 * ONE)) * two ** -64
+        y = Decimal(rng.randrange(ONE, 2 * ONE)) * two ** rng.randrange(-80, 80) * rng.choice((1, -1))
+        yield bits(x) + ' ' + bits(y), expect((1 + x).ln() * y / ln2)
+    for _ in range(1000):
+        e = rng.randrange(-65, 300)
+        x = Decimal(rng.randrange(ONE, 2 * ONE)) * two ** e
+        if x * two ** 64 <= bound:
+            continue
+        y = Decimal(rng.randrange(ONE, 2 * ONE)) * two ** rng.randrange(-80, 80) * rng.choice((1, -1))
+        yield bits(x) + ' ' + bits(y), expect((1 + x).ln() * y / ln2)
+
+    # When 1 + x is a power of two the result is exact, with neither PE nor C1.
+    yield bits(Decimal(1)) + ' ' + bits(Decimal(1)), '3fff 8000000000000000 000'
+    yield bits(Decimal('-.5')) + ' ' + bits(Decimal(1)), 'bfff 8000000000000000 000'
+    yield bits(Decimal(3)) + ' ' + bits(Decimal(3)), '4001 c000000000000000 000'
+    yield bits(two ** -64 - 1) + ' ' + bits(Decimal(1)), 'c005 8000000000000000 000'
+    yield bits(two ** 63 - 1) + ' ' + bits(Decimal(-1)), 'c004 fc00000000000000 000'
 
 
 class ExpLogTests(unittest.TestCase):

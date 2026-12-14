@@ -4996,7 +4996,11 @@ void x64::x87_fbstp( uint64_t ea )
         ext80 r;
         // Largest extended significand below 1 - sqrt( 2 ) / 2 at exponent -2.
         if ( ex.exp > 0x3ffd || ( ex.exp == 0x3ffd && ex.sig > 0x95f619980c4336f7ULL ) )
-            r = ey * ( ext80::make_one( false ) + ex ).log2(); // outside the defined range
+        {
+            // Outside the defined range. x <= -1, infinities and zero y take the ordinary arithmetic's special cases.
+            bool special = ex.is_inf() || ( ex.sign && ex.exp >= 0x3fff ) || ey.is_zero() || ey.is_inf();
+            r = special ? ey * ( ext80::make_one( false ) + ex ).log2() : ext80::fyl2xp1_wide( ex, ey );
+        }
         else if ( ex.is_zero() || ey.is_zero() || ey.is_inf() )
             r = ex * ey;
         else

@@ -25,8 +25,12 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   66-bit pi, so for large arguments they match Intel's convention rather than
   the mathematical sine ([see below](#why-the-value-of-pi-matters)).
 * **Rosetta 2** matches Intel on every rounding case, flags and C1 included,
-  and on every `FSQRT` vector. Its transcendental results are within 2 ULP.
-  On the 3,600-argument sample every sine, cosine and tangent was within 1.19 ULP
+  and on every `FSQRT` vector. Its `F2XM1` stays within 0.86 ULP, but
+  **its `FYL2XP1` loses accuracy for small x**. `FYL2XP1` exists to
+  avoid exactly this cancellation. The results behave as if
+  Rosetta computes log₂ of the rounded 1 + x: a median of 37 correct bits for
+  x between 2⁻⁴⁰ and 2⁻²⁰, and a result of zero for x near 2⁻⁶⁵
+  ([see below](#fyl2xp1-on-rosetta-2)). On the 3,600-argument sample every sine, cosine and tangent was within 1.19 ULP
   of the exact value under Intel's convention, against 0.68 ULP for Intel. Where
   Rosetta and Intel disagreed, Intel was the correctly rounded one about
   two times in three. Its `F2XM1` doesn't report inexact results reliably
@@ -41,7 +45,10 @@ such as `FSIN`, how close is the answer to the intended mathematical result?
   value, as Intel does. It differed from Intel by one ULP on 319 of 10,800 trig
   results, and its tangent was correctly rounded more often than Intel's.
   The software x87 also [correctly rounded all 12 exponential and logarithmic
-  results](#software-exponential-and-logarithmic-precision). Their
+  results](#software-exponential-and-logarithmic-precision), and every one of
+  4,000 random inputs and 3,815 inputs spread over all magnitudes in the defined
+  ranges. Outside the defined `FYL2XP1` range, where Intel documents no result,
+  it also returns [correctly rounded values](#fyl2xp1-outside-its-defined-range). Their
   exception responses are masked only: unmasking an exception doesn't fault. The
   x86-64 Linux build uses the host's x87, so it inherits the host's behavior,
   including QEMU's when it runs under QEMU.
@@ -157,7 +164,7 @@ Rosetta 2 runs only 64-bit code.
 | Intel Core Ultra 9 285H, Windows and Linux | 204 | 70 | 12 |
 | x64os and x32os, native x87 on Intel Linux | 204 | 70 | 12 |
 | x64os and x32os, software x87 | 204 | 70 | 12 |
-| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 204 | 70 | 12 |
+| Rosetta 2, macOS 27.2.1 on Apple M5 Pro | 204 | 70 | 12 (see [FYL2XP1 on Rosetta 2](#fyl2xp1-on-rosetta-2)) |
 | QEMU 10.2.1 on Arm Linux | 204 | 13 | 12 |
 | Prism, default | 65 | 13 | 3 |
 | Prism, 80-bit | 199 | 13 | 3 |
@@ -287,20 +294,95 @@ rounding direction for inexact results.
 
 ### Other hosts
 
-A separate December 14 check used 612 inputs with normal results in the defined
-ranges, 306 for each instruction. It compared C1 and PE with the
-exact results:
-* **x64os, software x87:** matched on all 612.
-* **QEMU 10.2.1:** set PE on every inexact result but never set C1.
-* **Rosetta 2:** its `F2XM1` reported PE for no argument below 2⁻¹⁵ in
-  magnitude, and for only 46 of the 72 larger arguments. Its C1 matched the
-  rounding direction on 341 of the 612. Its `FYL2XP1` always set PE.
+The same 4,000 seeded random operands ran on the other implementations on
+December 14, scored like the Intel table above. x64os ran the software x87 on
+macOS. QEMU and Rosetta ran 64-bit code on the Apple M5 Pro: QEMU in Arm Linux,
+Rosetta in macOS.
 
-[tx87ops.c](../c_tests/tx87ops.c) prints a diagnostic only when the status
-check fails. The runs before the endpoint correction reported missing PE
-under Rosetta for `F2XM1` of 2⁻³³ and −2⁻⁶⁰. Under QEMU they reported missing C1 for the three results
-that were rounded up: `F2XM1` of −2⁻⁶⁰, and `FYL2XP1` of (−2⁻⁴⁰, 3) and
-(−0.25, 1).
+| Implementation | Instruction | Correctly rounded | One ULP from rounded reference | Further | PE set | C1 agrees with returned direction |
+|---|---|---:|---:|---:|---:|---:|
+| x64os, software x87 | `F2XM1` | 2,000 | 0 | 0 | 2,000 | 2,000 |
+| x64os, software x87 | `FYL2XP1` | 2,000 | 0 | 0 | 2,000 | 2,000 |
+| QEMU 10.2.1 | `F2XM1` | 2,000 | 0 | 0 | 2,000 | 982 |
+| QEMU 10.2.1 | `FYL2XP1` | 2,000 | 0 | 0 | 2,000 | 966 |
+| Rosetta 2 | `F2XM1` | 1,992 | 8 | 0 | 1,996 | 1,994 |
+| Rosetta 2 | `FYL2XP1` | 763 | 107 | 1,130 (up to 649 ULP) | 2,000 | 1,385 |
+
+QEMU never sets C1, so its agreement counts are the results it rounded down.
+
+At the `F2XM1` endpoints neither QEMU nor Rosetta matches Intel. Both return
+exactly 1 and −0.5 with PE and C1 clear, where Intel sets PE. Both preserve
+the sign of `F2XM1(±0)` without raising exceptions, as Intel does. The updated
+[tx87ops.c](../c_tests/tx87ops.c) therefore reports these status differences:
+* **Rosetta:** missing PE for `F2XM1` of 2⁻³³, −2⁻⁶⁰, 1 and −1.
+* **QEMU, both widths:** missing PE for `F2XM1` of 1 and −1, and missing C1 for
+  the three results rounded up: `F2XM1` of −2⁻⁶⁰, and `FYL2XP1` of
+  (−2⁻⁴⁰, 3) and (−0.25, 1).
+
+An earlier sample of 612 inputs, weighted toward tiny arguments, gives a
+clearer view of Rosetta's `F2XM1` flags. It reported PE for no argument below
+2⁻¹⁵ in magnitude and for only 46 of the 72 larger ones. Its `FYL2XP1` always
+set PE.
+
+### FYL2XP1 on Rosetta 2
+
+`FYL2XP1` computes y · log₂(1 + x) for |x| < 1 − √2/2 ≈ 0.293. It exists
+because forming 1 + x first discards the low bits of a small x. A December 14
+sweep used 30 random significands at each binary exponent from 2⁻⁶⁵ to 2⁻²,
+with either sign and y = 1. That gives 1,895 arguments in the defined range. Errors are measured
+against the exact value, and correct bits are counted as in the trig tables above.
+
+| \|x\| | Rosetta 2 median error | Rosetta 2 largest error | Rosetta 2 median correct bits | x64os software x87 largest error |
+|---|---:|---:|---:|---:|
+| below 2⁻⁴⁰ | 8.9 × 10¹⁴ ULP | all bits lost | 14.3 | 0.50 ULP |
+| 2⁻⁴⁰ to 2⁻²⁰ | 1.8 × 10⁸ ULP | 5.2 × 10¹¹ ULP | 36.6 | 0.50 ULP |
+| 2⁻²⁰ to 2⁻¹⁰ | 5,810 ULP | 6.8 × 10⁵ ULP | 51.5 | 0.50 ULP |
+| 2⁻¹⁰ to 2⁻⁵ | 34 ULP | 571 ULP | 58.9 | 0.50 ULP |
+| 2⁻⁵ to 0.293 | 2.2 ULP | 22 ULP | 62.8 | 0.50 ULP |
+
+For x = `3fbe f3ab48767734d7c1` (about 5.2 × 10⁻²⁰) Rosetta returned zero;
+the exact result is about 7.4 × 10⁻²⁰. The error grows as x shrinks,
+consistent with rounding 1 + x to 64 bits before taking the logarithm. The
+five `FYL2XP1` inputs in tx87ops didn't expose this. 2⁻⁵⁰ and −2⁻⁴⁰ are powers
+of two, so 1 + x is exact, and the other three are large. Code
+that relies on `FYL2XP1` to compute log(1 + x) for small x gets far less
+precision under Rosetta than on Intel. The same sweep found Rosetta's
+`F2XM1` within 0.86 ULP at every magnitude, and the software x87 correctly
+rounded every argument of both instructions.
+
+### FYL2XP1 outside its defined range
+
+Intel documents `FYL2XP1` only for |x| < 1 − √2/2, but programs can pass
+any x > −1, and the implementations differ there. A December 14 sample used
+1,061 such inputs:
+* x between −1 and −0.293;
+* positive x from just above 0.293 to 2⁶⁴, and a few up to 2¹⁶³⁸³;
+* values of x that make 1 + x a power of two;
+* y from tiny to huge, including a denormal.
+
+| Implementation | Correctly rounded / 1,043 normal results | Largest error | C1 and PE right |
+|---|---:|---:|---:|
+| x64os, software x87 | 1,043 | 0.50 ULP | 1,043 |
+| Rosetta 2 | 1,004 | 2.49 ULP | 1,025 C1, 1,041 PE |
+| QEMU 10.2.1 | 53 of the 54 it computed | 0.501 ULP | PE 54; C1 never set |
+
+* **x64os:** before this change the software x87 fell back to
+  y · log₂(1 + x) in extended arithmetic. For 0.293 < |x| < 0.5 that had a
+  median error of 508 ULP and a largest of 1,020. It now writes
+  1 + x = 2ᵏ(1 + x′), with 1 + x′ between √2/2 and √2, and evaluates the same
+  wide series for x′. Below 2⁶⁴, 1 + x is formed exactly. When 1 + x is a power of two
+  the result is exact, with neither PE nor C1. Examples are x = 1, −0.5 and −1 + 2⁻⁶⁴.
+  All 11 denormal results and the overflows to infinity matched the exact values and rounding.
+* **Rosetta 2** stayed within 2.5 ULP everywhere outside the range, unlike its
+  behavior for small x inside it.
+* **QEMU 10.2.1** computed values only for x from −0.293 up to at least 0.405.
+  For x below −0.293 or from 0.433 upward it returned the indefinite NaN and
+  set the invalid-operation flag (IE) for all 1,004 such inputs.
+  [tx87ops.c](../c_tests/tx87ops.c) now checks eight out-of-range values:
+  x = 0.4, −0.9, 3.5, 10¹⁰, 2¹⁰⁰·√2, 1, −0.75 and −1 + 2⁻⁶⁴. QEMU passes only
+  the first.
+
+The Intel status for these inputs hasn't been recorded yet.
 
 ### Why the value of pi matters
 

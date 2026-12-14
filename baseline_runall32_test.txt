@@ -64830,6 +64830,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -65174,6 +65182,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -65518,6 +65534,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -65862,6 +65886,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -66206,6 +66238,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -66550,6 +66590,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -66894,6 +66942,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -67238,6 +67294,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -67582,6 +67646,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok
@@ -67926,6 +67998,14 @@ fyl2xp1 -2^-40, 3          ok
 fyl2xp1 0.1, 1             ok
 fyl2xp1 -0.25, 1           ok
 fyl2xp1 0.28, -2           ok
+fyl2xp1 0.4, 1             ok
+fyl2xp1 -0.9, 1            ok
+fyl2xp1 3.5, 1             ok
+fyl2xp1 1e10, 1            ok
+fyl2xp1 2^100.5, 0.5       ok
+fyl2xp1 1, -2              ok
+fyl2xp1 -0.75, 3           ok
+fyl2xp1 -1+2^-64, 1        ok
 f2xm1 -0                   8000 0000000000000000
 fyl2xp1 -0, 3              8000 0000000000000000
 fsin 3ffe 8000000000000000 ok

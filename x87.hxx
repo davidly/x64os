@@ -1850,6 +1850,26 @@ private:
     return shr(shl(u128_from64(x.sig), 61), EXP_BIAS - int(x.exp));
   } //series_abs
 
+  // Factor F with log2(1 + x) = x * F, for |x| = ax with 124 fractional bits and 1 + x in [sqrt(2)/2, sqrt(2)].
+  static u128 log2_1p_factor(u128 ax, bool neg) {
+    const u128 one = shl(u128_from64(1), 124);
+    const u128 log2e = add(shl(u128_from64(0x171547652b82fe17ULL), 64), u128_from64(0x77d0ffda0d23a7d1ULL));
+    // Newton iteration for 1/(1+x/2). Initial relative error < 0.21,
+    // squared at each iteration until limited by fixed-point precision.
+    u128 half = shr(ax, 1);
+    u128 den = neg ? sub(one, half) : add(one, half);
+    u128 inv = one;
+    for (int i = 0; i < 6; ++i)
+      inv = series_mul(inv, sub(shl(one, 1), series_mul(den, inv)));
+
+    // ln(1+x) = x * inv * (1 + u^2/3 + u^4/5 + ...), |u| = |x/(2+x)| < 0.172.
+    u128 u = series_mul(half, inv), u2 = series_mul(u, u);
+    u128 sum = u128_from64(0);
+    for (int k = 49; k >= 1; k -= 2)
+      sum = add(series_div(one, k), series_mul(u2, sum));
+    return series_mul(log2e, series_mul(inv, sum));
+  } //log2_1p_factor
+
   static ext80 series_result(const ext80& x, const ext80& y, u128 factor) {
     if (x.is_denormal() || y.is_denormal()) raise(SW_DE);
     int sx = clz64(x.sig), sy = clz64(y.sig);
@@ -1885,23 +1905,62 @@ private:
   } //f2xm1_series
 
   static ext80 fyl2xp1_series(const ext80& x, const ext80& y) {
-    const u128 one = shl(u128_from64(1), 124);
-    const u128 log2e = add(shl(u128_from64(0x171547652b82fe17ULL), 64), u128_from64(0x77d0ffda0d23a7d1ULL));
-    // Newton iteration for 1/(1+x/2). Initial relative error < 0.147,
-    // squared at each iteration until limited by fixed-point precision.
-    u128 half = shr(series_abs(x), 1);
-    u128 den = x.sign ? sub(one, half) : add(one, half);
-    u128 inv = one;
-    for (int i = 0; i < 6; ++i)
-      inv = series_mul(inv, sub(shl(one, 1), series_mul(den, inv)));
-
-    // ln(1+x) = x * inv * (1 + u^2/3 + u^4/5 + ...), |u| = |x/(2+x)| < 0.172.
-    u128 u = series_mul(half, inv), u2 = series_mul(u, u);
-    u128 sum = u128_from64(0);
-    for (int k = 49; k >= 1; k -= 2)
-      sum = add(series_div(one, k), series_mul(u2, sum));
-    return series_result(x, y, series_mul(log2e, series_mul(inv, sum)));
+    return series_result(x, y, log2_1p_factor(series_abs(x), x.sign));
   } //fyl2xp1_series
+
+  // y * log2(1 + x) for finite x > -1 outside the defined range, and finite nonzero y. Intel documents no result
+  // there, but hardware computes it accurately. Write 1 + x = 2^k * (1 + x') with sqrt(2)/2 <= 1 + x' < sqrt(2), so
+  // log2(1 + x) = k + log2(1 + x') and the series applies to x'. Below 2^64, 1 + x is exact in 128 bits, so a power
+  // of two gives the exact integer k. Above, the 1 is below the result's precision and is dropped.
+  static ext80 fyl2xp1_wide(const ext80& x, const ext80& y) {
+    const u128 one = shl(u128_from64(1), 124);
+    const u128 sqrt2 = add(shl(u128_from64(0x16a09e667f3bcc90ULL), 64), u128_from64(0x8b2fb1366ea957d3ULL));
+    if (y.is_denormal()) raise(SW_DE);
+
+    // 1 + x = m * 2^scale exactly (or x alone when huge). Out of range, x >= 1 - sqrt(2)/2 in magnitude, so s >= -65.
+    const int s = int(x.exp) - EXP_BIAS - 63;
+    u128 m;
+    int scale = s;
+    if (x.sign) m = sub(shl(u128_from64(1), -s), u128_from64(x.sig)); // -1 < x: 1 - |x| > 0
+    else if (s < 0) m = add(u128_from64(x.sig), shl(u128_from64(1), -s));
+    else if (s < 64) { m = add(shl(u128_from64(x.sig), s), u128_from64(1)); scale = 0; }
+    else m = u128_from64(x.sig);
+
+    // Normalize to 124 fractional bits, 1 <= f < 2, then fold into [sqrt(2)/2, sqrt(2)).
+    const int top = msb_index_u128(m);
+    int k = top + scale;
+    u128 f = (top <= 124) ? shl(m, 124 - top) : shr(m, top - 124);
+    if (ge(f, sqrt2)) {
+      f = shr(f, 1);
+      k++;
+    }
+    const bool xneg = !ge(f, one);
+    const u128 ax = xneg ? sub(one, f) : sub(f, one);
+
+    // T = k + log2(1 + x') with 100 fractional bits. |x' * factor| < 0.51 and k != 0 or |x'| > 0.29, so T is at
+    // least about 0.4 in magnitude and the fixed-point error of about 2^-96 is far below its last place.
+    const u128 frac = u128_is_zero(ax) ? u128_from64(0) : shr(series_mul(ax, log2_1p_factor(ax, xneg)), 24);
+    const bool kneg = k < 0;
+    const u128 kfix = shl(u128_from64(uint64_t(kneg ? -k : k)), 100);
+    bool tneg;
+    u128 t;
+    if (k == 0) { t = frac; tneg = xneg; }
+    else if (xneg == kneg) { t = add(kfix, frac); tneg = kneg; }
+    else { t = sub(kfix, frac); tneg = kneg; }
+
+    // Multiply by y's significand: the top 128 bits of the 192-bit product, with a sticky bit for the rest.
+    const int tt = msb_index_u128(t);
+    t = shl(t, 127 - tt);
+    const int sy = clz64(y.sig);
+    const uint64_t ys = y.sig << sy;
+    const int ey = (y.exp ? int(y.exp) : 1) - EXP_BIAS - sy;
+    const u128 a = mul64(u128_hi(t), ys), b = mul64(u128_lo(t), ys);
+    u128 v = add(a, u128_from64(u128_hi(b)));
+    if (u128_lo(b) && !(u128_lo(v) & 1)) v = add(v, u128_from64(1));
+    const int vt = msb_index_u128(v);
+    // t = T * 2^(227 - tt) and ys = |y| * 2^(63 - ey), so v = t * ys / 2^64 = T * |y| * 2^(226 - tt - ey).
+    return round_pack(v, vt - 63, tneg != y.sign, vt + tt + ey - 226);
+  } //fyl2xp1_wide
 
   // Intel-style floating compare condition codes
   // fccG = 0  (greater)
