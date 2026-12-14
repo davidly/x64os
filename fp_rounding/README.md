@@ -1,7 +1,10 @@
 # x86 floating-point rounding probe
 
+See [Floating-point accuracy](ACCURACY.md) for the Intel rules, measured differences between
+implementations and separate x87 transcendental tests.
+
 This folder measures how x86 implementations round floating-point results and set exception flags. It runs the same
-908 cases on each implementation and compares every result with a reference computed from the Intel SDM rules using
+908 cases where supported and compares every result with a reference computed from the Intel SDM rules using
 exact rational arithmetic. Implementations covered so far: Intel hardware (Windows and Linux), x64os, x32os, QEMU,
 Rosetta 2 and Windows Prism. To add or rerun a machine, see "Adding results from other machines" below.
 
@@ -46,14 +49,14 @@ missing. Read the `# x64os commit:` line at the top of a results file to see whi
 
 | results file | where it runs | status |
 |---|---|---|
-| x64os-linux-x64, x32os-linux-x64 | Intel machine, Linux (WSL) | current (edec190 or later): all 908 match |
-| x64os-windows-arm64, x32os-windows-arm64 | Windows on Arm | current (edec190 or later): all 908 match |
+| x64os-linux-x64, x32os-linux-x64 | Intel machine, Linux (WSL) | current (edec190 or later): all applicable cases match |
+| x64os-windows-arm64, x32os-windows-arm64 | Windows on Arm | current (edec190 or later): all applicable cases match |
 | x64os-linux-x64-on-qemu, x32os-linux-x64-on-qemu | Windows on Arm, WSL + QEMU | current (edec190 or later): only QEMU's 70 C1 cases differ |
-| x64os-windows-x64, x32os-windows-x64 | Intel machine, Windows | current (edec190 or later): all 908 match |
-| x64os-macos-arm64, x32os-macos-arm64 | Apple silicon Mac | current (edec190 or later): all 908 match |
+| x64os-windows-x64, x32os-windows-x64 | Intel machine, Windows | current (edec190 or later): all applicable cases match |
+| x64os-macos-arm64, x32os-macos-arm64 | Apple silicon Mac | current (edec190 or later): all applicable cases match |
 | intel*, rosetta-macos, qemu*, prism* | hardware and other emulators | current; don't depend on x64os, so no rerun is needed |
 
-No pair is stale. After a later change to the x64os floating-point code, refresh a pair on the machine named in the
+After a change to the x64os floating-point code, refresh a pair on the machine named in the
 table:
 
 1. `git pull`, and check that `git log` includes edec190 or later.
@@ -67,7 +70,7 @@ table:
 5. `compare.py --write`, then commit the two results/*.txt files **and** RESULTS.md together and push. RESULTS.md is
    generated from the results files, so committing one without the other leaves them out of step.
 
-The software x87 in x87.hxx matches all 908 cases on Windows on Arm, Windows on Intel and macOS. The native x87 path
+The software x87 in x87.hxx matches all applicable cases on Windows on Arm, Windows on Intel and macOS. The native x87 path
 (GCC builds on x86 hosts) matches on Intel hardware, as the Linux results show.
 
 ## Adding results from other machines
@@ -100,6 +103,13 @@ python3 fp_rounding/compare.py --write  # regenerate RESULTS.md
 
 Windows: run the same commands with `.\mr.bat x64os`, `.\mr.bat x32os` and `py -3` in place of `python3`.
 
+For a Prism precision comparison, first capture the default setting. Enable
+**Disable floating point optimization** on the Windows probe executable, then run
+`py -3 fp_rounding/run.py run native64 --name prism64-80bit` or
+`py -3 fp_rounding/run.py run native32 --name prism86-80bit`. Record the setting in
+the capture header and restore the previous setting after testing. Run
+`py -3 fp_rounding/compare.py --write` after updating the headers.
+
 Then commit the new results/*.txt files and RESULTS.md, and push.
 
 What each machine adds:
@@ -130,13 +140,16 @@ python3 fp_rounding/compare.py --diff intel64-linux rosetta-macos
 Questions the results answered (see Findings):
 - Does Intel hardware match expected.txt exactly?
 - Does Rosetta compute x87 at the full 64-bit precision, honour precision control, and set the x87 exception flags and
-  C1? Prism does none of these.
+  C1? How does the Prism precision setting affect each measurement?
 - Does Rosetta follow x86 FTZ, DAZ, tininess and default-NaN rules in SSE? Prism x86 uses Arm's rules instead.
 - Do all the x64os columns still show zero wrong values on real x86 hardware and on the Mac?
 
-## Findings so far (2026-12-12)
+## Findings from the 2026-12-12 runs
 
-- **Intel hardware (Windows and Linux):** matches expected.txt exactly, values and flags, in 64-bit and 32-bit code.
+The Prism findings below describe the default settings. For the 2026-12-14 runs with
+**Disable floating point optimization** enabled, see [the comparison](ACCURACY.md#prism-on-windows-on-arm).
+
+- **Intel hardware (Windows and Linux):** matches every applicable value and flag in expected.txt (908 in 64-bit code, 884 in 32-bit code).
 - **Rosetta 2 (macOS 27.2.1, Apple M5 Pro):** identical to the Intel hardware in all 908 cases. It computes x87 at the
   full 64-bit precision, honours precision control, and sets the x87 exception flags and C1. Its SSE follows the x86
   rules for FTZ, DAZ, tininess and default NaNs, flags included.
@@ -145,13 +158,12 @@ Questions the results answered (see Findings):
   CPUID doesn't report SSE4.1, so the ROUNDSD cases print `skip`.
   - Every x64os and x32os result was recorded after the exception-flag change (edec190). x64os sets the MXCSR
     exception flags and the x87 status-word exception flags and C1, as masked responses: unmasking an exception
-    doesn't fault. With the software x87 every one of the 908 cases matches, flags included, on Windows on Arm,
+    doesn't fault. With the software x87 every applicable case matches, flags included, on Windows on Arm,
     Windows on Intel and macOS (Apple M5 Pro).
   - The native x87 path runs the guest's instruction on the host x87 and reads its status word. On Intel hardware
-    (Linux) it matches all 908 cases, C1 included. Under QEMU it matches everything except C1, which QEMU doesn't
+    (Linux) it matches all applicable cases, C1 included. Under QEMU it matches everything except C1, which QEMU doesn't
     emulate.
-  - Not emulated: the x87 stack fault (SF), flags from transcendental instructions (fsin, fyl2x and so on), and
-    faults for unmasked exceptions.
+  - The rounding probe does not exercise stack faults, transcendental functions or unmasked traps.
   - Flags for instructions this probe doesn't cover were checked against Prism x64, whose SSE matches Intel here, on
     552 more cases. Those cases cover comisd, ucomisd, minsd, maxsd, cmpsd, cvtss2sd, cvtsi2sd and cvtsi2ss, with and
     without DAZ.
@@ -163,9 +175,9 @@ Questions the results answered (see Findings):
     - 64-bit CVTSD2SI saturated instead of returning 0x8000000000000000.
     - FSQRT of a negative number returned the wrong NaN.
 - **QEMU 10.2.1:** every value is correct. Its only difference is that it never sets x87 C1.
-- **Prism x64 (Windows 11 on Arm):** SSE is exact, flags included. Its x87 computes at double precision, ignores
+- **Prism x64 (Windows 11 on Arm, default settings):** SSE is exact, flags included. Its x87 computes at double precision, ignores
   precision control, and never sets status-word exception flags or C1. As a result, FIST m64 and FST m32 round twice.
-- **Prism x86:** everything above, plus Arm rules in SSE and x87:
+- **Prism x86 (default settings):** everything above, plus Arm rules in SSE and x87:
   - It returns a positive default NaN.
   - FTZ detects tininess before rounding, and FTZ and DAZ each flush both inputs and outputs.
   - Most MXCSR exception flags are never set.

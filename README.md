@@ -17,6 +17,8 @@ to run the test suite.
 
 80-bit x87 floating point works via software emulation or emulation built on native amd64/x64 x87
 if the gnu g++ compiler is used on x86 or amd64.
+See [Floating-point accuracy](fp_rounding/ACCURACY.md) for comparisons with Intel hardware,
+Prism, Rosetta 2 and QEMU across rounding modes, status flags and x87 math.
 
 Files:
 
@@ -406,6 +408,8 @@ Use `OUTPUT=/path/to/emulator` to choose another output, or
 interface. Old platform/compiler-specific host launchers have been removed;
 Windows batch files and guest cross-compilation scripts retain their own roles.
 
+## Floating-point tests
+
 The x87 square-root regression runs with `python3 -m unittest discover -s tests`.
 Install `libmpfr-dev` and `pkg-config` on Ubuntu to enable the independent MPFR
 oracle: 8,144 inputs at all three precision settings and all four rounding modes,
@@ -433,6 +437,8 @@ native x87, x87.hxx does that reduction exactly with integer division and evalua
 80-bit kernels; across 3,600 random and near-multiple-of-pi/2 inputs every result is
 within 1 ulp of the correctly rounded value for that reduction, as Rosetta's are. An
 x86 host runs its own instructions. QEMU computes these in double precision.
+
+## Compiler-specific references and other regression tests
 
 The Linux compiler-sensitive `ttypes` and fast-math `td` references use fresh
 builds with GCC 14.3.0 and Ubuntu Clang 21.1.8. Every updated static binary must
