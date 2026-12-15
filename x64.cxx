@@ -8910,13 +8910,42 @@ _prefix_is_set:
                         }
                         else if ( 2 == regs[ rax ].d )
                         {
-                            // Legacy cache/TLB descriptor leaf. AL is the number of times
-                            // software must execute CPUID leaf 2 to obtain all descriptors.
-                            // Advertise one iteration but no descriptor bytes.
+                            // One iteration. Match the cache geometry in leaf 4:
+                            // 32 KiB L1 data and instruction, 256 KiB L2, 2 MiB L3.
+                            // Older glibc needs a nonzero cache size to size large copies.
                             regs[ rax ].q = 1;
+                            regs[ rbx ].q = 0x2521302c;
+                            regs[ rcx ].q = 0;
+                            regs[ rdx ].q = 0;
+                        }
+                        else if ( 4 == regs[ rax ].d )
+                        {
+                            struct cache_geometry
+                            {
+                                uint32_t type;
+                                uint32_t level;
+                                uint32_t sets;
+                            };
+                            static constexpr cache_geometry caches[] = {
+                                { 1, 1,   64 }, // L1 data
+                                { 2, 1,   64 }, // L1 instruction
+                                { 3, 2,  512 }, // L2 unified
+                                { 3, 3, 4096 }, // L3 unified
+                            };
+                            const uint32_t subleaf = regs[ rcx ].d;
+                            regs[ rax ].q = 0;
                             regs[ rbx ].q = 0;
                             regs[ rcx ].q = 0;
                             regs[ rdx ].q = 0;
+                            if ( subleaf < sizeof( caches ) / sizeof( caches[ 0 ] ) )
+                            {
+                                const cache_geometry & cache = caches[ subleaf ];
+                                // Self-initializing caches on one virtual core.
+                                regs[ rax ].q = cache.type | ( cache.level << 5 ) | ( 1u << 8 );
+                                // Eight ways, one partition, and 64-byte lines.
+                                regs[ rbx ].q = ( 7u << 22 ) | 63u;
+                                regs[ rcx ].q = cache.sets - 1;
+                            }
                         }
                         else if ( regs[ rax ].d <= 7 )
                         {
