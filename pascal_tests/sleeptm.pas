@@ -3,7 +3,7 @@ program sleeptm;
 {$mode objfpc}
 
 uses
-  BaseUnix, Linux, SysUtils;
+  BaseUnix, Linux;
 
 { TRUsage and RUSAGE_SELF not in FPC Linux RTL; define manually.
   Uses TTimeVal and clong which are platform-sized (8/16 bytes on x86_64, 4/8 on i386)
@@ -35,7 +35,7 @@ const
   On x86_64 System V ABI, args 1+2 are already in rdi/rsi which are also the
   syscall arg registers, so only the syscall number needs loading.
   On i386 register convention, args arrive in eax/edx and must move to ebx/ecx.
-  Returns 0 on success; getrusage(RUSAGE_SELF, valid_ptr) never fails in practice. }
+  Returns 0 on success or a negative Linux error number. }
 function my_getrusage(who: cint; var ru: TRUsage): cint; assembler;
 asm
 {$ifdef CPUX86_64}
@@ -64,141 +64,187 @@ asm
 {$endif}
 end;
 
-function timespec_diff_ms(const a, b: TTimeSpec): Int64;
-var
-  sec_diff : Int64;
-  nsec_diff: Int64;
-begin
-  sec_diff  := a.tv_sec - b.tv_sec;
-  nsec_diff := a.tv_nsec - b.tv_nsec;
+const
+  { Linux x86 guests use USER_HZ = 100. }
+  ticks_per_second = 100;
+  us_per_second = 1000000;
+  target_sleep_us = 200000;
+  target_busy_us = 100000;
+  watchdog_us = 1000000;
+  tick_tolerance_us = 2 * us_per_second div ticks_per_second + 15000;
 
-  if nsec_diff < 0 then
-  begin
-    Dec(sec_diff);
-    Inc(nsec_diff, 1000000000);
+type
+  TSample = record
+    monotonic_us: Int64;
+    ticks: TClock;
+    cpu_ticks: TTms;
+    usage: TRUsage;
   end;
 
-  Result := sec_diff * 1000 + (nsec_diff div 1000000);
+function ReadClock(id: cint): Int64;
+var
+  value: TTimeSpec;
+  res: cint;
+begin
+  value.tv_sec := -1;
+  value.tv_nsec := -1;
+  res := clock_gettime(id, @value);
+  if res <> 0 then
+  begin
+    WriteLn('clock_gettime(', id, ') failed with error ', fpGetErrno);
+    Halt(1);
+  end;
+  if (value.tv_sec < 0) or (Int64(value.tv_sec) >= High(Int64) div us_per_second) or
+     (value.tv_nsec < 0) or (value.tv_nsec >= 1000000000) then
+  begin
+    WriteLn('clock_gettime(', id, ') returned an invalid timespec');
+    Halt(1);
+  end;
+  Result := Int64(value.tv_sec) * us_per_second + value.tv_nsec div 1000;
 end;
 
-const
-  { These are short so the test is fast, but many times longer than a 10ms clock tick }
-  target_sleep_ms = 200;
-  target_busy_ms  = 100;
-  target_total_ms = target_sleep_ms + target_busy_ms;
+function ValidCpuTime(const value: TTimeVal): Boolean;
+begin
+  Result := (value.tv_sec >= 0) and (Int64(value.tv_sec) < High(Int64) div us_per_second) and
+            (value.tv_usec >= 0) and (value.tv_usec < us_per_second);
+end;
+
+function ReadTicks(var cpu_ticks: TTms): TClock;
+begin
+  Result := fpTimes(cpu_ticks);
+  if Result = TClock(-1) then
+  begin
+    WriteLn('times failed with error ', fpGetErrno);
+    Halt(1);
+  end;
+end;
+
+procedure TakeSample(var value: TSample);
+var
+  res: cint;
+begin
+  FillChar(value.cpu_ticks, SizeOf(value.cpu_ticks), $ff);
+  value.ticks := ReadTicks(value.cpu_ticks);
+  if (value.cpu_ticks.tms_utime < 0) or (value.cpu_ticks.tms_stime < 0) or
+     (value.cpu_ticks.tms_cutime < 0) or (value.cpu_ticks.tms_cstime < 0) then
+  begin
+    WriteLn('times returned invalid CPU counters');
+    Halt(1);
+  end;
+  FillChar(value.usage, SizeOf(value.usage), $ff);
+  res := my_getrusage(RUSAGE_SELF, value.usage);
+  if res <> 0 then
+  begin
+    WriteLn('getrusage failed with syscall result ', res);
+    Halt(1);
+  end;
+  if not ValidCpuTime(value.usage.ru_utime) or not ValidCpuTime(value.usage.ru_stime) then
+  begin
+    WriteLn('getrusage returned invalid CPU counters');
+    Halt(1);
+  end;
+  value.monotonic_us := ReadClock(CLOCK_MONOTONIC);
+end;
+
+function CpuDeltaUs(const first, last: TTimeVal): Int64;
+begin
+  Result := (Int64(last.tv_sec) - first.tv_sec) * us_per_second +
+            Int64(last.tv_usec) - first.tv_usec;
+end;
+
+procedure CheckPhase(const name: string; const first, last: TSample;
+                     minimum_us, maximum_us: Int64; expect_cpu_work: Boolean);
+var
+  elapsed_us, elapsed_ticks, tick_us: Int64;
+  user_ticks, system_ticks, user_us, system_us: Int64;
+begin
+  elapsed_us := last.monotonic_us - first.monotonic_us;
+  elapsed_ticks := Int64(last.ticks) - first.ticks;
+  tick_us := elapsed_ticks * us_per_second div ticks_per_second;
+  if (elapsed_us < minimum_us) or (elapsed_us > maximum_us) or (elapsed_ticks <= 0) or
+     (tick_us < elapsed_us - tick_tolerance_us) or (tick_us > elapsed_us + tick_tolerance_us) then
+  begin
+    WriteLn(name, ': monotonic ', elapsed_us, ' us, times() ', tick_us, ' us');
+    Halt(1);
+  end;
+
+  user_ticks := Int64(last.cpu_ticks.tms_utime) - first.cpu_ticks.tms_utime;
+  system_ticks := Int64(last.cpu_ticks.tms_stime) - first.cpu_ticks.tms_stime;
+  user_us := CpuDeltaUs(first.usage.ru_utime, last.usage.ru_utime);
+  system_us := CpuDeltaUs(first.usage.ru_stime, last.usage.ru_stime);
+  if (user_ticks < 0) or (system_ticks < 0) or (user_us < 0) or (system_us < 0) or
+     (expect_cpu_work and (((user_ticks = 0) and (system_ticks = 0)) or
+                           ((user_us = 0) and (system_us = 0)))) then
+  begin
+    WriteLn(name, ': times() CPU deltas ', user_ticks, '/', system_ticks,
+            ' ticks, getrusage() ', user_us, '/', system_us, ' us');
+    Halt(1);
+  end;
+end;
 
 var
-  start_cycles, end_cycles: QWord;
-  t_start, t_after_sleep, t_end: TTimeSpec;
-  sts_start, sts_sleep_end, sts_end: TTimeSpec;
-  tms_start, tms_sleep_end, tms_end, tms_dummy: TTms;
-  cend_sleep, cbusy_loop: TClock;
+  before_sleep, after_sleep, after_work: TSample;
+  scratch_ticks: TTms;
   request: TTimeSpec;
-  usage: TRUsage;
-  clk_tck: Int64;
-  busy_work: QWord;
-  busy_time: Int64;
-  user_ms, system_ms: QWord;
-  sleep_ms, total_ms: Int64;
-  cgt_sleep_duration, cgt_duration: LongWord;
-  res: cInt;
+  work_start, now_ticks: TClock;
+  now_us: Int64;
+  cycles_before, cycles_after_sleep: QWord;
+  work, iterations, i: LongInt;
 
 begin
-  start_cycles := rdtsc;
-  clock_gettime(CLOCK_MONOTONIC, @t_start);
+  WriteLn('clk_tck / number of linux ticks per second: ', ticks_per_second);
+  { Realtime is checked for validity. Elapsed time always uses the monotonic clock. }
+  ReadClock(CLOCK_REALTIME);
+  TakeSample(before_sleep);
+  cycles_before := rdtsc;
 
-  res := clock_gettime(CLOCK_MONOTONIC, @sts_start);
-  if res = -1 then
+  request.tv_sec := 0;
+  request.tv_nsec := target_sleep_us * 1000;
+  if fpNanosleep(@request, nil) <> 0 then
   begin
-    WriteLn(Format('clock_gettime failed with error %d', [fpGetErrno]));
+    WriteLn('nanosleep failed with error ', fpGetErrno);
     Halt(1);
   end;
+  cycles_after_sleep := rdtsc;
+  TakeSample(after_sleep);
+  CheckPhase('sleep', before_sleep, after_sleep, target_sleep_us - 20000,
+             target_sleep_us + 100000, False);
 
-  { sysconf(_SC_CLK_TCK) always returns 100 on Linux (USER_HZ) }
-  clk_tck := 100;
-  WriteLn(Format('clk_tck / number of linux ticks per second: %d', [clk_tck]));
-
-  fpTimes(tms_start);
-  request.tv_sec := target_sleep_ms div 1000;
-  request.tv_nsec := (target_sleep_ms mod 1000) * 1000000;
-  res := fpNanosleep(@request, nil);
-  if res = -1 then
-  begin
-    WriteLn(Format('nanosleep failed with error %d', [fpGetErrno]));
-    Halt(1);
-  end;
-
-  clock_gettime(CLOCK_MONOTONIC, @t_after_sleep);
-
-  cend_sleep := fpTimes(tms_sleep_end);
-
-  res := clock_gettime(CLOCK_MONOTONIC, @sts_sleep_end);
-  if res = -1 then
-  begin
-    WriteLn(Format('clock_gettime failed with error %d', [fpGetErrno]));
-    Halt(1);
-  end;
-
-  busy_work := 0;
+  work := 0;
+  iterations := 0;
+  work_start := ReadTicks(scratch_ticks);
   repeat
-    cbusy_loop := fpTimes(tms_dummy);
-    busy_time := (Int64(cbusy_loop - cend_sleep) * 1000) div clk_tck;
-    if busy_time >= target_busy_ms then
-      break;
-    busy_work := busy_work * QWord(busy_time);
-    busy_work := busy_work - 33;
-    busy_work := busy_work * 14;
+    { Keep actual work in the loop even at the higher optimization levels. }
+    for i := 1 to 256 do
+      InterlockedIncrement(work);
+    now_ticks := ReadTicks(scratch_ticks);
+    if now_ticks < work_start then
+    begin
+      WriteLn('times went backwards during the busy phase');
+      Halt(1);
+    end;
+    if (Int64(now_ticks) - work_start) * us_per_second div ticks_per_second >= target_busy_us then
+      Break;
+    if iterations mod 16 = 0 then
+    begin
+      now_us := ReadClock(CLOCK_MONOTONIC);
+      if (now_us < after_sleep.monotonic_us) or
+         (now_us - after_sleep.monotonic_us > watchdog_us) then
+      begin
+        WriteLn('busy phase: monotonic clock went backwards or times stalled');
+        Halt(1);
+      end;
+    end;
+    Inc(iterations);
   until False;
+  TakeSample(after_work);
+  CheckPhase('busy', after_sleep, after_work, target_busy_us - 25000,
+             target_busy_us + 100000, True);
 
-  fpTimes(tms_end);
-
-  user_ms := QWord(tms_end.tms_utime) * 1000 div QWord(clk_tck);
-  system_ms := QWord(tms_end.tms_stime) * 1000 div QWord(clk_tck);
-
-  res := my_getrusage(RUSAGE_SELF, usage);
-  if res = -1 then
+  if (cycles_after_sleep <= cycles_before) or (rdtsc <= cycles_after_sleep) then
   begin
-    WriteLn(Format('getrusage failed with error %d', [fpGetErrno]));
+    WriteLn('rdtsc did not advance during both phases');
     Halt(1);
   end;
-
-  user_ms := QWord(usage.ru_utime.tv_sec) * 1000 + QWord(usage.ru_utime.tv_usec) div 1000;
-  system_ms := QWord(usage.ru_stime.tv_sec) * 1000 + QWord(usage.ru_stime.tv_usec) div 1000;
-
-  if (user_ms = 0) or (system_ms = 0) then
-    WriteLn(Format('getrusage user time in ms: %d, system time %d', [Int64(user_ms), Int64(system_ms)]));
-
-  clock_gettime(CLOCK_MONOTONIC, @t_end);
-  sleep_ms := timespec_diff_ms(t_after_sleep, t_start);
-  total_ms := timespec_diff_ms(t_end, t_start);
-
-  res := clock_gettime(CLOCK_MONOTONIC, @sts_end);
-  if res = -1 then
-  begin
-    WriteLn(Format('clock_gettime failed with error %d', [fpGetErrno]));
-    Halt(1);
-  end;
-
-  { Allow up to 250 ms for host scheduling delays. }
-  if (sleep_ms < target_sleep_ms - 20) or (sleep_ms > target_sleep_ms + 250) or
-     (total_ms < target_total_ms - 20) or (total_ms > target_total_ms + 250) then
-    WriteLn(Format('milliseconds sleeping using chrono (should be ~%d) %d, milliseconds total (should be ~%d): %d',
-      [target_sleep_ms, sleep_ms, target_total_ms, total_ms]));
-
-  cgt_sleep_duration := LongWord(timespec_diff_ms(sts_sleep_end, sts_start));
-  cgt_duration := LongWord(timespec_diff_ms(sts_end, sts_start));
-
-  if (cgt_sleep_duration < target_sleep_ms - 20) or (cgt_sleep_duration > target_sleep_ms + 250) or
-     (cgt_duration < target_total_ms - 20) or (cgt_duration > target_total_ms + 250) then
-  begin
-    WriteLn(Format('millisecond sleep duration using clock_gettime (should be about %d ms): %u', [target_sleep_ms, cgt_sleep_duration]));
-    WriteLn(Format('millisecond duration using clock_gettime (should be about %d ms): %u', [target_total_ms, cgt_duration]));
-  end;
-
-  end_cycles := rdtsc;
-  if end_cycles <= start_cycles then
-    WriteLn('rdtsc end cycles 0x' + LowerCase(IntToHex(end_cycles, 1)) +
-            ' not greater than start cycles 0x' + LowerCase(IntToHex(start_cycles, 1)));
-
   WriteLn('sleepy time ended with great success');
 end.
