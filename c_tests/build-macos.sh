@@ -31,8 +31,11 @@ build_one() {
     clang_flags=(-mpopcnt -fcf-protection=none -U_FORTIFY_SOURCE)
     if [ "$bits" = 32 ]; then
         gnu_flags+=(-msse2 -mfpmath=sse)
-        # tatomic and tsse2 need instructions newer than the i386.
-        if [ "$app" != tatomic ] && [ "$app" != tsse2 ]; then clang_flags+=(-march=i386); fi
+        if [ "$app" = tsse2 ]; then
+            clang_flags+=(-msse2)
+        elif [ "$app" != tatomic ]; then
+            clang_flags+=(-march=i386)
+        fi
     fi
     mkdir -p "${prefix}bin$opt" "${prefix}clangbin$opt"
     echo "$app -O$opt (GCC and Clang)"

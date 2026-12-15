@@ -32,6 +32,7 @@ do
         else
             _clangbuild="clang-18 -m32 -march=i386 -x c++ "$1".c -o x32clangbin"$optflag"/"$1" -O"$optflag" -ffunction-sections -fdata-sections -static -mpopcnt -Wno-implicit-const-int-float-conversion -fsigned-char -Wno-format -Wno-format-security -std=c++14 -lm -lstdc++ -Wl,--gc-sections"
         fi
+    if [ "$1" = tsse2 ]; then _clangbuild="$_clangbuild -msse2"; fi
     _gnubuild="g++ "$1".c -m32 -mpopcnt -msse2 -mfpmath=sse -U_FORTIFY_SOURCE -o x32bin"$optflag"/"$1" -O"$optflag" -ffunction-sections -fdata-sections -static -fsigned-char -Wno-format -Wno-format-security -Wl,--gc-sections"
 
     # NaN, infinity, and signed-zero checks require IEEE semantics.

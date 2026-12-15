@@ -103,7 +103,8 @@ def main():
                 command += ['-mpopcnt','-fcf-protection=none','-U_FORTIFY_SOURCE']
                 if name == 'x32os':
                     if compiler == 'gcc': command += ['-msse2','-mfpmath=sse']
-                    elif app not in ('tatomic', 'tsse2'): command += ['-march=i386']
+                    elif app == 'tsse2': command += ['-msse2']
+                    elif app != 'tatomic': command += ['-march=i386']
             command += [app+'.c','-o',output,'-lm','-pthread']
             if name == 'rvos': command += ['-latomic']
         output.parent.mkdir(parents=True,exist_ok=True)
