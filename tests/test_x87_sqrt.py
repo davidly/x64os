@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class SqrtTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.compiler = shlex.split(os.environ.get('CXX', '')) or [shutil.which('g++') or shutil.which('clang++') or '']
+        cls.compiler = shlex.split(os.environ.get('CXX', '')) or [shutil.which('clang++') or shutil.which('g++') or '']
         if not cls.compiler[0]:
             raise unittest.SkipTest('A native GNU-compatible C++ compiler is required')
         cls.temp = tempfile.TemporaryDirectory(prefix='x87-sqrt-')

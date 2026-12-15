@@ -424,7 +424,27 @@
             {
               "kind": "unittest",
               "directory": "tests",
-              "parallel": true
+              "parallel": true,
+              "guest_safe_modules": [
+                "test_build_host",
+                "test_double_shifts",
+                "test_fast_tier",
+                "test_matrix_sqrt",
+                "test_runall",
+                "test_x32_syscalls",
+                "test_x32_thread_creation",
+                "test_x86_nan",
+                "test_x86_rounding",
+                "test_x87_exp_log",
+                "test_x87_sqrt"
+              ],
+              "split_modules": [
+                "test_x87_sqrt",
+                "test_double_shifts",
+                "test_x86_nan",
+                "test_x86_rounding",
+                "test_x32_syscalls"
+              ]
             }
           ]
         }
@@ -520,7 +540,12 @@
           "sleeptm"
         ],
         "priorities": {
-          "ba": 50
+          "ba": 50,
+          "test_fast_tier": 100,
+          "test_fast_path": 100,
+          "test_compiler_instructions": 100,
+          "test_integer_decode": 100,
+          "test_matrix_sqrt": 100
         }
       }
     },
@@ -1434,7 +1459,27 @@
             {
               "kind": "unittest",
               "directory": "tests",
-              "parallel": true
+              "parallel": true,
+              "guest_safe_modules": [
+                "test_build_host",
+                "test_double_shifts",
+                "test_fast_tier",
+                "test_matrix_sqrt",
+                "test_runall",
+                "test_x32_syscalls",
+                "test_x32_thread_creation",
+                "test_x86_nan",
+                "test_x86_rounding",
+                "test_x87_exp_log",
+                "test_x87_sqrt"
+              ],
+              "split_modules": [
+                "test_x87_sqrt",
+                "test_double_shifts",
+                "test_x86_nan",
+                "test_x86_rounding",
+                "test_x32_syscalls"
+              ]
             }
           ]
         }
@@ -1537,7 +1582,12 @@
           "sleeptm"
         ],
         "priorities": {
-          "ba": 50
+          "ba": 50,
+          "test_fast_tier": 100,
+          "test_fast_path": 100,
+          "test_compiler_instructions": 100,
+          "test_integer_decode": 100,
+          "test_matrix_sqrt": 100
         }
       }
     }

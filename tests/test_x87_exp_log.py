@@ -126,7 +126,7 @@ def vectors():
 
 class ExpLogTests(unittest.TestCase):
     def test_series(self):
-        compiler = shlex.split(os.environ.get('CXX', '')) or [shutil.which('g++') or shutil.which('clang++')]
+        compiler = shlex.split(os.environ.get('CXX', '')) or [shutil.which('clang++') or shutil.which('g++')]
         if not compiler[0]:
             self.skipTest('A native GNU-compatible C++ compiler is required')
         with localcontext() as ctx:
