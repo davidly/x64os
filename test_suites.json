@@ -417,6 +417,16 @@
           ],
           "optional": true,
           "build_hint": "Build with: bash pascal_tests/mall.sh (requires Linux Free Pascal cross-compilers)."
+        },
+        {
+          "id": "unit",
+          "segments": [
+            {
+              "kind": "unittest",
+              "directory": "tests",
+              "parallel": true
+            }
+          ]
         }
       ],
       "outputs": [
@@ -440,6 +450,13 @@
             "pascal"
           ],
           "whitespace": "collapse"
+        },
+        {
+          "path": "tests/unit_tests.txt",
+          "suites": [
+            "unit"
+          ],
+          "compare": false
         }
       ],
       "nested": "bin/x64os",
@@ -1410,6 +1427,16 @@
           ],
           "optional": true,
           "build_hint": "Build with: python3 tools/build-watcom-tests.py (requires Open Watcom)."
+        },
+        {
+          "id": "unit",
+          "segments": [
+            {
+              "kind": "unittest",
+              "directory": "tests",
+              "parallel": true
+            }
+          ]
         }
       ],
       "outputs": [
@@ -1440,6 +1467,13 @@
             "watcom"
           ],
           "whitespace": "collapse"
+        },
+        {
+          "path": "tests/unit_tests32.txt",
+          "suites": [
+            "unit"
+          ],
+          "compare": false
         }
       ],
       "nested": "x32bin/x32os",
