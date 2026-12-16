@@ -3307,7 +3307,7 @@ void x64::op_scas( uint8_t width )
 template <typename T> T x64::op_sub( T a, T b, bool borrow )
 {
 #if !defined(__APPLE__) && !defined(__mc68000__) && !defined( __ARM_32BIT_STATE )
-    static_assert( std::is_unsigned_v<T>, "Template parameter must be an unsigned type." );
+    static_assert( std::is_unsigned<T>::value, "Template parameter must be an unsigned type." );
 #endif
     T result = a - b - (T) borrow;
     uint64_t flags = psz_flags( result );
@@ -3324,7 +3324,7 @@ template <typename T> T x64::op_sub( T a, T b, bool borrow )
 template <typename T> T x64::op_add( T a, T b, bool carry )
 {
 #if !defined(__APPLE__) && !defined(__mc68000__) && !defined( __ARM_32BIT_STATE )
-    static_assert( std::is_unsigned_v<T>, "Template parameter must be an unsigned type." );
+    static_assert( std::is_unsigned<T>::value, "Template parameter must be an unsigned type." );
 #endif
     T result = a + b + (T) carry;
     uint64_t flags = psz_flags( result );
@@ -3362,7 +3362,7 @@ template <typename T> T x64::op_or( T a, T b )
 template <typename T> X64_DISPATCH_HELPER void x64::do_math( uint8_t math, T * pdst, T src )
 {
 #if !defined(__APPLE__) && !defined(__mc68000__) && !defined( __ARM_32BIT_STATE )
-    static_assert(std::is_unsigned_v<T>, "Template parameter must be an unsigned type.");
+    static_assert(std::is_unsigned<T>::value, "Template parameter must be an unsigned type.");
 #endif
     assert( math <= 7 );
     switch ( math )
