@@ -41,6 +41,7 @@
 #define NOMINMAX
 
 #include <stdint.h>
+#include <inttypes.h>
 #include <memory.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -160,7 +161,7 @@ void x64::trace_state()
     if ( 0 != symbol_name[ 0 ] )
     {
         if ( 0 != offset )
-            snprintf( symbol_offset, _countof( symbol_offset ), " + %llx", offset );
+            snprintf( symbol_offset, _countof( symbol_offset ), " + %" PRIx64, offset );
         strcat( symbol_offset, "\n             " );
     }
 
@@ -3591,7 +3592,7 @@ template <typename T> void x64::op_shift( T * pval, uint8_t operation, uint8_t s
 
 not_inlined void x64::unhandled()
 {
-    printf( "\n  instruction_start: %llx, rip %llx, op %x, base %llx, mem_size %llx, stack_top %llx, stack_size %llx\n", _instruction_start, rip, getui8( rip ), base, mem_size, stack_top, stack_size );
+    printf( "\n  instruction_start: %" PRIx64 ", rip %" PRIx64 ", op %x, base %" PRIx64 ", mem_size %" PRIx64 ", stack_top %" PRIx64 ", stack_size %" PRIx64 "\n", _instruction_start, rip, getui8( rip ), base, mem_size, stack_top, stack_size );
     printf( "_prefix.rex %#x, _prefix.size %#x, _prefix.sse2_repeat %#x, _prefix.segment %#x\n", _prefix.rex, _prefix.size, _prefix.sse2_repeat, _prefix.segment );
     printf( "_rex.W %#x, _rex.R %#x, _rex.X %#x, _rex.B %#x\n", _rex.W, _rex.R, _rex.X, _rex.B );
     printf( "_mod %#x, _reg %#x, _rm %#x\n", _mod, _reg, _rm );
@@ -12533,7 +12534,7 @@ _prefix_is_set:
             }
             default:
             {
-                printf( "default unhandled opcode %#x. rip (which advanced) is currently at %#llx\n", op, rip );
+                printf( "default unhandled opcode %#x. rip (which advanced) is currently at %#" PRIx64 "\n", op, rip );
                 unhandled();
             }
         } //switch

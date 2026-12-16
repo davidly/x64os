@@ -1,5 +1,6 @@
 #pragma once
 
+#include <inttypes.h>
 #include <f80_double.h> // needed for x87 support built on on both hardware and software
 
 struct x64;
@@ -325,8 +326,8 @@ struct x64
 
     void TraceDecoding()
     {
-        printf( "instruction_start: %#llx\n", _instruction_start );
-        printf( "displacement %lld == %#llx\n", _displacement, _displacement );
+        printf( "instruction_start: %#" PRIx64 "\n", _instruction_start );
+        printf( "displacement %" PRId64 " == %#" PRIx64 "\n", _displacement, (uint64_t) _displacement );
         printf( "_rm %#x, _reg %#x, _mod %#x, _sibScale %#x, _sibIndex %#x, _sibBase %#x\n", _rm, _reg, _mod, _sibScale, _sibIndex, _sibBase );
 
         tracer.Trace( "instruction_start: %#llx\n", _instruction_start );
