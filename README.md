@@ -413,6 +413,7 @@ the platform baseline when their compiler has no matching entry.
 ```sh
 ./m.sh     # Debug: -O0 -g3, DEBUG defined, assertions enabled
 ./mr.sh    # Release: -O3, NDEBUG defined
+./ms.sh    # Sanitized debug build with ASan and UBSan at -O1
 ```
 
 x32os shares this checkout and source files. Select it with:
@@ -420,13 +421,18 @@ x32os shares this checkout and source files. Select it with:
 ```sh
 ./m.sh x32os
 ./mr.sh x32os
+./ms.sh x32os
 ```
 The default variant is x64os; x32os is an emulated ISA, not a request for a
 32-bit host executable.
 
-Both launchers work from any current directory and write the named emulator in
-the checkout. Linux links statically by default; use `STATIC=0` for dynamic
-linking. macOS uses the selected SDK and normal system linking. The shared
+Run `./runall.sh` after `./ms.sh` or `./runall32.sh` after `./ms.sh x32os` to test with sanitizers.
+The sanitized emulator keeps assertions enabled and stops on the first sanitizer error.
+Use a compiler with the AddressSanitizer and UndefinedBehaviorSanitizer runtimes.
+
+All three launchers work from any current directory and write the named emulator in
+the checkout. Linux sanitizer builds use dynamic linking. Debug and release builds
+on Linux link statically by default. Set `STATIC=0` for dynamic linking. macOS uses the selected SDK and normal system linking. The shared
 `tools/build-host.py` contains the platform and compiler selection. The shell and batch launchers require Python 3.
 
 
@@ -435,7 +441,7 @@ when available, falling back to `g++`. An explicit `CXX` takes precedence.
 
 Set `CXX` to a compiler executable (for example `CXX=clang++ ./mr.sh`).
 `CPPFLAGS`, `CXXFLAGS`, `LDFLAGS`, and `LDLIBS` accept whitespace-separated
-flags; additional quoted compiler arguments may be passed to either launcher.
+flags; additional quoted compiler arguments may be passed to any launcher.
 Use `OUTPUT=/path/to/emulator` to choose another output, or
 `CXXFLAGS=-flto ./mr.sh` to enable link-time optimization. `--help` lists the
 interface. Old platform/compiler-specific host launchers have been removed;

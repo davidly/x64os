@@ -160,8 +160,9 @@ typedef struct float80_t // 10-byte x87 floating point register
 
 // GCC 8 on ARM32 can exhaust a 2 GB Pi compiling run() alone when these
 // helpers are expanded at every call site. Keep both Intel emulators on
-// the main loop with out-of-line helpers on this host.
-#if defined( __arm__ ) || defined( _M_ARM )
+// the main loop with out-of-line helpers on this host. Sanitizers also
+// generate large amounts of instrumentation at each inlined call.
+#if defined( __arm__ ) || defined( _M_ARM ) || defined( X64_SANITIZE )
     #define X64_DISPATCH_HELPER not_inlined
 #else
     #define X64_DISPATCH_HELPER always_inlined
