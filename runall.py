@@ -70,6 +70,7 @@ class Case:
     priority: int = 0
     optional: bool = False
     opt_in: bool = False
+    once_per_run: bool = False
     build_hint: str = ''
     guest_safe: bool = False
 
@@ -162,7 +163,8 @@ def make_cases(profile, root):
                             [Step(binary=sys.executable, args=arguments, host=True)],
                             serial=not segment.get('parallel', False) or module in exclusive,
                             app=module, guest_safe=module in segment.get('guest_safe_modules', []),
-                            opt_in=module in segment.get('opt_in_modules', [])), segment)
+                            opt_in=module in segment.get('opt_in_modules', []),
+                            once_per_run=module in segment.get('once_per_run_modules', [])), segment)
                 continue
             if kind == 'script':
                 add(Case(sid + '/runall', sid, suite.get('cwd', '.'),
@@ -949,6 +951,9 @@ def main(argv=None, root=None):
     plans = []
     suite_names = set()
     opt_in_modules = set()
+    # Cases marked once_per_run do the same work in every profile, so --variant all
+    # runs each in the first profile that selects it.
+    once_owner, once_skipped = {}, {}
     for variant in variants:
         profile = config['profiles'][variant]
         all_cases = make_cases(profile, root)
@@ -959,6 +964,9 @@ def main(argv=None, root=None):
                  and (not args.skip_unit_tests or not any(step.host for step in c.steps))
                  and (not c.opt_in or c.app in args.enable_unit_test)]
         opt_in_modules.update(c.app for c in all_cases if c.opt_in)
+        once_skipped[variant] = [c for c in cases if c.once_per_run and c.name in once_owner]
+        cases = [c for c in cases if c not in once_skipped[variant]]
+        once_owner.update((c.name, variant) for c in cases if c.once_per_run)
         # With all, a profile without the selected tests is left out.
         if cases: plans.append((variant, profile, cases, all_cases))
     if args.suite and set(args.suite) - suite_names:
@@ -982,8 +990,10 @@ def main(argv=None, root=None):
                 if c.writes: tags += ' [writes ' + ', '.join(c.writes) + ']'
                 print(c.name + tags)
             for c in all_cases:
-                if c.opt_in and c not in cases and (not args.suite or c.suite in args.suite):
+                if c.opt_in and c.app not in args.enable_unit_test and (not args.suite or c.suite in args.suite):
                     print(c.name + ' [opt-in: --enable-unit-test ' + c.app + ']')
+            for c in once_skipped.get(variant, []):
+                print(c.name + ' [runs once per run: in ' + once_owner[c.name] + ']')
         return 0
     filtered = bool(args.only or args.opt)
     if filtered and not args.no_compare: print('Filtered run: historical full-suite comparison disabled.')

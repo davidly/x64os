@@ -582,6 +582,27 @@ print('first')
         with self.assertRaises(SystemExit):
             self.invoke('--list', '--enable-unit-test', 'test_fast')
 
+    def test_cli_variant_all_runs_once_per_run_modules_in_one_profile(self):
+        (self.root/'tests').mkdir()
+        for name in ('test_each', 'test_once'):
+            (self.root/'tests'/(name + '.py')).write_text('import unittest\n')
+        profile = lambda name: {'name': name, 'suites': [{'id': 'unit', 'segments': [
+            {'kind': 'unittest', 'parallel': True, 'once_per_run_modules': ['test_once']}]}],
+            'report': name + '.json', 'outputs': [{'path': name + '.txt', 'suites': ['unit']}]}
+        config = {'default': 'one', 'profiles': {'one': profile('one'), 'two': profile('two')}}
+        (self.root/'test_suites.json').write_text(json.dumps(config))
+        code, output = self.invoke('--variant', 'all', '--list')
+        self.assertEqual(code, 0, output)
+        one, two = output.split('== two\n')
+        self.assertIn('unit/test_once [', one)
+        self.assertIn('unit/test_each [', two)
+        self.assertIn('unit/test_once [runs once per run: in one]', two)
+        # A single profile still runs it.
+        code, output = self.invoke('--variant', 'two', '--list')
+        self.assertEqual(code, 0, output)
+        self.assertIn('unit/test_once [', output)
+        self.assertNotIn('runs once', output)
+
     def test_cli_baseline_comparison_and_runtime_failures(self):
         (self.root/'test_suites.json').write_text(json.dumps(self.config()))
         self.script('echo.py', 'print("hello")\n')

@@ -155,6 +155,11 @@ checks retain their prerequisite skips. `--suite unit` runs only Python tests;
 named with `--enable-unit-test MODULE` (repeatable); `--list` shows them.
 `test_matrix_sqrt` is opt-in because it compiles `c_tests/mm.c` natively with
 a sanitizer, which can take minutes on small hosts under a parallel run.
+`test_fast_tier` is opt-in because it compiles the instruction loop twice at
+`-O2`, which takes most of a default run's time.
+Modules in `once_per_run_modules` do the same work in every profile, so
+`--variant all` runs them only in the first profile that selects them;
+`--list` marks them in the others. `test_fast_tier` is one.
 Unit diagnostics and status appear under `tests/unit_tests.txt`,
 `tests/unit_tests.txt.stderr`, and `runall_results.json` (or `--output-dir`).
 The x32os profile uses `tests/unit_tests32.txt`. Unit diagnostics have no
@@ -509,6 +514,8 @@ instruction loop and the original switch, and requires identical registers, flag
 memory, and instruction counts. `FAST_TIER_PROGRAMS` and `FAST_TIER_SEED` change the
 number of programs and the seed. `tests/fast_tier_fuzz.cxx` describes how to replay
 the same programs on big-endian hosts.
+It is opt-in: run it with `runall --enable-unit-test test_fast_tier`, or directly
+with `python3 tests/test_fast_tier.py`.
 
 `tests/test_x86_nan.py` checks that SSE and x87 add, subtract, multiply, and divide
 turn signaling NaNs into quiet ones, keep their sign and payload, and choose the

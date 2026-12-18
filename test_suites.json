@@ -424,7 +424,11 @@
             {
               "kind": "unittest",
               "opt_in_modules": [
+                "test_fast_tier",
                 "test_matrix_sqrt"
+              ],
+              "once_per_run_modules": [
+                "test_fast_tier"
               ],
               "directory": "tests",
               "parallel": true,
@@ -1462,7 +1466,11 @@
             {
               "kind": "unittest",
               "opt_in_modules": [
+                "test_fast_tier",
                 "test_matrix_sqrt"
+              ],
+              "once_per_run_modules": [
+                "test_fast_tier"
               ],
               "directory": "tests",
               "parallel": true,
