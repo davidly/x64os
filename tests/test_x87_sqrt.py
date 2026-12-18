@@ -22,11 +22,19 @@ class SqrtTests(unittest.TestCase):
         if shutil.which('pkg-config'):
             p = subprocess.run(['pkg-config', '--cflags', '--libs', 'mpfr', 'gmp'], capture_output=True, text=True)
             if p.returncode == 0:
-                cls.mpfr_flags = shlex.split(p.stdout)
+                flags = shlex.split(p.stdout)
+                # pkg-config may describe a different toolchain than CXX, such as MSYS2's MPFR with an
+                # MSVC-targeting clang++, whose headers and libraries can't be mixed. Use it only if it links.
+                probe = Path(cls.temp.name) / 'mpfr_probe.cxx'
+                probe.write_text('#include <mpfr.h>\nint main() { mpfr_t x; mpfr_init2(x, 64); mpfr_clear(x); return 0; }\n')
+                p = subprocess.run(cls.compiler + [str(probe), '-o', str(probe.with_suffix('.exe'))] + flags,
+                                   capture_output=True, text=True, timeout=120)
+                if p.returncode == 0:
+                    cls.mpfr_flags = flags
 
     def check_backend(self, portable, oracle=False):
         if oracle and self.mpfr_flags is None:
-            self.skipTest('MPFR development headers/pkg-config are required for the independent oracle')
+            self.skipTest('MPFR development headers/pkg-config usable by this compiler are required for the independent oracle')
         binary = Path(self.temp.name) / ('sqrt-' + str(portable) + '-' + str(oracle))
         command = self.compiler + ['-std=c++17', '-O2', '-I' + str(ROOT)]
         if portable:
