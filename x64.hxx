@@ -468,9 +468,17 @@ private:
         return lower32_address( ea );
     } //effective_address
 
+    // the operand size prefix makes pushes and pops 16-bit, except that rex.w overrides it
+
+    inline bool stack16() const { return ( 0x66 == _prefix.size ) && ( mode32 || ( 0 == ( _prefix.rex & 8 ) ) ); }
+
+    // near calls and returns ignore the operand size prefix in 64-bit mode. compilers pad calls to __tls_get_addr with it
+
+    inline void near_branch() { if ( !mode32 ) _prefix.size = 0; }
+
     inline uint64_t pop()
     {
-        if ( 0x66 == _prefix.size )
+        if ( stack16() )
         {
             uint16_t val = getui16( regs[ rsp ].q );
             regs[ rsp ].q += 2;
@@ -491,7 +499,7 @@ private:
 
     inline void push( uint64_t val )
     {
-        if ( 0x66 == _prefix.size )
+        if ( stack16() )
         {
             regs[ rsp ].q -= 2;
             setui16( regs[ rsp ].q, (uint16_t) val );

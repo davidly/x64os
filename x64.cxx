@@ -10328,7 +10328,7 @@ _prefix_is_set:
             {
                 _rm = op & 7;
                 decode_rex();
-                if ( 0x66 == _prefix.size )
+                if ( stack16() )
                     regs[ _rm ].w = (uint16_t) pop();
                 else
                     regs[ _rm ].q = pop();
@@ -10693,7 +10693,7 @@ _prefix_is_set:
                 decode_rm();
                 if ( 0 == _reg )
                 {
-                    if ( 0x66 == _prefix.size )
+                    if ( stack16() )
                         set_rm16( (uint16_t) pop() );
                     else if ( mode32 )
                         set_rm32( (uint32_t) pop() );
@@ -11014,12 +11014,14 @@ _prefix_is_set:
             case 0xc2: // ret imm16
             {
                 uint16_t imm16 = get_rip16();
+                near_branch();
                 rip = pop();
                 regs[ rsp ].q += imm16;
                 break;
             }
             case 0xc3: // ret
             {
+                near_branch();
                 rip = pop();
                 break;
             }
@@ -12020,6 +12022,7 @@ _prefix_is_set:
             case 0xe8: // call rel32
             {
                 int64_t offset = (int32_t) get_rip32();
+                near_branch();
                 push( rip );
                 rip += offset;
                 break;
@@ -12505,6 +12508,7 @@ _prefix_is_set:
                     case 2: // call
                     {
                         uint64_t target = mode32 ? get_rm32() : get_rm64();
+                        near_branch();
                         push( rip );
                         rip = target;
                         break;
@@ -12520,7 +12524,7 @@ _prefix_is_set:
                         unhandled();
                     case 6: // push
                     {
-                        if ( 0x66 == _prefix.size )
+                        if ( stack16() )
                             push( get_rm16() );
                         else if ( mode32 )
                             push( get_rm32() );
