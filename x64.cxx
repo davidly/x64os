@@ -8615,24 +8615,24 @@ _prefix_is_set:
                     case 0x71:
                     {
                         decode_rm();
-                        if ( 0x66 == _prefix.size ) // pshufd xmm, xmm/m128, imm8
+                        if ( 0x66 == _prefix.size ) // counts past the size of an element clear it or fill it with the sign
                         {
                             uint8_t shift = get_rip8();
                             vec16_t target = xregs[ _rm ];
                             if ( 2 == _reg ) // psrlw right logical
                             {
                                 for ( uint32_t x = 0; x < 8; x++ )
-                                    target.set16( x, get_rmx16( x ) >> shift );
+                                    target.set16( x, ( shift > 15 ) ? 0 : ( get_rmx16( x ) >> shift ) );
                             }
                             else if ( 4 == _reg ) // psraw xmm1, imm8 shift signed words
                             {
                                 for ( uint32_t x = 0; x < 8; x++ )
-                                    target.set16( x, ( (int16_t) get_rmx16( x ) ) >> shift );
+                                    target.set16( x, ( (int16_t) get_rmx16( x ) ) >> get_min( shift, (uint8_t) 15 ) );
                             }
                             else if ( 6 == _reg ) // psllw
                             {
                                 for ( uint32_t x = 0; x < 8; x++ )
-                                    target.set16( x, get_rmx16( x ) << shift );
+                                    target.set16( x, ( shift > 15 ) ? 0 : ( get_rmx16( x ) << shift ) );
                             }
                             else
                                 unhandled();
@@ -8653,17 +8653,17 @@ _prefix_is_set:
                             if ( 2 == _reg ) // psrld xmm1, imm8
                             {
                                 for ( uint32_t x = 0; x < 4; x++ )
-                                    xregs[ _rm ].set32( x, xregs[ _rm ].get32( x ) >> shift );
+                                    xregs[ _rm ].set32( x, ( shift > 31 ) ? 0 : ( xregs[ _rm ].get32( x ) >> shift ) );
                             }
                             else if ( 4 == _reg ) // psrad arithmetic right
                             {
                                 for ( uint32_t x = 0; x < 4; x++ )
-                                    xregs[ _rm ].set32( x, ( (int32_t) xregs[ _rm ].get32( x ) ) >> shift );
+                                    xregs[ _rm ].set32( x, ( (int32_t) xregs[ _rm ].get32( x ) ) >> get_min( shift, (uint8_t) 31 ) );
                             }
                             else if ( 6 == _reg ) // pslld xmm1, imm8  shift packed data left logical
                             {
                                 for ( uint32_t x = 0; x < 4; x++ )
-                                    xregs[ _rm ].set32( x, xregs[ _rm ].get32( x ) << shift );
+                                    xregs[ _rm ].set32( x, ( shift > 31 ) ? 0 : ( xregs[ _rm ].get32( x ) << shift ) );
                             }
                             else
                                 unhandled();
@@ -8681,17 +8681,16 @@ _prefix_is_set:
                             uint8_t shift = get_rip8();
                             if ( 2 == _reg ) // psrlq xmm1, imm8
                             {
-                                shift &= 0x3f;
                                 vec16_t & r = xregs[ _rm ];
-                                r.set64( 0, r.get64( 0 ) >> shift );
-                                r.set64( 1, r.get64( 1 ) >> shift );
+                                r.set64( 0, ( shift > 63 ) ? 0 : ( r.get64( 0 ) >> shift ) );
+                                r.set64( 1, ( shift > 63 ) ? 0 : ( r.get64( 1 ) >> shift ) );
                             }
                             else if ( 3 == _reg ) // psrldq xmm1, imm8   shift dquad right logical
                             {
                                 vec16_t & r = xregs[ _rm ];
                                 if ( shift > 15 )
                                     r.zero();
-                                else
+                                else if ( 0 != shift )
                                 {
                                     shift *= 8; // it's in bytes originally
                                     uint64_t low = r.get64( 0 );
@@ -8713,17 +8712,16 @@ _prefix_is_set:
                             }
                             else if ( 6 == _reg ) // psllq xmm1, imm8
                             {
-                                shift &= 0x3f;
                                 vec16_t & r = xregs[ _rm ];
-                                r.set64( 0, r.get64( 0 ) << shift );
-                                r.set64( 1, r.get64( 1 ) << shift );
+                                r.set64( 0, ( shift > 63 ) ? 0 : ( r.get64( 0 ) << shift ) );
+                                r.set64( 1, ( shift > 63 ) ? 0 : ( r.get64( 1 ) << shift ) );
                             }
                             else if ( 7 == _reg ) // pslldq xmm1, imm8   shift dquad left logical
                             {
                                 vec16_t & r = xregs[ _rm ];
                                 if ( shift > 15 )
                                     r.zero();
-                                else
+                                else if ( 0 != shift )
                                 {
                                     shift *= 8; // it's in bytes originally
                                     uint64_t low = r.get64( 0 );
@@ -9070,14 +9068,13 @@ _prefix_is_set:
                     {
                         decode_rm();
                         uint8_t val = get_rm8();
+                        op_sub<uint8_t>( regs[ rax ].b, val ); // for the flags
                         if ( val == regs[ rax ].b )
                         {
-                            setflag_z( true );
                             set_rm8( get_reg8() );
                         }
                         else
                         {
-                            setflag_z( false );
                             regs[ rax ].b = val;
                         }
                         break;
@@ -9088,42 +9085,39 @@ _prefix_is_set:
                         if ( _rex.W )
                         {
                             uint64_t val = get_rm64();
+                            op_sub<uint64_t>( regs[ rax ].q, val ); // for the flags
                             if ( val == regs[ rax ].q )
                             {
-                                setflag_z( true );
                                 set_rm64( regs[ _reg ].q );
                             }
                             else
                             {
-                                setflag_z( false );
                                 regs[ rax ].q = val;
                             }
                         }
                         else if ( 0x66 == _prefix.size )
                         {
                             uint16_t val = get_rm16();
+                            op_sub<uint16_t>( regs[ rax ].w, val ); // for the flags
                             if ( val == regs[ rax ].w )
                             {
-                                setflag_z( true );
                                 set_rm16( regs[ _reg ].w );
                             }
                             else
                             {
-                                setflag_z( false );
                                 regs[ rax ].w = val;
                             }
                         }
                         else
                         {
                             uint32_t val = get_rm32();
+                            op_sub<uint32_t>( regs[ rax ].d, val ); // for the flags
                             if ( val == regs[ rax ].d )
                             {
-                                setflag_z( true );
                                 set_rm32( regs[ _reg ].d );
                             }
                             else
                             {
-                                setflag_z( false );
                                 regs[ rax ].q = val;
                             }
                         }
@@ -9327,7 +9321,7 @@ _prefix_is_set:
                         decode_rm();
                         uint8_t val = get_reg8();
                         set_reg8( get_rm8() );
-                        set_rm8( get_rm8() + val );
+                        set_rm8( op_add<uint8_t>( get_rm8(), val ) );
                         break;
                     }
                     case 0xc1: // xadd r/m, r  16/32/64
@@ -9337,19 +9331,19 @@ _prefix_is_set:
                         {
                             uint64_t val = regs[ _reg ].q;
                             regs[ _reg ].q = get_rm64();
-                            set_rm64( get_rm64() + val );
+                            set_rm64( op_add<uint64_t>( get_rm64(), val ) );
                         }
                         else if ( 0x66 == _prefix.size )
                         {
                             uint16_t val = regs[ _reg ].w;
                             regs[ _reg ].w = get_rm16();
-                            set_rm16( get_rm16() + val );
+                            set_rm16( op_add<uint16_t>( get_rm16(), val ) );
                         }
                         else
                         {
                             uint32_t val = regs[ _reg ].d;
                             regs[ _reg ].q = get_rm32();
-                            set_rm32( get_rm32() + val );
+                            set_rm32( op_add<uint32_t>( get_rm32(), val ) );
                         }
                         break;
                     }
@@ -9709,10 +9703,16 @@ _prefix_is_set:
                     case 0xd6: // movq r/m64, xmm
                     {
                         decode_rm();
-                        if ( 0x66 == _prefix.size )
-                            set_rm64( xregs[ _reg ].get64( 0 ) );
-                        else
+                        if ( 0x66 != _prefix.size )
                             unhandled();
+                        else if ( 3 == _mod )
+                        {
+                            uint64_t val = xregs[ _reg ].get64( 0 );
+                            xregs[ _rm ].set64( 0, val );
+                            xregs[ _rm ].set64( 1, 0 );
+                        }
+                        else
+                            set_rm64( xregs[ _reg ].get64( 0 ) );
                         break;
                     }
                     case 0xd7:
