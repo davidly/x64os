@@ -1,4 +1,4 @@
-"""Check the flags cmpxchg and xadd set, movq between xmm registers, and packed shifts by unusual counts."""
+"""Check the flags cmpxchg and xadd set, movq between xmm registers, packed shifts by unusual counts, and the width of writes."""
 import os
 from pathlib import Path
 import shutil
@@ -78,6 +78,14 @@ int main( void )
     SHIFT( "psllw $33, %%xmm1", 0, 0 )
     SHIFT( "psrlw $32, %%xmm1", 0, 0 )
     SHIFT( "psraw $32, %%xmm1", 0xffff0000ffffffffull, 0xffffffff00000000ull )
+
+    unsigned long r = ~0ul;
+    __asm__ volatile( "leaw 0x1234, %w0" : "+r"( r ) );
+    check( ( ( ~0ul << 16 ) | 0x1234 ) == r, "lea of 16 bits leaves the rest of the register alone" );
+    uint32_t m = 0xaaaaaaaa, selector;
+    __asm__ volatile( "movl %%cs, %0" : "=r"( selector ) );
+    __asm__ volatile( ".byte 0x8c, 0x08" :: "a"( &m ) : "memory" );
+    check( ( 0xaaaa0000 | ( selector & 0xffff ) ) == m && selector < 0x10000, "store a segment register" );
     if ( !failures )
         puts( "flag and shift tests passed" );
     return ( 0 != failures );

@@ -10659,12 +10659,10 @@ _prefix_is_set:
                     unhandled();
                 val = sregs[ _reg ].w;
 
-                if ( _rex.W )
-                    set_rm64( val );
-                else if ( 0x66 == _prefix.size )
+                if ( _mod < 3 || ( 0x66 == _prefix.size && !_rex.W ) ) // always 16 bits in memory
                     set_rm16( val );
                 else
-                    set_rm32( val );
+                    regs[ _rm ].q = val;
                 break;
             }
             case 0x8d: // lea
@@ -10673,7 +10671,7 @@ _prefix_is_set:
                 if ( _rex.W )
                     regs[ _reg ].q = effective_address();
                 else if ( 0x66 == _prefix.size )
-                    regs[ _reg ].q = 0xffff & effective_address();
+                    regs[ _reg ].w = (uint16_t) effective_address();
                 else
                     regs[ _reg ].q = 0xffffffff & effective_address();
                 break;
