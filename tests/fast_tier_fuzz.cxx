@@ -195,8 +195,13 @@ static void ins( int pfx, vector<int> op, int regf, int mode, int immn, int rexw
             movimm( base, tgt );
         }
     }
+    static const uint8_t segments[] = { 0x26, 0x2e, 0x36, 0x3e }; // these have no effect, whether they're before or after another prefix
+    if ( 0 == rnd( 16 ) )
+        emit( segments[rnd( 4 )] );
     if ( pfx )
         emit( pfx );
+    if ( 0 == rnd( 16 ) )
+        emit( segments[rnd( 4 )] );
     if ( rex )
         emit( rex );
     for ( int o : op )

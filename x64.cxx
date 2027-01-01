@@ -1,6 +1,6 @@
 /*
     This is an AMD64 emulator. It supports just real mode, long mode, 64-bit mode.
-    Integer, x87, and SSE2 are partially implemented. No other vector instructions are implemented at all (MMX/AVX/etc.).
+    Integer, x87, and SSE2 are partially implemented. MMX is in x64mmx.hxx. No other vector instructions are implemented at all (AVX/etc.).
     That's a tiny fraction of the CPU but enough to run the regression test static Linux binaries.
     There is also a 32-bit x86 compatibility mode controlled by member variable mode32. This can be used to run 32-bit binaries.
     Prefix code 0x67 selects the alternate address size: 32-bit addresses in 64-bit mode and 16-bit addresses in 32-bit mode.
@@ -131,13 +131,15 @@ static char * trace_hex( char * dst, uint64_t value )
     return dst;
 }
 
+static bool is_ignored_segment_prefix( uint8_t op ) { return ( 0x26 == ( op & 0xe7 ) ); } // es, cs, ss, and ds
+
 void x64::trace_state()
 {
     uint64_t rip_save = rip;
     PrefixInfo prefix_save = _prefix;
     uint8_t op = getui8( rip );
     if ( ( 0x66 == op ) || ( 0x67 == op ) || ( !mode32 && ( op >= 0x40 ) && ( op <= 0x4f ) ) ||
-         ( 0xf3 == op ) || ( 0xf2 == op ) ) // skip prefix opcodes and show them with their target instruction
+         ( 0xf3 == op ) || ( 0xf2 == op ) || is_ignored_segment_prefix( op ) ) // skip prefix opcodes and show them with their target instruction
         return;
 
     // tracer.TraceBinaryData( getmem( 0x82df881 ), 4, 2 ); // source of above .//
@@ -278,6 +280,12 @@ void x64::trace_state()
         case 0x0f:
         {
             uint8_t op1 = get_rip8();
+
+            if ( is_mmx( op1 ) )
+            {
+                trace_mmx( op1 );
+                break;
+            }
 
             switch( op1 )
             {
@@ -958,7 +966,7 @@ void x64::trace_state()
                             tracer.Trace( "movd %s, %s\n", xmm_names[ _reg ], rm_string( 4 ) );
                     }
                     else
-                        unhandled(); // mmx not supported
+                        unhandled();
                     break;
                 }
                 case 0x6f: // movdqa xmm1, xmm2/m128   move 128 bits of aligned packed integer values from xmm2/m128 to xmm1
@@ -971,7 +979,7 @@ void x64::trace_state()
                     else
                     {
                         tracer.Trace( "_prefix.sse2_repeat %#x, _prefix.size %#x\n", _prefix.sse2_repeat, _prefix.size );
-                        unhandled(); // mmx not supported
+                        unhandled();
                     }
                     break;
                 }
@@ -1734,11 +1742,6 @@ void x64::trace_state()
                 unhandled();
             break;
         }
-        case 0x2e: // prefix for CS or branch not taken prediction
-        {
-            tracer.Trace( "prefixCS_Branch  # ignored\n" );
-            break;
-        }
         case 0x2f: // das  decimal adjust after al subtraction
         {
             if ( mode32 )
@@ -1753,11 +1756,6 @@ void x64::trace_state()
                 tracer.Trace( "aaa\n" );
             else
                 unhandled();
-            break;
-        }
-        case 0x3e: // prefix for DS or branch prediction
-        {
-            tracer.Trace( "prefixDS_Branch  # ignored\n" );
             break;
         }
         case 0x3f: // aas
@@ -6659,7 +6657,7 @@ template <bool m32> not_inlined uint64_t x64::run_fast()
             FAST_MATH_CASES( 0x30, 6 )
             FAST_MATH_CASES( 0x38, 7 )
 
-            case 0x2e: case 0x3e: { break; } // branch prediction hints and notrack. counted as an instruction in run() too
+            case 0x26: case 0x2e: case 0x36: case 0x3e: { count--; break; } // ignored segment prefixes, branch hints, and notrack. part of the next instruction
 
             case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: // inc. just 32-bit mode gets here
             case 0x48: case 0x49: case 0x4a: case 0x4b: case 0x4c: case 0x4d: case 0x4e: case 0x4f: // dec
@@ -7070,6 +7068,11 @@ template <bool m32> not_inlined uint64_t x64::run_fast()
             case 0x66: // 16-bit operands and packed integer/double SSE2
             {
                 op = *ip++;
+                if ( 0x2e == op ) // compilers generate nops with this
+                {
+                    rex = 0;
+                    op = *ip++;
+                }
                 if ( 0 == rex && !m32 && ( 0x40 == ( op & 0xf0 ) ) )
                 {
                     rex = op;
@@ -7099,7 +7102,6 @@ template <bool m32> not_inlined uint64_t x64::run_fast()
                     FAST_MATH16_CASES( 0x30, 6 )
                     FAST_MATH16_CASES( 0x38, 7 )
 
-                    case 0x2e: { break; }
                     case 0x81: { fast_math_rm_imm<uint16_t, m32, false>( ip, rex, lf ); break; }
                     case 0x83: { fast_math_rm_imm<uint16_t, m32, true>( ip, rex, lf ); break; }
                     case 0x85: { fast_test_rm_r<uint16_t, m32>( ip, rex, lf ); break; }
@@ -7376,6 +7378,8 @@ leave:
 
 #endif //X64_FAST_TIER
 
+#include "x64mmx.hxx"
+
 uint64_t x64::run()
 {
     uint64_t instruction_count = 0;
@@ -7543,6 +7547,12 @@ _prefix_is_set:
             case 0x0f:
             {
                 uint8_t op1 = get_rip8();
+
+                if ( is_mmx( op1 ) )
+                {
+                    op_mmx( op1 );
+                    break;
+                }
 
                 switch ( op1 )
                 {
@@ -8319,7 +8329,7 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
-                            unhandled(); // mmx not supported
+                            unhandled();
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target = xregs[ _reg ];
                         for ( uint32_t x = 0; x < 8; x++ )
@@ -8335,7 +8345,7 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
-                            unhandled(); // mmx not supported
+                            unhandled();
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target = xregs[ _reg ];
                         for ( uint32_t x = 0; x < 4; x++ )
@@ -8556,7 +8566,7 @@ _prefix_is_set:
                                 xregs[ _reg ].set32( 0, get_rm32() );
                         }
                         else
-                            unhandled(); // mmx not supported
+                            unhandled();
                         trace_xreg( _reg );
                         break;
                     }
@@ -8570,7 +8580,7 @@ _prefix_is_set:
                             xregs[ _reg ].set64( 1, get_rmx64( 1 ) );
                         }
                         else
-                            unhandled(); // mmx not supported
+                            unhandled();
                         trace_xreg( _reg );
                         break;
                     }
@@ -8857,9 +8867,10 @@ _prefix_is_set:
                             const uint32_t bitTSC = 1 << 4;         // rdtsc
                             const uint32_t bitCX8 = 1 << 8;         // cpmxchg8b
                             const uint32_t bitCMOV = 1 << 15;       // cmov
+                            const uint32_t bitMMX = 1 << 23;        // mmx
                             const uint32_t bitSSE = 1 << 25;        // sse. glibc's fesetround() only sets the rounding mode in mxcsr if this is set
                             const uint32_t bitSSE2 = 1 << 26;       // sse2. for 32-bit string operations in the emulator, sse2 is about 50% faster realtime and executes about half the instructions.
-                            regs[ rdx ].q = bitFPU | bitTSC | bitCX8 | bitCMOV | bitSSE | bitSSE2;
+                            regs[ rdx ].q = bitFPU | bitTSC | bitCX8 | bitCMOV | bitMMX | bitSSE | bitSSE2;
                         }
                         else if ( 7 == regs[ rax ].d )
                         {
@@ -9525,7 +9536,7 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
-                            unhandled(); // mmx not supported
+                            unhandled();
                         vec16_t & xmm1 = xregs[ _reg ];
                         uint64_t count = get_rmx64( 0 );
                         for ( uint32_t e = 0; e < 8; e++ )
@@ -9553,7 +9564,7 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
-                            unhandled(); // mmx not supported
+                            unhandled();
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target;
                         bool words = ( 0xdd == op1 || 0xe9 == op1 || 0xed == op1 || 0xe3 == op1 );
@@ -9597,7 +9608,7 @@ _prefix_is_set:
                     {
                         decode_rm();
                         if ( 0x66 != _prefix.size || 0 != _prefix.sse2_repeat )
-                            unhandled(); // mmx not supported
+                            unhandled();
                         vec16_t xmm1 = xregs[ _reg ];
                         vec16_t target;
                         for ( uint32_t e = 0; e < 4; e++ )
@@ -10192,7 +10203,11 @@ _prefix_is_set:
                     unhandled();
                 break;
             }
-            case 0x2e: { break; } // prefix for CS or branch not taken prediction
+            case 0x26: case 0x2e: case 0x36: case 0x3e: // es, cs, ss, and ds. their bases are 0, so these have no effect, like when they're branch hints
+            {
+                _prefix.rex = 0; // it only counts if it's just before the opcode
+                goto _prefix_is_set; // don't wipe other prefixes that may have been set
+            }
             case 0x2f: // das  decimal adjust after al subtraction
             {
                 if ( mode32 )
@@ -10242,7 +10257,6 @@ _prefix_is_set:
                     unhandled();
                 break;
             }
-            case 0x3e: { break; } // prefix for DS or branch prediction
             case 0x3f: // aas
             {
                 if ( mode32 )
@@ -10769,15 +10783,13 @@ _prefix_is_set:
             }
             case 0x9c: // pushf
             {
-                if ( 0x66 == _prefix.size )
-                    unhandled();
-                else
-                    push( rflags & 0xffff );
+                push( ( rflags & 0x3cffff ) | 2 ); // VM and RF are always stored as 0. bit 1 is always 1
                 break;
             }
             case 0x9d: // popf
             {
-                rflags = pop();
+                const uint64_t mask = stack16() ? 0x4dd5 : 0x244dd5; // ID, AC, NT, O, D, T, S, Z, A, P, C. apps can't change the others
+                rflags = ( rflags & ~mask ) | ( pop() & mask );
                 break;
             }
             case 0x9e: // sahf
@@ -12274,7 +12286,13 @@ _prefix_is_set:
                             dividend.low = regs[ rax ].q;
 
                             uint64_t quotient, remainder;
-                            divideUInt128ByUInt64( dividend, divisor, quotient, remainder );
+                            if ( 0 == dividend.high ) // almost always true, and much faster
+                            {
+                                quotient = dividend.low / divisor;
+                                remainder = dividend.low % divisor;
+                            }
+                            else
+                                divideUInt128ByUInt64( dividend, divisor, quotient, remainder );
 
                             // quotient overflow if quotient doesn't fit in 64 bits (not handled yet)
                             regs[ rax ].q = quotient;
@@ -12347,7 +12365,13 @@ _prefix_is_set:
                             dividend.low = regs[ rax ].q;
 
                             int64_t quotient, remainder;
-                            divide_i128_by_i64( dividend, divisor, quotient, remainder );
+                            if ( ( dividend.high == ( (int64_t) dividend.low >> 63 ) ) && ( -1 != divisor ) ) // the dividend fits in 64 bits
+                            {
+                                quotient = (int64_t) dividend.low / divisor;
+                                remainder = (int64_t) dividend.low % divisor;
+                            }
+                            else
+                                divide_i128_by_i64( dividend, divisor, quotient, remainder );
 
                             regs[ rax ].q = (uint64_t) quotient;
                             regs[ rdx ].q = (uint64_t) remainder;

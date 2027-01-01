@@ -1061,6 +1061,14 @@ private:
     void trace_xregs();
     void trace_fregs();
     void trace_state( void );                  // trace the machine's current status
+
+    // mmx. the registers are the low 64 bits of fregs[]
+
+    uint64_t get_mm( uint32_t r );
+    void set_mm( uint32_t r, uint64_t x );
+    bool is_mmx( uint8_t op1 );
+    not_inlined void op_mmx( uint8_t op1 );
+    void trace_mmx( uint8_t op1 );
     void unhandled( void );
 };
 
